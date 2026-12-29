@@ -66,6 +66,15 @@
 .hero-wash { background-image: radial-gradient(50% 60% at 50% 0%, var(--hero-wash), transparent 72%); }
 
 .surface-card { background: var(--bg-surface); border: 1px solid var(--border-subtle); box-shadow: inset 0 1px 0 var(--surface-sheen), var(--card-shadow); }
+.stat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0 -1px -1px 0; }
+.stat-cell { display: flex; min-width: 0; flex-direction: column; gap: 0.35rem; padding: 0.85rem 1rem; border-right: 1px solid var(--divider); border-bottom: 1px solid var(--divider); }
+.stat-label { font-size: 10px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-tertiary); line-height: 1; }
+.stat-value { display: inline-flex; min-width: 0; align-items: center; gap: 0.4rem; min-height: 18px; font-size: 14px; font-weight: 600; line-height: 1.2; letter-spacing: -0.015em; font-variant-numeric: tabular-nums; color: var(--text-primary); }
+@media (min-width: 640px) {
+  .stat-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .stat-cell { align-items: center; text-align: center; padding: 0.8rem 0.75rem; }
+  .stat-value { justify-content: center; }
+}
 .source-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0 -1px -1px 0; }
 @media (min-width: 768px) { .source-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .source-cell { display: flex; min-width: 0; align-items: center; gap: 0.625rem; min-height: 3.1rem; padding: 0.7rem 0.85rem; border-right: 1px solid var(--divider); border-bottom: 1px solid var(--divider); transition: background-color 150ms ease; }

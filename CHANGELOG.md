@@ -4,6 +4,11 @@ All notable changes to the Nuvio Community Directory are documented in this file
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.7.3] - 2026-12-29
+
+### Changed
+- Upgraded the mobile detail-page stats card (`Status`, `Sources`/`Version`, `Language`, `Checked`) to a crisp hairline cross-hair `.stat-grid` (`2×2` left-aligned on phones, `4×1` centered on tablet) with uniform `14px` semibold baselines and tabular sans dates (`Dec 28`), matching the `Sources` grid and Admin KPI strip.
+
 ## [1.7.2] - 2026-12-29
 
 ### Fixed
