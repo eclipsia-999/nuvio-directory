@@ -15,145 +15,145 @@
       "kind": "plugin",
       "scrapers": [
         {
-          "name": "Brellor."
+          "name": "Internet Archive"
         },
         {
-          "name": "Circle FTP."
+          "name": "Circle FTP"
         },
         {
-          "name": "DhakaFlix FTP."
+          "name": "DhakaFlix FTP"
         },
         {
-          "name": "CTGMovies FTP."
+          "name": "CTGMovies FTP"
         },
         {
-          "name": "Esvyl."
+          "name": "VidBolt"
         },
         {
-          "name": "Evyrith."
+          "name": "Vidrock"
         },
         {
-          "name": "Fastrion."
+          "name": "SweetFox"
         },
         {
-          "name": "Fendrix."
+          "name": "Cinejoy"
         },
         {
-          "name": "Fjoral."
+          "name": "GramCinema"
         },
         {
-          "name": "FlixHub FTP."
+          "name": "FlixHub FTP"
         },
         {
-          "name": "Fyndra."
+          "name": "FshareTV"
         },
         {
-          "name": "Fyron."
+          "name": "KissKH"
         },
         {
-          "name": "Gravix."
+          "name": "AnimeWorld"
         },
         {
-          "name": "Hexion."
+          "name": "4kHdHub"
         },
         {
-          "name": "Ilvyrel."
+          "name": "ToonWorld4All"
         },
         {
-          "name": "Jhaeros."
+          "name": "MovieLinkBD"
         },
         {
-          "name": "Jyniq."
+          "name": "Wikimedia"
         },
         {
-          "name": "Karnis."
+          "name": "Castle"
         },
         {
-          "name": "Kethrax."
+          "name": "VixSrc"
         },
         {
-          "name": "Kolvyra."
+          "name": "OttBangla"
         },
         {
-          "name": "Lenyr."
+          "name": "AniZone"
         },
         {
-          "name": "Lyrin."
+          "name": "MlsBd"
         },
         {
-          "name": "Maelith."
+          "name": "Mapple"
         },
         {
-          "name": "Noctyx."
+          "name": "Toonix"
         },
         {
-          "name": "Novus."
+          "name": "MovieDokan"
         },
         {
-          "name": "Nyxora."
+          "name": "Fojik"
         },
         {
-          "name": "Onyxia."
+          "name": "Ani.Pm"
         },
         {
-          "name": "Ozeris."
+          "name": "Anv"
         },
         {
-          "name": "Phraxis."
+          "name": "Play4u"
         },
         {
-          "name": "Pynvix."
+          "name": "ShowBox"
         },
         {
-          "name": "Qorva."
+          "name": "KatWorld"
         },
         {
-          "name": "Quinox."
+          "name": "VidNest"
         },
         {
-          "name": "Qyrvaen."
+          "name": "HdHub4u"
         },
         {
-          "name": "Rylvane."
+          "name": "WcoFlix"
         },
         {
-          "name": "Rynara."
+          "name": "Vidy"
         },
         {
-          "name": "Solunix."
+          "name": "VegaMovies (HC & VC)"
         },
         {
-          "name": "Soryn."
+          "name": "Netmirror"
         },
         {
-          "name": "Sylphera."
+          "name": "Cno"
         },
         {
-          "name": "Tyvrel."
+          "name": "Nxsha"
         },
         {
-          "name": "Vitrix."
+          "name": "AniLight"
         },
         {
-          "name": "Vornix."
+          "name": "MoviesDrive"
         },
         {
-          "name": "Vyranel."
+          "name": "AnimeCube"
         },
         {
-          "name": "Wrenok."
+          "name": "Purstream"
         },
         {
-          "name": "Xandril."
+          "name": "DonghuaStream"
         },
         {
-          "name": "Xylos."
+          "name": "AnimeXin"
         },
         {
-          "name": "Zevran."
+          "name": "TungTube"
         },
         {
-          "name": "Zyrvael."
+          "name": "Anikoto"
         }
       ],
       "description": "Large multi-language plugin pack built for broad movie, series, and FTP mirror coverage.",

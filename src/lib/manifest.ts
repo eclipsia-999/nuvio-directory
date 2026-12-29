@@ -53,7 +53,7 @@ export function extractScraperDisplayName(rawName: string, description?: string)
       if (/[•·|]/.test(desc) || isPlaceholder) return firstSeg;
     }
   }
-  return isCodename ? trimmed.replace(/\.+$/, '') : trimmed;
+  return trimmed.replace(/\.+$/, '');
 }
 
 export interface ParsedPluginManifest {

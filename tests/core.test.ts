@@ -94,7 +94,7 @@ describe('Manifest parsing (Nuvio JS plugin vs HTTP add-on)', () => {
     expect(extractScraperDisplayName('Brellor.', 'Internet Archive • Classic/Vintage')).toBe('Internet Archive');
     expect(extractScraperDisplayName('Esvyl.', 'VidBolt • Up-to 2160p • Mainstream • Anime')).toBe('VidBolt');
     expect(extractScraperDisplayName('Zevran.', 'TungTube  • Up-to 2160p • Mainstream')).toBe('TungTube');
-    expect(extractScraperDisplayName('Circle FTP.', 'BDIX • 1080p • Mainstream • Regional')).toBe('Circle FTP.');
+    expect(extractScraperDisplayName('Circle FTP.', 'BDIX • 1080p • Mainstream • Regional')).toBe('Circle FTP');
     expect(extractScraperDisplayName('Name: VidNest', '1080p • Anime')).toBe('VidNest');
     expect(extractScraperDisplayName('Scraper 1', 'KissKH • K-Drama')).toBe('KissKH');
     expect(extractScraperDisplayName('4KHDHub', 'Fast streams • 1080p')).toBe('4KHDHub');
@@ -106,7 +106,7 @@ describe('Manifest parsing (Nuvio JS plugin vs HTTP add-on)', () => {
         { name: 'Circle FTP.', description: 'BDIX • 1080p • Mainstream • Regional', filename: 'https://cdn.eclipsia.dpdns.org/providers/bdix-cf.js', enabled: true },
       ],
     });
-    expect(parsed.scrapers.map((s) => s.name)).toEqual(['Internet Archive', 'Circle FTP.']);
+    expect(parsed.scrapers.map((s) => s.name)).toEqual(['Internet Archive', 'Circle FTP']);
     expect(parsed.providerJsUrls).toEqual([
       'https://cdn.eclipsia.dpdns.org/providers/brellor.js',
       'https://cdn.eclipsia.dpdns.org/providers/bdix-cf.js',
