@@ -24,14 +24,11 @@
     box-shadow: 0 1px 0 var(--adm-sheen) inset, var(--adm-card-shadow);
   }
   .adm-ambient {
-    background-image:
-      radial-gradient(60% 48% at 18% 0%, var(--adm-glow-a), transparent 70%),
-      radial-gradient(50% 42% at 85% 4%, var(--adm-glow-b), transparent 70%);
+    background: var(--adm-bg);
   }
   .adm-login-bg {
-    background-image:
-      radial-gradient(46% 38% at 50% 24%, var(--adm-glow-b), transparent 72%),
-      radial-gradient(42% 32% at 50% 18%, var(--adm-glow-a), transparent 70%);
+    background-color: var(--adm-bg);
+    background-image: radial-gradient(50% 60% at 50% 0%, var(--hero-wash), transparent 72%);
   }
   .adm-pill {
     display: inline-flex;
@@ -67,9 +64,9 @@
     color: var(--adm-off);
   }
   .adm-pill-accent {
-    border-color: var(--adm-accent-border);
-    background: var(--adm-accent-tint);
-    color: var(--adm-accent);
+    border-color: var(--adm-border);
+    background: var(--adm-elevated);
+    color: var(--adm-text);
   }
   .adm-nav-link {
     display: flex;
@@ -86,9 +83,11 @@
     cursor: pointer;
     transition: background-color 140ms var(--adm-ease), color 140ms ease;
   }
-  .adm-nav-link:hover {
-    background: var(--adm-row-hover);
-    color: var(--adm-text);
+  @media (hover: hover) {
+    .adm-nav-link:hover {
+      background: var(--adm-row-hover);
+      color: var(--adm-text);
+    }
   }
   .adm-nav-link[aria-current="page"] {
     background: var(--adm-elevated);

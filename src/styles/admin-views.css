@@ -25,29 +25,30 @@
   }
   .adm-attention {
     display: flex;
-    min-height: 48px;
+    min-height: 46px;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding: 12px 14px;
+    padding: 11px 14px;
     border-radius: 14px;
-    border: 1px solid var(--adm-accent-border);
-    background: var(--adm-accent-tint);
+    border: 1px solid var(--adm-border);
+    background: var(--adm-surface);
+    box-shadow: 0 1px 0 var(--adm-sheen) inset, var(--adm-card-shadow);
     font-size: 13.5px;
     font-weight: 500;
     color: var(--adm-text);
-    transition: transform 120ms ease-out, border-color 140ms ease;
+    transition: background-color 140ms var(--adm-ease), border-color 140ms ease, transform 120ms ease-out;
   }
   .adm-attention:active {
     transform: scale(0.99);
   }
   .adm-quick-link {
     display: flex;
-    min-height: 52px;
+    min-height: 54px;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    padding: 10px 14px;
+    gap: 8px;
+    padding: 11px 13px;
     border-radius: 14px;
     border: 1px solid var(--adm-border);
     background: var(--adm-surface);
@@ -57,23 +58,15 @@
     font-weight: 500;
     transition: background-color 140ms var(--adm-ease), border-color 140ms var(--adm-ease), transform 120ms ease-out;
   }
-  .adm-quick-link:hover {
-    background: var(--adm-elevated);
-    border-color: var(--adm-border-strong);
+  @media (hover: hover) {
+    .adm-attention:hover,
+    .adm-quick-link:hover {
+      background: var(--adm-elevated);
+      border-color: var(--adm-border-strong);
+    }
   }
   .adm-quick-link:active {
     transform: scale(0.985);
-  }
-  .adm-icon-badge {
-    display: inline-flex;
-    width: 32px;
-    height: 32px;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    border-radius: 10px;
-    background: var(--adm-elevated);
-    color: var(--adm-muted);
   }
   .adm-row {
     display: flex;

@@ -166,18 +166,13 @@ if (grid) {
     for (const [k, defVal] of Object.entries(defaults)) { const val = state[k].trim(); if (val && val !== defVal) next.set(k, val); }
     history.replaceState(null, '', next.size ? `?${next}` : location.pathname);
   }
-  const prefersReduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const apply = (animate = false) => {
-    const startVt = (document as Document & { startViewTransition?: (cb: () => void) => unknown }).startViewTransition;
-    if (animate && !prefersReduced && startVt) startVt.call(document, renderDirectory);
-    else renderDirectory();
-  };
-  typeButtons.forEach((b) => { b.onclick = () => { state.type = b.dataset.typeBtn!; apply(true); }; });
-  langButtons.forEach((b) => { b.onclick = () => { state.lang = b.dataset.langBtn!; apply(true); }; });
-  langSelect?.addEventListener('change', () => { state.lang = langSelect.value; apply(true); });
-  sortSelect?.addEventListener('change', () => { state.sort = sortSelect.value; apply(true); });
-  sortButtons.forEach((b) => { b.onclick = () => { state.sort = b.dataset.sortOpt!; setSortOpen(false); apply(true); }; });
-  if (searchInput) searchInput.oninput = () => { state.q = searchInput.value; apply(false); };
-  getById('reset-filters')!.onclick = () => { Object.assign(state, defaults); if (searchInput) searchInput.value = ''; apply(true); };
+  const apply = () => renderDirectory();
+  typeButtons.forEach((b) => { b.onclick = () => { state.type = b.dataset.typeBtn!; apply(); }; });
+  langButtons.forEach((b) => { b.onclick = () => { state.lang = b.dataset.langBtn!; apply(); }; });
+  langSelect?.addEventListener('change', () => { state.lang = langSelect.value; apply(); });
+  sortSelect?.addEventListener('change', () => { state.sort = sortSelect.value; apply(); });
+  sortButtons.forEach((b) => { b.onclick = () => { state.sort = b.dataset.sortOpt!; setSortOpen(false); apply(); }; });
+  if (searchInput) searchInput.oninput = () => { state.q = searchInput.value; apply(); };
+  getById('reset-filters')!.onclick = () => { Object.assign(state, defaults); if (searchInput) searchInput.value = ''; apply(); };
   renderDirectory();
 }

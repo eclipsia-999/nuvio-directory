@@ -4,6 +4,20 @@ All notable changes to the Nuvio Community Directory are documented in this file
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.4.1] - 2026-12-29
+
+### Fixed
+- Eliminated the public mobile black flash when switching between `All`, `Plugins`, and `Add-ons` by removing root-level `startViewTransition` on client-side filter toggles and painting `::view-transition` explicitly with `var(--bg-canvas)` for cross-document navigations.
+- Fixed Admin Overview grammar (`1 offline entry needs attention`, `1 submission`, `1 link click`) and replaced the misleading red dot on `Paused / held: 0` with a neutral muted dot (`amber` only when `> 0`).
+- Clarified the Overview analytics KPI from `7-day activity` (`views + copies + configures` vs `1 actions`) to honest `7-day views` with link clicks counted below.
+- Renamed the Quick Actions tile from `Announcements` (which truncated to `Announceme...` on mobile) to `Banners`.
+- Removed the duplicate `• 1 offline` pill next to the Overview heading when the attention row already reports offline entries.
+
+### Changed
+- Removed purple/cyan radial ambient washes and gradient chart fills from the Admin Console so its matte neutral dark charcoal and light canvas match the public site exactly.
+- Replaced loud tinted alert banners on Overview with calm matte elevated rows and removed nested bordered icon boxes inside Quick Actions, Recent Activity, and System Tools.
+- Scoped hover states inside `@media (hover: hover)` across public and admin stylesheets so tapped mobile controls do not stick in hover tint states.
+
 ## [1.4.0] - 2026-12-29
 
 ### Changed

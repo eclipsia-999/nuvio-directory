@@ -52,7 +52,7 @@ const statusRows = [
       {webhookConfigured && (
         <li class="adm-row">
           <div class="flex min-w-0 items-center gap-3 pr-2">
-            <span class="adm-icon-badge"><Icons name="discord" size={15} /></span>
+            <Icons name="discord" size={16} class="shrink-0 text-[var(--adm-muted)]" />
             <div class="min-w-0">
               <p class="text-[13.5px] font-medium text-[var(--adm-text)]">Test Webhook</p>
               <p class="truncate text-[12px] text-[var(--adm-subtle)]">Send a test ping to Discord.</p>
@@ -63,7 +63,7 @@ const statusRows = [
       )}
       <li class="adm-row">
         <div class="flex min-w-0 items-center gap-3 pr-2">
-          <span class="adm-icon-badge"><Icons name="refresh" size={15} /></span>
+          <Icons name="refresh" size={16} class="shrink-0 text-[var(--adm-muted)]" />
           <div class="min-w-0">
             <p class="text-[13.5px] font-medium text-[var(--adm-text)]">Sync All Manifests</p>
             <p class="truncate text-[12px] text-[var(--adm-subtle)]">Re-probe all {entryCount} catalog endpoints.</p>
@@ -73,7 +73,7 @@ const statusRows = [
       </li>
       <li class="adm-row">
         <div class="flex min-w-0 items-center gap-3 pr-2">
-          <span class="adm-icon-badge"><Icons name="download" size={15} /></span>
+          <Icons name="download" size={16} class="shrink-0 text-[var(--adm-muted)]" />
           <div class="min-w-0">
             <p class="text-[13.5px] font-medium text-[var(--adm-text)]">Export Backup</p>
             <p class="truncate text-[12px] text-[var(--adm-subtle)]">Download catalog entries as JSON.</p>

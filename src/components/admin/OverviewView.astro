@@ -15,22 +15,23 @@ interface Props {
 }
 
 const { portal, entries, pending, analytics, logs, dbReady } = Astro.props;
+const plural = (n: number, one: string, many = `${one}s`) => (n === 1 ? one : many);
 const liveCount = entries.filter((e) => e.visibility === 'live').length;
 const hiddenCount = entries.filter((e) => e.visibility !== 'live').length;
 const offlineCount = entries.filter((e) => e.status === 'offline').length;
-const activity = analytics ? analytics.totals.views + analytics.totals.copies + analytics.totals.configures : 0;
+const linkClicks = analytics ? analytics.totals.copies + analytics.totals.configures : 0;
 
 const kpis = [
   { label: 'Live entries', value: liveCount, sub: `${entries.length} total`, dot: 'adm-dot-live' },
-  { label: 'Paused / held', value: hiddenCount, sub: `${offlineCount} offline`, dot: offlineCount > 0 ? 'adm-dot-off' : 'adm-dot-muted' },
-  { label: 'Pending review', value: pending.length, sub: pending.length ? 'In queue' : 'All clear', dot: pending.length ? 'adm-dot-accent' : 'adm-dot-muted' },
-  { label: '7-day activity', value: activity, sub: analytics ? `${analytics.totals.copies + analytics.totals.configures} actions` : 'No DB', dot: 'adm-dot-muted' },
+  { label: 'Paused / held', value: hiddenCount, sub: `${offlineCount} offline`, dot: hiddenCount > 0 ? 'adm-dot-warn' : 'adm-dot-muted' },
+  { label: 'Pending review', value: pending.length, sub: pending.length ? 'In queue' : 'All clear', dot: pending.length > 0 ? 'adm-dot-accent' : 'adm-dot-muted' },
+  { label: '7-day views', value: analytics?.totals.views ?? 0, sub: analytics ? `${linkClicks} link ${plural(linkClicks, 'click')}` : 'No DB', dot: 'adm-dot-muted' },
 ] as const;
 
-const actions = [
+const quickLinks = [
   { label: 'Entries', sub: 'Manage catalog', href: `/${portal}/entries/`, icon: 'list' },
-  { label: 'Review Queue', sub: `${pending.length} pending`, href: `/${portal}/submissions/`, icon: 'inbox' },
-  { label: 'Announcements', sub: 'Site banner', href: `/${portal}/announcements/`, icon: 'megaphone' },
+  { label: 'Review', sub: `${pending.length} pending`, href: `/${portal}/submissions/`, icon: 'inbox' },
+  { label: 'Banners', sub: 'Site notice', href: `/${portal}/announcements/`, icon: 'megaphone' },
   { label: 'System', sub: 'Sync & backup', href: `/${portal}/system/`, icon: 'settings' },
 ] as const;
 
@@ -66,15 +67,9 @@ const formatRel = (iso: string) => {
 ---
 
 <div class="space-y-5">
-  <header class="flex flex-wrap items-center justify-between gap-3">
-    <div>
-      <h1 class="text-[23px] font-bold tracking-[-0.025em] text-[var(--adm-text)]">Overview</h1>
-      <p class="mt-0.5 text-[13.5px] text-[var(--adm-muted)]">Catalog health, review queue, and recent changes.</p>
-    </div>
-    <span class={`adm-pill adm-pill-surface py-1 ${offlineCount > 0 ? 'adm-pill-warn' : 'adm-pill-ok'}`}>
-      <span class={`adm-dot ${offlineCount > 0 ? 'adm-dot-warn' : 'adm-dot-live'}`} aria-hidden="true"></span>
-      <span>{offlineCount > 0 ? `${offlineCount} offline` : 'All healthy'}</span>
-    </span>
+  <header>
+    <h1 class="text-[23px] font-bold tracking-[-0.025em] text-[var(--adm-text)]">Overview</h1>
+    <p class="mt-0.5 text-[13.5px] text-[var(--adm-muted)]">Catalog health, review queue, and recent changes.</p>
   </header>
 
   {!dbReady && (
@@ -98,14 +93,20 @@ const formatRel = (iso: string) => {
     <div class="space-y-2">
       {pending.length > 0 && (
         <a href={`/${portal}/submissions/`} class="adm-attention">
-          <span class="flex items-center gap-2.5"><span class="adm-dot adm-dot-accent" aria-hidden="true"></span><span>{pending.length} pending submission{pending.length === 1 ? '' : 's'} to review</span></span>
-          <Icons name="chevron-right" size={16} class="shrink-0 text-[var(--adm-accent)]" />
+          <span class="flex min-w-0 items-center gap-2.5">
+            <span class="adm-dot adm-dot-accent" aria-hidden="true"></span>
+            <span class="truncate">{pending.length} pending {plural(pending.length, 'submission')} to review</span>
+          </span>
+          <Icons name="chevron-right" size={16} class="shrink-0 text-[var(--adm-subtle)]" />
         </a>
       )}
       {offlineCount > 0 && (
-        <a href={`/${portal}/entries/`} class="adm-attention border-[var(--adm-warn-border)] bg-[var(--adm-warn-tint)]">
-          <span class="flex items-center gap-2.5"><span class="adm-dot adm-dot-warn" aria-hidden="true"></span><span>{offlineCount} offline {offlineCount === 1 ? 'entry' : 'entries'} need attention</span></span>
-          <Icons name="chevron-right" size={16} class="shrink-0 text-[var(--adm-warn)]" />
+        <a href={`/${portal}/entries/`} class="adm-attention">
+          <span class="flex min-w-0 items-center gap-2.5">
+            <span class="adm-dot adm-dot-warn" aria-hidden="true"></span>
+            <span class="truncate">{offlineCount} offline {plural(offlineCount, 'entry', 'entries')} {offlineCount === 1 ? 'needs' : 'need'} attention</span>
+          </span>
+          <Icons name="chevron-right" size={16} class="shrink-0 text-[var(--adm-subtle)]" />
         </a>
       )}
     </div>
@@ -114,13 +115,13 @@ const formatRel = (iso: string) => {
   <section aria-label="Quick actions">
     <p class="micro-label mb-2.5 px-0.5">Quick actions</p>
     <div class="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
-      {actions.map((a) => (
+      {quickLinks.map((a) => (
         <a href={a.href} class="adm-quick-link">
           <div class="flex min-w-0 items-center gap-2.5">
-            <span class="adm-icon-badge"><Icons name={a.icon} size={15} /></span>
+            <Icons name={a.icon} size={17} class="shrink-0 text-[var(--adm-muted)]" />
             <div class="min-w-0">
-              <p class="truncate text-[13px] font-semibold text-[var(--adm-text)]">{a.label}</p>
-              <p class="truncate text-[11px] text-[var(--adm-subtle)]">{a.sub}</p>
+              <p class="text-[13.5px] font-semibold leading-tight text-[var(--adm-text)]">{a.label}</p>
+              <p class="mt-0.5 truncate text-[11.5px] text-[var(--adm-subtle)]">{a.sub}</p>
             </div>
           </div>
           <Icons name="chevron-right" size={14} class="hidden shrink-0 text-[var(--adm-subtle)] sm:inline" />
@@ -140,7 +141,7 @@ const formatRel = (iso: string) => {
         return (
           <li class="adm-row">
             <div class="flex min-w-0 flex-1 items-center gap-3">
-              <span class="adm-icon-badge"><Icons name={icon} size={14} /></span>
+              <Icons name={icon} size={16} class="shrink-0 text-[var(--adm-subtle)]" />
               <div class="min-w-0 flex-1">
                 <p class="flex items-center gap-1.5 text-[13.5px] font-medium text-[var(--adm-text)]">
                   <span class={`adm-dot ${dot}`} aria-hidden="true"></span>

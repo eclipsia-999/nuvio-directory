@@ -62,8 +62,13 @@
 .hero-wash { background-image: radial-gradient(50% 60% at 50% 0%, var(--hero-wash), transparent 72%); }
 
 .surface-card { background: var(--bg-surface); border: 1px solid var(--border-subtle); box-shadow: var(--card-shadow); }
-.surface-card-hover { transition: background-color 180ms var(--ease-spring), border-color 180ms var(--ease-spring), transform 220ms var(--ease-spring), box-shadow 220ms var(--ease-spring); }
-.surface-card-hover:hover, .surface-card:has(a.card-link:hover) { background: var(--bg-surface-hover); border-color: var(--border-strong); transform: translateY(-1.5px); box-shadow: 0 8px 24px light-dark(rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0.34)); }
+.surface-card-hover { transition: background-color 180ms var(--ease-spring), border-color 180ms var(--ease-spring), transform 180ms var(--ease-spring), box-shadow 180ms var(--ease-spring); }
+@media (hover: hover) {
+  .surface-card-hover:hover, .surface-card:has(a.card-link:hover) { background: var(--bg-surface-hover); border-color: var(--border-strong); transform: translateY(-1.5px); box-shadow: 0 8px 24px light-dark(rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0.34)); }
+  .surface-card:hover .scraper-stack img:nth-child(2) { transform: translateX(2px); }
+  .surface-card:hover .scraper-stack img:nth-child(3) { transform: translateX(4px); }
+  .surface-card:hover .scraper-stack img:nth-child(4) { transform: translateX(6px); }
+}
 .surface-card-hover:active:not(:has(button:active)) { transform: translateY(0) scale(0.992); }
 .surface-card:has(a.card-link) { position: relative; }
 .surface-card a.card-link:focus-visible { outline: none; }
@@ -97,9 +102,6 @@ html[data-theme="dark"] .theme-icon-sun, html:not([data-theme]) .theme-icon-sun,
 .copy-btn[data-state="failed"] + .copy-tip { opacity: 1; }
 .copy-btn[data-state="copied"] { background: var(--status-ok-tint); color: var(--status-ok); border-color: transparent; }
 .scraper-stack img { transition: transform 240ms var(--ease-spring); }
-.surface-card:hover .scraper-stack img:nth-child(2) { transform: translateX(2px); }
-.surface-card:hover .scraper-stack img:nth-child(3) { transform: translateX(4px); }
-.surface-card:hover .scraper-stack img:nth-child(4) { transform: translateX(6px); }
 
 .mobile-nav-backdrop { position: fixed; inset: 0; z-index: 48; background: rgba(0, 0, 0, 0.42); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); opacity: 0; transition: opacity 180ms var(--ease-snappy); }
 .mobile-nav-backdrop[data-open="true"] { opacity: 1; }
@@ -126,12 +128,14 @@ html[data-theme="dark"] .theme-icon-sun, html:not([data-theme]) .theme-icon-sun,
   .hero-in { animation: hero-rise 420ms var(--ease-spring) both; }
   .hero-in-1 { animation-delay: 0ms; } .hero-in-2 { animation-delay: 40ms; } .hero-in-3 { animation-delay: 80ms; } .hero-in-4 { animation-delay: 120ms; } .hero-in-5 { animation-delay: 160ms; }
   @view-transition { navigation: auto; }
-  ::view-transition-old(root) { animation: vt-out 160ms var(--ease-spring) both; }
-  ::view-transition-new(root) { animation: vt-in 200ms var(--ease-spring) both; }
+  ::view-transition { background: var(--bg-canvas); }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 140ms; animation-timing-function: var(--ease-snappy); }
+  ::view-transition-old(root) { animation-name: vt-out; }
+  ::view-transition-new(root) { animation-name: vt-in; }
 }
 @keyframes hero-rise { from { opacity: 0; transform: translateY(8px); } }
-@keyframes vt-out { to { opacity: 0; transform: translateY(-2px); } }
-@keyframes vt-in { from { opacity: 0; transform: translateY(3px); } }
+@keyframes vt-out { from { opacity: 1; } to { opacity: 0.92; } }
+@keyframes vt-in { from { opacity: 0.92; } to { opacity: 1; } }
 
 .route-progress { position: fixed; inset: 0 0 auto 0; height: 2px; z-index: 90; pointer-events: none; background: linear-gradient(90deg, #38bdf8, #6366f1, #c084fc); transform-origin: left; transform: scaleX(0); opacity: 0; transition: transform 360ms var(--ease-spring), opacity 180ms ease; }
 .route-progress[data-loading="true"] { opacity: 1; transform: scaleX(0.84); }

@@ -1,6 +1,6 @@
 # Codebase Map
 
-Technical reference for `nuvio-directory` v1.4.0.
+Technical reference for `nuvio-directory` v1.4.1.
 
 ## System Overview
 
