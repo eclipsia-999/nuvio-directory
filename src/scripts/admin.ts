@@ -1,19 +1,11 @@
 import { initEntriesUi } from './admin-entries';
 import { initOpsUi } from './admin-ops';
+import { initSubmissionsUi } from './admin-submissions';
+import { createToastHost } from './admin-toast';
 
 const doc = document;
 const portal = doc.body.dataset.adminPortal ?? '';
-const toastEl = doc.getElementById('admin-toast');
-let toastTimer: ReturnType<typeof setTimeout> | undefined;
-
-const toast = (msg: string, isErr = false) => {
-  if (!toastEl) return;
-  clearTimeout(toastTimer);
-  toastEl.textContent = msg;
-  toastEl.classList.toggle('text-[var(--adm-off)]', isErr);
-  toastEl.hidden = false;
-  toastTimer = setTimeout(() => { toastEl.hidden = true; }, 3200);
-};
+const toast = createToastHost('admin-toast-host');
 
 const apiPost = async (action: string, body: Record<string, unknown> = {}) => {
   try {
@@ -35,7 +27,22 @@ const apiPost = async (action: string, body: Record<string, unknown> = {}) => {
 const setBusy = (btn: HTMLButtonElement | null | undefined, busy: boolean) => {
   if (!btn) return;
   btn.disabled = busy;
-  btn.classList.toggle('is-loading', busy);
+  if (busy) btn.setAttribute('aria-busy', 'true');
+  else btn.removeAttribute('aria-busy');
+};
+
+const closeDialog = (dlg: HTMLDialogElement | null) => {
+  if (!dlg || !dlg.open || dlg.hasAttribute('data-closing')) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || CSS.supports?.('overlay', 'auto')) {
+    dlg.close();
+    return;
+  }
+  dlg.setAttribute('data-closing', '');
+  const finish = () => {
+    dlg.removeAttribute('data-closing');
+    if (dlg.open) dlg.close();
+  };
+  setTimeout(finish, 220);
 };
 
 const hideImg = (el: EventTarget | null) => {
@@ -46,16 +53,32 @@ const hideImg = (el: EventTarget | null) => {
 doc.addEventListener('error', (e) => hideImg(e.target), true);
 for (const i of doc.images) if (i.complete && i.naturalWidth < 2) hideImg(i);
 
-if (!('closedBy' in HTMLDialogElement.prototype)) {
-  doc.querySelectorAll<HTMLDialogElement>('dialog[closedby="any"]').forEach((dialog) => {
-    dialog.addEventListener('click', (ev) => {
-      if (ev.target !== dialog) return;
-      const r = dialog.getBoundingClientRect();
-      const inside = r.top <= ev.clientY && ev.clientY <= r.bottom && r.left <= ev.clientX && ev.clientX <= r.right;
-      if (!inside) dialog.close();
-    });
+const routeBar = doc.getElementById('route-progress');
+doc.addEventListener('click', (ev) => {
+  const link = (ev.target as Element)?.closest?.<HTMLAnchorElement>('a[href]');
+  if (link && !link.target && !ev.metaKey && !ev.ctrlKey && !ev.shiftKey
+    && link.origin === location.origin && link.pathname !== location.pathname && routeBar) {
+    routeBar.dataset.loading = 'true';
+  }
+});
+window.addEventListener('pageshow', () => {
+  if (routeBar) delete routeBar.dataset.loading;
+  doc.querySelectorAll<HTMLButtonElement>('[aria-busy="true"]').forEach((b) => setBusy(b, false));
+});
+
+doc.querySelectorAll<HTMLDialogElement>('dialog').forEach((dlg) => {
+  dlg.addEventListener('cancel', (ev) => {
+    ev.preventDefault();
+    closeDialog(dlg);
   });
-}
+  if (!('closedBy' in HTMLDialogElement.prototype) && dlg.getAttribute('closedby') === 'any') {
+    dlg.addEventListener('click', (ev) => {
+      if (ev.target !== dlg) return;
+      const r = dlg.getBoundingClientRect();
+      if (ev.clientY < r.top || ev.clientY > r.bottom || ev.clientX < r.left || ev.clientX > r.right) closeDialog(dlg);
+    });
+  }
+});
 
 const toggleTheme = () => {
   const next = doc.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
@@ -69,18 +92,18 @@ const drawer = doc.getElementById('admin-drawer') as HTMLDialogElement | null;
 const drawerOpen = doc.getElementById('admin-drawer-open');
 if (drawer && drawerOpen) {
   drawerOpen.onclick = () => { drawer.showModal(); drawerOpen.setAttribute('aria-expanded', 'true'); };
-  doc.getElementById('admin-drawer-close')?.addEventListener('click', () => drawer.close());
+  doc.getElementById('admin-drawer-close')?.addEventListener('click', () => closeDialog(drawer));
   drawer.addEventListener('close', () => drawerOpen.setAttribute('aria-expanded', 'false'));
 }
 doc.querySelectorAll<HTMLButtonElement>('[data-close-dialog]').forEach((btn) => {
-  btn.onclick = () => (doc.getElementById(btn.dataset.closeDialog!) as HTMLDialogElement | null)?.close();
+  btn.onclick = () => closeDialog(doc.getElementById(btn.dataset.closeDialog!) as HTMLDialogElement | null);
 });
 doc.querySelectorAll<HTMLButtonElement>('[data-admin-logout]').forEach((btn) => {
   btn.onclick = async () => {
     setBusy(btn, true);
     const res = await apiPost('logout');
     if (res.ok || res.status === 401) location.href = `/${portal}/`;
-    else { toast(res.data.error, true); setBusy(btn, false); }
+    else { toast(res.data.error, 'error'); setBusy(btn, false); }
   };
 });
 
@@ -99,66 +122,22 @@ if (loginForm) {
   };
   loginForm.onsubmit = async (ev) => {
     ev.preventDefault();
+    if (submitBtn.getAttribute('aria-busy') === 'true') return;
     errBox.hidden = true;
     const token = tokenInput.value.trim();
     if (!token) { errBox.textContent = 'Enter your access token.'; errBox.hidden = false; tokenInput.focus(); return; }
     setBusy(submitBtn, true);
-    submitBtn.textContent = 'Signing in...';
     const res = await apiPost('login', { token });
     if (res.ok) { window.location.assign(`/${loginForm.dataset.portal || portal}/`); return; }
-    errBox.textContent = res.data?.error || 'Sign in failed. Please try again.';
+    const msg = res.data?.error || 'Sign in failed. Please try again.';
+    errBox.textContent = msg;
     errBox.hidden = false;
+    toast(msg, 'error', 'login');
     setBusy(submitBtn, false);
-    submitBtn.textContent = 'Sign In';
     tokenInput.focus();
   };
 }
 
-initEntriesUi(apiPost, toast);
+initEntriesUi(apiPost, toast, setBusy, closeDialog);
 initOpsUi(portal, apiPost, setBusy, toast);
-
-const rejectDialog = doc.getElementById('reject-dialog') as HTMLDialogElement | null;
-let rejectId = 0;
-doc.querySelectorAll<HTMLButtonElement>('[data-sub-probe]').forEach((btn) => {
-  btn.onclick = async () => {
-    setBusy(btn, true);
-    const msg = btn.closest('article')?.querySelector('[data-probe-msg]');
-    if (msg) msg.textContent = 'Probing...';
-    const res = await apiPost('probe', { kind: btn.dataset.kind, url: btn.dataset.url, requiresConfig: btn.dataset.cfg === 'true' });
-    setBusy(btn, false);
-    if (!msg) return;
-    const p = res.data?.result?.parsed;
-    msg.textContent = res.ok
-      ? (p?.scrapers ? `OK · ${p.scrapers.length} scrapers` : p?.addonId ? `OK · ${p.addonId} v${p.version}` : 'Reachable')
-      : `Failed: ${res.data?.result?.error ?? res.data.error}`;
-  };
-});
-doc.querySelectorAll<HTMLButtonElement>('[data-sub-review]').forEach((btn) => {
-  btn.onclick = async () => {
-    const decision = btn.dataset.subReview!;
-    const id = Number(btn.dataset.id);
-    const reviewNote = btn.closest('article')?.querySelector<HTMLInputElement>('[data-sub-note]')?.value.trim() ?? '';
-    if (decision === 'reject' && rejectDialog) {
-      rejectId = id;
-      (doc.getElementById('reject-note') as HTMLTextAreaElement).value = reviewNote;
-      rejectDialog.showModal();
-      return;
-    }
-    setBusy(btn, true);
-    const res = await apiPost('submission-review', { id, decision, ...(reviewNote ? { reviewNote } : {}) });
-    if (res.ok) location.reload();
-    else { toast(res.data.error, true); setBusy(btn, false); }
-  };
-});
-const rejectForm = doc.getElementById('reject-form') as HTMLFormElement | null;
-if (rejectForm && rejectDialog) {
-  rejectForm.onsubmit = async (ev) => {
-    ev.preventDefault();
-    const btn = rejectForm.querySelector<HTMLButtonElement>('button[type="submit"]');
-    setBusy(btn, true);
-    const reviewNote = (doc.getElementById('reject-note') as HTMLTextAreaElement).value.trim();
-    const res = await apiPost('submission-review', { id: rejectId, decision: 'reject', reviewNote });
-    if (res.ok) { rejectDialog.close(); location.reload(); }
-    else { setBusy(btn, false); toast(res.data.error, true); }
-  };
-}
+initSubmissionsUi(apiPost, toast, setBusy, closeDialog);

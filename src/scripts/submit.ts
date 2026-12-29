@@ -2,7 +2,6 @@ import { checkHttpsUrl, copyText } from './client';
 import { initLangInput } from './lang-input';
 
 const form = document.getElementById('submit-form') as HTMLFormElement | null;
-
 if (form) {
   const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
   const fieldVal = (id: string) => byId<HTMLInputElement>(`f-${id}`).value?.trim() ?? '';
@@ -16,8 +15,13 @@ if (form) {
   const submitBtn = byId<HTMLButtonElement>('submit-btn');
   const copyReqBtn = byId<HTMLButtonElement>('copy-req-btn');
   const langInput = initLangInput(form.querySelector<HTMLElement>('[data-lang-widget="languages"]'), () => syncPreview());
-  const CHECKLIST_IDS = ['id', 'contact', 'meta', 'url', 'rules'] as const;
   let activeRequestId = '';
+  const setSubmitting = (busy: boolean) => {
+    submitBtn.disabled = busy;
+    submitBtn.classList.toggle('is-loading', busy);
+    if (busy) submitBtn.setAttribute('aria-busy', 'true');
+    else submitBtn.removeAttribute('aria-busy');
+  };
 
   const showToast = (message: string, isError = false) => {
     const host = document.getElementById('toast-host');
@@ -84,7 +88,7 @@ if (form) {
       collectUrls().every(([url, label, , repoOnly]) => Boolean(url) && !checkHttpsUrl(url, label, repoOnly)),
       fieldChecked('rules'),
     ];
-    checks.forEach((done, idx) => { byId(`chk-${CHECKLIST_IDS[idx]}`).dataset.done = String(done); });
+    ['id', 'contact', 'meta', 'url', 'rules'].forEach((id, idx) => { byId(`chk-${id}`).dataset.done = String(checks[idx]); });
     byId('ready-count').textContent = `${checks.filter(Boolean).length} / 5`;
   };
 
@@ -114,7 +118,6 @@ if (form) {
     event.preventDefault();
     errorBox.hidden = true;
     successBox.hidden = true;
-
     const mode = checkedValues('mode')[0] ?? 'new';
     const kind = checkedValues('kind')[0] ?? 'plugin';
     const isUpdate = mode === 'update';
@@ -134,9 +137,8 @@ if (form) {
       if (err) return showError(err, id);
     }
 
-    submitBtn.disabled = true;
-    submitBtn.classList.add('is-loading');
-    submitBtn.textContent = 'Submitting...';
+    if (submitBtn.getAttribute('aria-busy') === 'true') return;
+    setSubmitting(true);
     const summary = `${name} · ${kind === 'plugin' ? 'JS Plugin' : 'HTTP Add-on'}`;
     const payload = {
       mode, targetSlug: isUpdate ? fieldVal('existing') : '', kind, name,
@@ -171,12 +173,11 @@ if (form) {
       showError('Could not reach the review queue. Please try again in a moment.');
       showToast('Connection error', true);
     } finally {
-      submitBtn.disabled = false;
-      submitBtn.classList.remove('is-loading');
-      submitBtn.textContent = 'Submit for review';
+      setSubmitting(false);
     }
   };
 
+  window.addEventListener('pageshow', () => setSubmitting(false));
   copyReqBtn.onclick = async () => {
     if (!activeRequestId) return;
     const ok = await copyText(activeRequestId);

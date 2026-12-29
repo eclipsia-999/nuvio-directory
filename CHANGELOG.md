@@ -4,6 +4,21 @@ All notable changes to the Nuvio Community Directory are documented in this file
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.3.1] - 2026-12-29
+
+### Fixed
+- Fixed the public mobile hamburger menu floating in the middle of the screen when scrolled by moving it and its backdrop outside the sticky `backdrop-filter` header, removing `anchor()` and UA `margin: auto` popover centering, and snapping dynamically to the visible header bottom.
+- Fixed the Admin Login (and all `.adm-btn`) loading spinner rendering stuck in the top-left corner caused by `.is-loading::after` colliding with `.adm-btn::after`'s hit-target expander; migrated to a unified dead-center `[aria-busy="true"]::before` spinner with zero layout jump.
+- Added `pageshow` reset handlers on both public and admin layouts so back-forward cache restores clear stuck loading bars and busy buttons.
+- Guarded submission review buttons, probe actions, login, save, sync, webhook test, and revoke buttons against duplicate taps while requests are in flight.
+- Fixed public `/submit` spinner contrast on primary buttons (`var(--cta-text)`).
+
+### Changed
+- Aligned Admin Console visual identity with the public site via shared theme/elevation tokens, `color-scheme` and `theme-color` meta tags, matching top `2px` route progress bar, and the `nuvio` wordmark lockup on Admin Login.
+- Upgraded Admin feedback to a semantic bottom toast stack (`src/scripts/admin-toast.ts`) with success, error, warning, and info tones, crisp icons, replace-by-key deduping, hover/focus pause, tap-to-dismiss, and `role="alert"` for errors.
+- Added `latencyMs` to `ProbeResult` so **Test Manifest** and **Probe** show semantic toasts (`Reachable · <n> scrapers (<ms>ms)` / `Unreachable — <reason>`) alongside hairline inline status chips instead of bare grey text.
+- Added tactile press feedback, `-webkit-tap-highlight-color: transparent`, `touch-action: manipulation`, and Firefox/Safari dialog exit animation fallback (`[data-closing]`), all respecting `prefers-reduced-motion`.
+
 ## [1.3.0] - 2026-12-29
 
 ### Changed

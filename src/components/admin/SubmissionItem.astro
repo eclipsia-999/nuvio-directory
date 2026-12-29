@@ -84,7 +84,7 @@ const typeLabel = `${s.mode === 'update' ? 'Update' : 'New'} · ${s.kind === 'pl
           <Icons name="refresh" size={13} /><span>Test</span>
         </button>
       </div>
-      <p data-probe-msg class="font-mono text-[11.5px] text-[var(--adm-muted)] empty:hidden"></p>
+      <p data-probe-msg class="adm-probe-chip empty:hidden"></p>
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
         <button type="button" data-sub-review="approve_live" data-id={s.id} class="adm-btn adm-btn-primary h-10 w-full sm:h-[34px] sm:w-auto">
           <Icons name="check" size={14} /><span>Approve &amp; Publish</span>

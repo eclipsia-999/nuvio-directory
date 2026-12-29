@@ -1,4 +1,5 @@
 import { copyText } from './client';
+import { initMobileNav } from './mobile-nav';
 
 const getById = <T extends HTMLElement = HTMLElement>(id: string) =>
   document.getElementById(id) as T | null;
@@ -58,15 +59,7 @@ if (bannerEl) {
 const routeBar = getById('route-progress');
 addEventListener('pageshow', () => { if (routeBar) delete routeBar.dataset.loading; });
 
-const mobileNav = getById('mobile-nav') as (HTMLElement & { hidePopover?: () => void }) | null;
-const menuBtn = document.querySelector<HTMLButtonElement>('.mobile-menu-btn');
-mobileNav?.addEventListener('toggle', (ev) => {
-  const open = (ev as ToggleEvent).newState === 'open';
-  document.documentElement.classList.toggle('nav-locked', open);
-  menuBtn?.setAttribute('aria-expanded', String(open));
-  if (!open && document.activeElement === document.body) menuBtn?.focus({ preventScroll: true });
-});
-mobileNav?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => mobileNav.hidePopover?.()));
+initMobileNav();
 
 document.addEventListener('click', (event) => {
   const target = event.target instanceof Element ? event.target : null;

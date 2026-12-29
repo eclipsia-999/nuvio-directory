@@ -1,8 +1,16 @@
+import type { ToastFn } from './admin-toast';
 import { initLangInput } from './lang-input';
 
 type ApiPost = (action: string, body: Record<string, unknown>) => Promise<{ ok: boolean; status: number; data: any }>;
+type SetBusy = (btn: HTMLButtonElement | null | undefined, busy: boolean) => void;
+type CloseDlg = (dlg: HTMLDialogElement | null) => void;
 
-export function initEntryForm(apiPost: ApiPost): { openModal: (entry?: Record<string, any>) => void } {
+export function initEntryForm(
+  apiPost: ApiPost,
+  toast: ToastFn,
+  setBusy: SetBusy,
+  closeDialog: CloseDlg,
+): { openModal: (entry?: Record<string, any>) => void } {
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
   const modal = $<HTMLDialogElement>('entry-modal');
   const form = $<HTMLFormElement>('entry-form');
@@ -21,10 +29,16 @@ export function initEntryForm(apiPost: ApiPost): { openModal: (entry?: Record<st
   };
   $<HTMLInputElement>('e-req-config').onchange = syncReqCfg;
 
+  const setProbeMsg = (text: string, tone: 'ok' | 'err' | 'busy' | '') => {
+    probeStatus.textContent = text;
+    if (tone) probeStatus.dataset.tone = tone;
+    else delete probeStatus.dataset.tone;
+  };
+
   const openModal = (entry?: Record<string, any>) => {
     form.reset();
     errBox.hidden = true;
-    probeStatus.textContent = '';
+    setProbeMsg('', '');
     probedScrapers = Array.isArray(entry?.scrapers) ? entry.scrapers : [];
     probedAddon = { addonId: entry?.addonId, version: entry?.version, types: entry?.types, resources: entry?.resources };
     $('entry-modal-title').textContent = entry ? `Edit ${entry.name}` : 'New Entry';
@@ -51,35 +65,47 @@ export function initEntryForm(apiPost: ApiPost): { openModal: (entry?: Record<st
   };
 
   const runProbe = async (btnId: string, urlId: string, reqCfg: boolean) => {
+    const probeBtn = $<HTMLButtonElement>(btnId);
+    if (probeBtn.getAttribute('aria-busy') === 'true') return;
     const url = val(urlId);
     if (!url) {
-      probeStatus.textContent = `Enter a ${reqCfg ? 'configuration' : 'manifest'} URL first.`;
+      const msg = `Enter a ${reqCfg ? 'configuration' : 'manifest'} URL first.`;
+      setProbeMsg(msg, 'err');
+      toast(msg, 'warning', 'probe');
       return;
     }
-    const probeBtn = $<HTMLButtonElement>(btnId);
-    probeBtn.disabled = true;
-    probeBtn.classList.add('is-loading');
-    probeStatus.textContent = reqCfg ? 'Checking setup page...' : 'Probing manifest...';
+    setBusy(probeBtn, true);
+    setProbeMsg(reqCfg ? 'Checking setup page…' : 'Testing manifest…', 'busy');
+    toast(reqCfg ? 'Checking setup page…' : 'Testing manifest…', 'info', 'probe');
     const res = await apiPost('probe', { kind: val('e-kind'), url, requiresConfig: reqCfg });
-    probeBtn.disabled = false;
-    probeBtn.classList.remove('is-loading');
+    setBusy(probeBtn, false);
+    const r = res.data?.result;
+    const ms = typeof r?.latencyMs === 'number' ? ` (${r.latencyMs}ms)` : '';
+    if (!res.ok || (!reqCfg && !r?.parsed)) {
+      const err = `Unreachable — ${r?.error ?? res.data?.error ?? 'failed'}`;
+      setProbeMsg(err, 'err');
+      toast(err, 'error', 'probe');
+      return;
+    }
     if (reqCfg) {
-      probeStatus.textContent = res.ok ? 'Reachable · setup page responded.' : `Probe failed: ${res.data?.result?.error ?? res.data?.error ?? 'Unreachable'}`;
+      const okMsg = `Reachable · setup page${ms}`;
+      setProbeMsg(okMsg, 'ok');
+      toast(okMsg, 'success', 'probe');
       return;
     }
-    if (!res.ok || !res.data?.result?.parsed) {
-      probeStatus.textContent = `Probe failed: ${res.data?.result?.error ?? res.data?.error ?? 'Unreachable'}`;
-      return;
-    }
-    const p = res.data.result.parsed;
+    const p = r.parsed;
     if (p.name && !val('e-name')) setVal('e-name', p.name);
     if (p.description && !val('e-desc')) setVal('e-desc', p.description);
     if (Array.isArray(p.scrapers)) {
       probedScrapers = p.scrapers;
-      probeStatus.textContent = `Reachable · ${p.scrapers.length} scrapers`;
+      const okMsg = `Reachable · ${p.scrapers.length} scrapers${ms}`;
+      setProbeMsg(okMsg, 'ok');
+      toast(okMsg, 'success', 'probe');
     } else {
       probedAddon = { addonId: p.addonId, version: p.version, types: p.types, resources: p.resources };
-      probeStatus.textContent = `Reachable · ${p.addonId} v${p.version}`;
+      const okMsg = `Reachable · ${p.addonId} v${p.version}${ms}`;
+      setProbeMsg(okMsg, 'ok');
+      toast(okMsg, 'success', 'probe');
     }
   };
 
@@ -88,6 +114,8 @@ export function initEntryForm(apiPost: ApiPost): { openModal: (entry?: Record<st
 
   form.onsubmit = async (ev) => {
     ev.preventDefault();
+    const btn = $<HTMLButtonElement>('e-save-btn');
+    if (btn.getAttribute('aria-busy') === 'true') return;
     errBox.hidden = true;
     const languages = langInput.getValues();
     if (!languages.length) {
@@ -105,18 +133,17 @@ export function initEntryForm(apiPost: ApiPost): { openModal: (entry?: Record<st
       visibility: val('e-visibility'), adminNote: val('e-admin-note'),
       scrapers: probedScrapers, ...probedAddon,
     };
-    const btn = $<HTMLButtonElement>('e-save-btn');
-    btn.disabled = true;
-    btn.classList.add('is-loading');
+    setBusy(btn, true);
     const res = await apiPost('entry', payload);
     if (!res.ok) {
-      btn.disabled = false;
-      btn.classList.remove('is-loading');
-      errBox.textContent = res.data?.error ?? 'Save failed.';
+      setBusy(btn, false);
+      const msg = res.data?.error ?? 'Save failed.';
+      errBox.textContent = msg;
       errBox.hidden = false;
+      toast(msg, 'error');
       return;
     }
-    modal.close();
+    closeDialog(modal);
     location.reload();
   };
 

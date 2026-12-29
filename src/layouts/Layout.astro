@@ -100,15 +100,17 @@ const ext = { target: '_blank', rel: 'noopener noreferrer' } as const;
             <span class="theme-icon theme-icon-sun"><Icons name="sun" size={16} /></span>
             <span class="theme-icon theme-icon-moon"><Icons name="moon" size={16} /></span>
           </button>
-          <button type="button" popovertarget="mobile-nav" aria-controls="mobile-nav" aria-expanded="false" aria-label="Open menu" class="mobile-menu-btn inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)] sm:hidden"><Icons name="menu" size={17} /></button>
-          <div id="mobile-nav" popover="auto" class="mobile-nav-popover sm:hidden">
-            <nav aria-label="Mobile" class="flex flex-col gap-0.5">{nav.map((i) => <a href={i.href} aria-current={i.active ? 'page' : undefined} class={mLinkCls}>{i.mobile}</a>)}</nav>
-            <div class="my-2 h-px bg-[var(--border-subtle)]" aria-hidden="true"></div>
-            <div class="flex flex-col gap-0.5">{extLinks.filter((l) => l.mobile).map((l) => <a href={l.href} {...ext} class={mLinkCls}><span class="inline-flex items-center gap-2"><Icons name={l.icon} size={15} /><span>{l.label}</span></span><Icons name="arrow-up-right" size={14} class="text-[var(--text-tertiary)]" /></a>)}</div>
-          </div>
+          <button type="button" id="mobile-menu-btn" aria-controls="mobile-nav" aria-expanded="false" aria-label="Open menu" class="mobile-menu-btn inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)] sm:hidden"><Icons name="menu" size={17} /></button>
         </div>
       </div>
     </header>
+
+    <div id="mobile-nav-backdrop" class="mobile-nav-backdrop sm:hidden" data-open="false" hidden aria-hidden="true"></div>
+    <div id="mobile-nav" class="mobile-nav-panel sm:hidden" role="dialog" aria-modal="true" aria-label="Navigation menu" data-open="false" hidden>
+      <nav aria-label="Mobile" class="flex flex-col gap-0.5">{nav.map((i) => <a href={i.href} aria-current={i.active ? 'page' : undefined} class={mLinkCls}>{i.mobile}</a>)}</nav>
+      <div class="my-2 h-px bg-[var(--border-subtle)]" aria-hidden="true"></div>
+      <div class="flex flex-col gap-0.5">{extLinks.filter((l) => l.mobile).map((l) => <a href={l.href} {...ext} class={mLinkCls}><span class="inline-flex items-center gap-2"><Icons name={l.icon} size={15} /><span>{l.label}</span></span><Icons name="arrow-up-right" size={14} class="text-[var(--text-tertiary)]" /></a>)}</div>
+    </div>
 
     <main id="main-content" class="flex-1"><slot /></main>
 

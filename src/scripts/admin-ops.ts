@@ -1,8 +1,9 @@
+import type { ToastFn } from './admin-toast';
+
 type ApiPost = (action: string, body?: Record<string, unknown>) => Promise<{ ok: boolean; status: number; data: any }>;
 type SetBusy = (btn: HTMLButtonElement | null | undefined, busy: boolean) => void;
-type Toast = (msg: string, isErr?: boolean) => void;
 
-export function initOpsUi(portal: string, apiPost: ApiPost, setBusy: SetBusy, toast: Toast): void {
+export function initOpsUi(portal: string, apiPost: ApiPost, setBusy: SetBusy, toast: ToastFn): void {
   const doc = document;
   const fVal = (f: HTMLFormElement, n: string) => ((f.elements.namedItem(n) as HTMLInputElement | null)?.value ?? '').trim();
   const fChk = (f: HTMLFormElement, n: string) => Boolean((f.elements.namedItem(n) as HTMLInputElement | null)?.checked);
@@ -10,18 +11,18 @@ export function initOpsUi(portal: string, apiPost: ApiPost, setBusy: SetBusy, to
   const syncBtn = doc.getElementById('sync-all-btn') as HTMLButtonElement | null;
   if (syncBtn) {
     syncBtn.onclick = async () => {
+      if (syncBtn.getAttribute('aria-busy') === 'true') return;
       const out = doc.getElementById('sync-result')!;
       setBusy(syncBtn, true);
-      syncBtn.textContent = 'Syncing...';
+      toast('Syncing all manifests…', 'info', 'sync');
       const res = await apiPost('sync-all');
       const s = res.data?.summary;
       out.textContent = res.ok && s
         ? `Sync finished: ${s.verified} verified, ${s.stale} stale, ${s.offline} offline (${s.total} total).`
         : res.data.error;
       out.hidden = false;
-      toast(res.ok && s ? 'Sync complete' : 'Sync failed', !(res.ok && s));
+      toast(res.ok && s ? `Synced · ${s.verified}/${s.total} verified` : (res.data.error ?? 'Sync failed'), res.ok && s ? 'success' : 'error', 'sync');
       setBusy(syncBtn, false);
-      syncBtn.textContent = 'Sync All';
     };
   }
 
@@ -53,8 +54,8 @@ export function initOpsUi(portal: string, apiPost: ApiPost, setBusy: SetBusy, to
         active: fChk(annForm, 'active'),
         dismissible: fChk(annForm, 'dismissible'),
       });
-      if (res.ok) { toast('Announcement saved'); location.reload(); }
-      else { toast(res.data.error, true); setBusy(btn, false); }
+      if (res.ok) { toast('Announcement saved', 'success'); location.reload(); }
+      else { toast(res.data.error, 'error'); setBusy(btn, false); }
     };
     doc.querySelectorAll<HTMLButtonElement>('[data-ann-edit]').forEach((b) => {
       b.onclick = () => {
@@ -73,7 +74,7 @@ export function initOpsUi(portal: string, apiPost: ApiPost, setBusy: SetBusy, to
         setBusy(b, true);
         const r = await apiPost('announcement-save', JSON.parse(b.dataset.annToggle ?? '{}'));
         if (r.ok) location.reload();
-        else { toast(r.data.error, true); setBusy(b, false); }
+        else { toast(r.data.error, 'error'); setBusy(b, false); }
       };
     });
     doc.querySelectorAll<HTMLButtonElement>('[data-ann-delete]').forEach((b) => {
@@ -81,7 +82,7 @@ export function initOpsUi(portal: string, apiPost: ApiPost, setBusy: SetBusy, to
         setBusy(b, true);
         const r = await apiPost('announcement-delete', { id: Number(b.dataset.annDelete) });
         if (r.ok) location.reload();
-        else { toast(r.data.error, true); setBusy(b, false); }
+        else { toast(r.data.error, 'error'); setBusy(b, false); }
       };
     });
   }
@@ -100,7 +101,7 @@ export function initOpsUi(portal: string, apiPost: ApiPost, setBusy: SetBusy, to
         github_releases_url: fVal(settingsForm, 'github_releases_url'),
         github_tv_releases_url: fVal(settingsForm, 'github_tv_releases_url'),
       });
-      toast(res.ok ? 'Settings saved' : res.data.error, !res.ok);
+      toast(res.ok ? 'Settings saved' : res.data.error, res.ok ? 'success' : 'error', 'settings');
       setBusy(btn, false);
     };
   }
@@ -108,21 +109,21 @@ export function initOpsUi(portal: string, apiPost: ApiPost, setBusy: SetBusy, to
   const testHookBtn = doc.getElementById('test-webhook-btn') as HTMLButtonElement | null;
   if (testHookBtn) {
     testHookBtn.onclick = async () => {
-      const label = testHookBtn.textContent ?? 'Test Webhook';
+      if (testHookBtn.getAttribute('aria-busy') === 'true') return;
       setBusy(testHookBtn, true);
-      testHookBtn.textContent = 'Testing...';
+      toast('Sending test webhook…', 'info', 'webhook');
       const res = await apiPost('test-webhook');
-      toast(res.data?.message || res.data?.error || (res.ok ? 'Webhook connected' : 'Webhook test failed'), !res.ok);
+      toast(res.data?.message || res.data?.error || (res.ok ? 'Webhook connected' : 'Webhook test failed'), res.ok ? 'success' : 'error', 'webhook');
       setBusy(testHookBtn, false);
-      testHookBtn.textContent = label;
     };
   }
 
   doc.getElementById('revoke-sessions-btn')?.addEventListener('click', async (ev) => {
     const btn = ev.currentTarget as HTMLButtonElement;
+    if (btn.getAttribute('aria-busy') === 'true') return;
     setBusy(btn, true);
     const res = await apiPost('revoke-sessions');
     if (res.ok) location.href = `/${portal}/`;
-    else { toast(res.data.error, true); setBusy(btn, false); }
+    else { toast(res.data.error, 'error'); setBusy(btn, false); }
   });
 }

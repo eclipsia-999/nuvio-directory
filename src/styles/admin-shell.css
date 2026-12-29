@@ -70,23 +70,6 @@
     overflow-y: auto;
     transition: transform 240ms var(--adm-ease), opacity 180ms ease;
   }
-  .adm-toast {
-    position: fixed;
-    inset-block-end: calc(16px + env(safe-area-inset-bottom));
-    inset-inline-start: 50%;
-    transform: translateX(-50%);
-    z-index: 70;
-    max-inline-size: min(calc(100vw - 32px), 360px);
-    padding: 10px 14px;
-    border: 1px solid var(--adm-border-strong);
-    border-radius: 10px;
-    background: var(--adm-surface);
-    color: var(--adm-text);
-    font-size: 13px;
-    font-weight: 500;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32);
-    animation: toast-spring 200ms var(--adm-ease) both;
-  }
   .adm-notice {
     border-left: 2px solid var(--adm-warn);
     padding: 6px 0 6px 12px;
@@ -109,11 +92,6 @@
   .adm-main {
     padding: 24px 24px 40px;
   }
-  .adm-toast {
-    inset-inline-start: auto;
-    inset-inline-end: 20px;
-    transform: none;
-  }
 }
 
 @media (min-width: 1024px) {
@@ -130,7 +108,6 @@
 @media (prefers-reduced-motion: reduce) {
   .adm-drawer-sheet,
   .adm-drawer::backdrop,
-  .adm-toast,
   .adm-nav-link {
     animation: none;
     transition: none;

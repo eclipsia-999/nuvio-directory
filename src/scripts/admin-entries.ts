@@ -1,17 +1,20 @@
 import { initEntryForm } from './admin-entry-form';
 import { initAdminReorder } from './admin-reorder';
+import type { ToastFn } from './admin-toast';
 
 type ApiPost = (action: string, body: Record<string, unknown>) => Promise<{ ok: boolean; status: number; data: any }>;
+type SetBusy = (btn: HTMLButtonElement | null | undefined, busy: boolean) => void;
+type CloseDlg = (dlg: HTMLDialogElement | null) => void;
 
-export function initEntriesUi(apiPost: ApiPost, toast: (msg: string, isErr?: boolean) => void): void {
+export function initEntriesUi(apiPost: ApiPost, toast: ToastFn, setBusy: SetBusy, closeDialog: CloseDlg): void {
   const list = document.getElementById('admin-entries-body');
   if (!list) return;
 
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
   const filterBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-entry-filter]')];
   const searchEl = $('admin-entry-search') as HTMLInputElement;
-  const reorder = initAdminReorder(list, apiPost, toast);
-  const { openModal } = initEntryForm(apiPost);
+  const reorder = initAdminReorder(list, apiPost, (m, err) => toast(m, err ? 'error' : 'success', 'reorder'));
+  const { openModal } = initEntryForm(apiPost, toast, setBusy, closeDialog);
   const canEdit = list.dataset.dbReady === 'true';
   let activeFilter = 'all';
 
@@ -50,19 +53,25 @@ export function initEntriesUi(apiPost: ApiPost, toast: (msg: string, isErr?: boo
 
   const probeRow = async (row: HTMLElement, btn?: HTMLButtonElement) => {
     const url = row.dataset.probeUrl ?? '';
-    if (!url) { toast('Missing endpoint URL.', true); return; }
-    if (btn) { btn.disabled = true; btn.classList.add('is-loading'); }
+    if (!url) { toast('Missing endpoint URL.', 'warning', 'probe'); return; }
+    setBusy(btn, true);
+    toast('Testing manifest…', 'info', 'probe');
     const res = await apiPost('probe', { kind: row.dataset.kind, url, requiresConfig: row.dataset.cfg === 'true' });
-    if (btn) { btn.disabled = false; btn.classList.remove('is-loading'); }
-    const parsed = res.data?.result?.parsed;
-    toast(res.ok ? (Array.isArray(parsed?.scrapers) ? `OK · ${parsed.scrapers.length} scrapers` : parsed?.addonId ? `OK · ${parsed.addonId} v${parsed.version}` : 'Endpoint reachable') : `Failed: ${res.data?.result?.error ?? res.data?.error ?? 'Unreachable'}`, !res.ok);
+    setBusy(btn, false);
+    const r = res.data?.result;
+    const ms = typeof r?.latencyMs === 'number' ? ` (${r.latencyMs}ms)` : '';
+    const parsed = r?.parsed;
+    const msg = res.ok
+      ? (Array.isArray(parsed?.scrapers) ? `Reachable · ${parsed.scrapers.length} scrapers${ms}` : parsed?.addonId ? `Reachable · ${parsed.addonId} v${parsed.version}${ms}` : `Reachable${ms}`)
+      : `Unreachable — ${r?.error ?? res.data?.error ?? 'failed'}`;
+    toast(msg, res.ok ? 'success' : 'error', 'probe');
   };
 
   const toggleVis = async (slug: string, next: string, btn?: HTMLButtonElement) => {
-    if (btn) { btn.disabled = true; btn.classList.add('is-loading'); }
+    setBusy(btn, true);
     const res = await apiPost('visibility', { slug, visibility: next });
     if (res.ok) location.reload();
-    else { if (btn) { btn.disabled = false; btn.classList.remove('is-loading'); } toast(res.data?.error ?? 'Update failed.', true); }
+    else { setBusy(btn, false); toast(res.data?.error ?? 'Update failed.', 'error'); }
   };
 
   const openHold = (slug: string, name: string) => {
@@ -95,15 +104,9 @@ export function initEntriesUi(apiPost: ApiPost, toast: (msg: string, isErr?: boo
     $('sheet-entry-name').textContent = row.dataset.entryName ?? '';
     $('sheet-entry-meta').textContent = row.dataset.sheetMeta ?? '';
     const visBtn = sheet.querySelector<HTMLButtonElement>('[data-sheet-action="vis"]');
-    if (visBtn) {
-      visBtn.textContent = vis === 'live' ? 'Pause Listing' : 'Resume Listing';
-      visBtn.disabled = !canEdit;
-    }
+    if (visBtn) { visBtn.textContent = vis === 'live' ? 'Pause Listing' : 'Resume Listing'; visBtn.disabled = !canEdit; }
     const holdBtn = sheet.querySelector<HTMLButtonElement>('[data-sheet-action="hold"]');
-    if (holdBtn) {
-      holdBtn.textContent = vis === 'held' ? 'Release Hold' : 'Hold Listing';
-      holdBtn.disabled = !canEdit;
-    }
+    if (holdBtn) { holdBtn.textContent = vis === 'held' ? 'Release Hold' : 'Hold Listing'; holdBtn.disabled = !canEdit; }
     sheet.querySelector<HTMLButtonElement>('[data-sheet-action="edit"]')!.disabled = !canEdit;
     sheet.querySelector<HTMLButtonElement>('[data-sheet-action="delete"]')!.disabled = !canEdit;
     sheet.querySelector<HTMLButtonElement>('[data-sheet-action="up"]')!.disabled = !canEdit || isFiltered || index <= 0;
@@ -119,7 +122,7 @@ export function initEntriesUi(apiPost: ApiPost, toast: (msg: string, isErr?: boo
     const entry = activeEntry;
     const slug = row.dataset.slug ?? '';
     const name = row.dataset.entryName ?? slug;
-    sheet.close();
+    closeDialog(sheet);
     if (action === 'edit' && entry) openModal(entry);
     else if (action === 'probe') void probeRow(row);
     else if (action === 'vis') void toggleVis(slug, row.dataset.visibility === 'live' ? 'paused' : 'live');
@@ -151,10 +154,11 @@ export function initEntriesUi(apiPost: ApiPost, toast: (msg: string, isErr?: boo
     $<HTMLFormElement>(formId).onsubmit = async (ev) => {
       ev.preventDefault();
       const btn = (ev.currentTarget as HTMLFormElement).querySelector<HTMLButtonElement>('button[type="submit"]');
-      if (btn) { btn.disabled = true; btn.classList.add('is-loading'); }
+      if (btn?.getAttribute('aria-busy') === 'true') return;
+      setBusy(btn, true);
       const res = await apiPost(action, bodyFn());
-      if (res.ok) { dlg.close(); location.reload(); }
-      else { if (btn) { btn.disabled = false; btn.classList.remove('is-loading'); } toast(res.data?.error ?? 'Failed.', true); }
+      if (res.ok) { closeDialog(dlg); location.reload(); }
+      else { setBusy(btn, false); toast(res.data?.error ?? 'Failed.', 'error'); }
     };
   };
   bindDialogForm('hold-form', 'visibility', () => ({ slug: activeSlug, visibility: 'held', adminNote: ($<HTMLTextAreaElement>('hold-note')).value.trim() }), holdDialog);

@@ -32,6 +32,7 @@ export interface ProbeResult {
   ok: boolean;
   parsed: ParsedPluginManifest | ParsedAddonManifest | null;
   configReachable: boolean;
+  latencyMs?: number;
   error?: string;
 }
 
@@ -112,17 +113,19 @@ export async function probeEndpoint(
   url: string,
   requiresConfig = false,
 ): Promise<ProbeResult> {
+  const started = performance.now();
+  const elapsed = () => Math.max(1, Math.round(performance.now() - started));
   try {
     if (requiresConfig) {
       const res = await fetchSafe(url, 'text/html,*/*');
       await res.body?.cancel();
-      return { ok: res.ok, parsed: null, configReachable: res.ok };
+      return { ok: res.ok, parsed: null, configReachable: res.ok, latencyMs: elapsed() };
     }
     const json = await fetchJsonSafe(url);
     const parsed = kind === 'plugin' ? parsePluginManifest(json) : parseAddonManifest(json);
-    return { ok: true, parsed, configReachable: false };
+    return { ok: true, parsed, configReachable: false, latencyMs: elapsed() };
   } catch (err) {
-    return { ok: false, parsed: null, configReachable: false, error: err instanceof Error ? err.message : String(err) };
+    return { ok: false, parsed: null, configReachable: false, latencyMs: elapsed(), error: err instanceof Error ? err.message : String(err) };
   }
 }
 

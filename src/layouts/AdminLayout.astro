@@ -5,6 +5,7 @@ import '../styles/admin-shell.css';
 import '../styles/admin-list.css';
 import '../styles/admin-views.css';
 import '../styles/admin-forms.css';
+import '../styles/admin-motion.css';
 import Icons from '../components/Icons.astro';
 
 interface Props {
@@ -34,12 +35,16 @@ const allNav = [...mainNav, ...opsNav];
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#101010" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f4f4f5" media="(prefers-color-scheme: light)" />
     <meta name="robots" content="noindex, nofollow" />
     <script is:inline src="/theme-init.js"></script>
     <link rel="icon" type="image/png" href="/nuvio-logo.png" />
     <title>{title}</title>
   </head>
   <body class="min-h-dvh overflow-x-clip bg-[var(--adm-bg)] text-[var(--adm-text)]" data-admin-portal={portal}>
+    <div id="route-progress" class="route-progress" aria-hidden="true"></div>
     {authenticated ? (
       <div class="flex min-h-dvh flex-col lg:flex-row">
         <header class="adm-topbar flex items-center justify-between gap-2 px-2.5 lg:hidden">
@@ -123,7 +128,7 @@ const allNav = [...mainNav, ...opsNav];
     ) : (
       <main class="flex min-h-dvh items-center justify-center px-4 py-12"><slot /></main>
     )}
-    <div id="admin-toast" role="status" aria-live="polite" hidden class="adm-toast"></div>
+    <div id="admin-toast-host" class="adm-toast-host" aria-label="Notifications"></div>
     <script>import '../scripts/admin.ts';</script>
   </body>
 </html>

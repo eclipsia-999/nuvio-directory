@@ -14,6 +14,10 @@
     font-weight: 500;
     white-space: nowrap;
     cursor: pointer;
+    transition: background-color 140ms var(--adm-ease), border-color 140ms var(--adm-ease), transform 120ms ease-out, opacity 140ms ease;
+  }
+  .adm-btn:active:not(:disabled) {
+    transform: scale(0.985);
   }
   .adm-btn::after {
     content: "";
