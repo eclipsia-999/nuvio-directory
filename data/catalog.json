@@ -350,7 +350,7 @@
       "languages": [
         "multi"
       ],
-      "order": 3,
+      "order": 18,
       "status": "offline",
       "lastVerifiedAt": "2026-12-28T07:50:58.281Z",
       "kind": "plugin",
@@ -1379,7 +1379,7 @@
         "en",
         "multi"
       ],
-      "order": 17,
+      "order": 3,
       "status": "verified",
       "description": "Direct HTTPS anime streaming add-on with SUB, DUB, and multi-audio options — no torrents or VPN required.",
       "iconUrl": "https://anilabx.dpdns.org/assets/manifest-logo.png?v=1.18.3-bb84e4d1",
@@ -1408,7 +1408,7 @@
         "en",
         "multi"
       ],
-      "order": 18,
+      "order": 17,
       "status": "verified",
       "description": "Official metadata and catalog add-on delivering movie and series discovery, artwork, and details.",
       "lastVerifiedAt": "2026-12-28T07:50:58.281Z",
