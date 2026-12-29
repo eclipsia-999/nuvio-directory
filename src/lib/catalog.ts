@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import catalogRaw from '../../data/catalog.json' with { type: 'json' };
 import taxonomyRaw from '../../data/taxonomy.json' with { type: 'json' };
+import { languageSlug, presetLanguageRank } from './languages.ts';
 import { isSafePublicHttpsUrl } from './url.ts';
 
 const HttpsUrl = z.string().url().refine(isSafePublicHttpsUrl, 'Must be a public https:// URL.');
@@ -97,9 +98,9 @@ export function filterLiveEntries(entries: Array<CatalogEntry | AdminEntry>): Ca
 }
 
 export function resolveLanguage(raw: string, taxonomy: Taxonomy = getTaxonomy()): LanguageRef {
-  const key = raw.trim().toLowerCase();
+  const key = raw.trim().replace(/\s+/g, ' ').toLowerCase();
   const hit = taxonomy.languages.find((l) => l.slug === key || l.label.toLowerCase() === key || l.aliases.some((a) => a.toLowerCase() === key));
-  return hit ? { slug: hit.slug, label: hit.label } : { slug: key.replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'other', label: raw.trim() };
+  return hit ? { slug: hit.slug, label: hit.label } : { slug: languageSlug(raw), label: raw.trim().replace(/\s+/g, ' ') };
 }
 
 export function resolveLanguages(raws: string[], taxonomy: Taxonomy = getTaxonomy()): LanguageRef[] {
@@ -108,7 +109,14 @@ export function resolveLanguages(raws: string[], taxonomy: Taxonomy = getTaxonom
 
 export function validateCatalog(raw: unknown, taxonomy: Taxonomy = getTaxonomy()): Catalog {
   const parsed = CatalogSchema.parse(raw);
-  return { updatedAt: parsed.updatedAt, entries: parsed.entries.map((e) => ({ ...e, languages: resolveLanguages(e.languages, taxonomy).map((l) => l.slug) })) };
+  const presetSlugs = new Set(taxonomy.languages.map((l) => l.slug));
+  return {
+    updatedAt: parsed.updatedAt,
+    entries: parsed.entries.map((e) => ({
+      ...e,
+      languages: resolveLanguages(e.languages, taxonomy).map((l) => (presetSlugs.has(l.slug) ? l.slug : l.label)),
+    })),
+  };
 }
 
 export function sortEntries(entries: CatalogEntry[]): CatalogEntry[] {
@@ -140,7 +148,9 @@ export function getLanguageBuckets(entries: CatalogEntry[] = getEntries()): Lang
       else buckets.set(ref.slug, { ...ref, entries: [entry] });
     }
   }
-  return [...buckets.values()].sort((a, b) => b.entries.length - a.entries.length || a.label.localeCompare(b.label));
+  return [...buckets.values()].sort(
+    (a, b) => presetLanguageRank(a.slug) - presetLanguageRank(b.slug) || a.label.localeCompare(b.label),
+  );
 }
 
 export function getRelatedEntries(target: CatalogEntry, limit = 3, pool: CatalogEntry[] = getEntries()): CatalogEntry[] {

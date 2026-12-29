@@ -133,14 +133,16 @@ doc.querySelectorAll<HTMLButtonElement>('[data-sub-review]').forEach((btn) => {
   btn.onclick = async () => {
     const decision = btn.dataset.subReview!;
     const id = Number(btn.dataset.id);
+    const noteInput = btn.closest('article')?.querySelector<HTMLInputElement>('[data-sub-note]');
+    const reviewNote = noteInput?.value.trim() ?? '';
     if (decision === 'reject' && rejectDialog) {
       rejectId = id;
-      (doc.getElementById('reject-note') as HTMLTextAreaElement).value = '';
+      (doc.getElementById('reject-note') as HTMLTextAreaElement).value = reviewNote;
       rejectDialog.showModal();
       return;
     }
     setBusy(btn, true);
-    const res = await apiPost('submission-review', { id, decision });
+    const res = await apiPost('submission-review', { id, decision, ...(reviewNote ? { reviewNote } : {}) });
     if (res.ok) location.reload();
     else { toast(res.data.error, true); setBusy(btn, false); }
   };

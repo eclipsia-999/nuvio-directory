@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   getEntries,
+  getLanguageBuckets,
   getTaxonomy,
   resolveLanguages,
   statusRank,
@@ -8,7 +9,15 @@ import {
   type AddonEntry,
   type PluginEntry,
 } from '../src/lib/catalog.ts';
+import {
+  languageSlug,
+  normalizeLanguage,
+  normalizeLanguageList,
+  PREDEFINED_LANGUAGES,
+  toStoredLanguages,
+} from '../src/lib/languages.ts';
 import { parseAddonManifest, parsePluginManifest } from '../src/lib/manifest.ts';
+import { validateReorderIds } from '../src/lib/reorder.ts';
 import { buildCanonical, getIndexablePaths, isIndexableLanguage } from '../src/lib/seo.ts';
 import { isPrivateIp, mergeWithLkg, sanitizeDescription, validateManifestUrl } from '../scripts/sync.ts';
 
@@ -158,5 +167,52 @@ describe('SEO thin-page noindex gate', () => {
     expect(urls).not.toContain('https://nuvio-plugin-library.vercel.app/languages/tr/');
     expect(buildCanonical('/?type=plugin', 'https://nuvio-plugin-library.vercel.app')).toBe('https://nuvio-plugin-library.vercel.app/?type=plugin');
     expect(buildCanonical('/plugins/example-pack', 'https://nuvio-plugin-library.vercel.app')).toBe('https://nuvio-plugin-library.vercel.app/plugins/example-pack/');
+  });
+});
+
+describe('Custom languages & reorder validation', () => {
+  it('normalizes preset and custom languages, rejects unsafe values, and enforces 1-12 bounds', () => {
+    expect(PREDEFINED_LANGUAGES).toContain('English');
+    expect(PREDEFINED_LANGUAGES).toContain('Portuguese (BR)');
+    expect(normalizeLanguage('  hindi  ')).toBe('Hindi');
+    expect(normalizeLanguage('english')).toBe('English');
+    expect(normalizeLanguage('en')).toBe('English');
+    expect(normalizeLanguage('malayalam')).toBe('Malayalam');
+    expect(normalizeLanguage('Portuguese (PT)')).toBe('Portuguese (PT)');
+    expect(normalizeLanguage('മലയാളം')).toBe('മലയാളം');
+    expect(languageSlug('Portuguese (PT)')).toBe('portuguese-pt');
+    expect(languageSlug('മലയാളം')).toBe('മലയാളം');
+
+    for (const bad of ['', 'a', '12345', 'a'.repeat(33), '<script>', 'foo@bar', 'https://example.com', 'hi\u200bthere', 'a/b', 'a;b', 'a[b]']) {
+      expect(normalizeLanguage(bad)).toBeNull();
+    }
+
+    const list = normalizeLanguageList(['hindi', 'Hindi', 'en', 'malayalam', 'Malayalam', 'Portuguese (PT)']);
+    expect(list).toEqual({ ok: true, value: ['Hindi', 'English', 'Malayalam', 'Portuguese (PT)'] });
+    if (list.ok) expect(toStoredLanguages(list.value)).toEqual(['hi', 'en', 'Malayalam', 'Portuguese (PT)']);
+
+    expect(normalizeLanguageList([]).ok).toBe(false);
+    expect(normalizeLanguageList(Array.from({ length: 13 }, (_, i) => `Lang${String.fromCharCode(65 + i)}`)).ok).toBe(false);
+
+    const sample: PluginEntry = {
+      kind: 'plugin', slug: 'p-custom', name: 'Custom Pack', author: 'Dev',
+      manifestUrl: 'https://example.com/manifest.json', languages: ['Telugu', 'en', 'Malayalam'],
+      order: 1, status: 'verified', lastVerifiedAt: ISO, scrapers: [],
+    };
+    expect(getLanguageBuckets([sample]).map((b) => b.label)).toEqual(['English', 'Malayalam', 'Telugu']);
+  });
+
+  it('accepts full unique ID permutations and rejects invalid reorder payloads', () => {
+    const existing = ['alpha', 'beta', 'gamma'];
+    expect(validateReorderIds({ ids: ['gamma', 'alpha', 'beta'] }, existing)).toEqual({
+      ok: true,
+      ids: ['gamma', 'alpha', 'beta'],
+    });
+    expect(validateReorderIds({ ids: ['alpha', 'alpha', 'beta'] }, existing).ok).toBe(false);
+    expect(validateReorderIds({ ids: ['alpha', 'beta'] }, existing).ok).toBe(false);
+    expect(validateReorderIds({ ids: ['alpha', 'beta', 'unknown'] }, existing).ok).toBe(false);
+    expect(validateReorderIds(['alpha', 'beta', 'gamma'], existing).ok).toBe(false);
+    expect(validateReorderIds({ ids: 'alpha' }, existing).ok).toBe(false);
+    expect(validateReorderIds({ ids: ['', 'beta', 'gamma'] }, existing).ok).toBe(false);
   });
 });

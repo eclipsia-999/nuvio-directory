@@ -1,0 +1,56 @@
+---
+import { MAX_LANGUAGES, PRESET_LANGUAGE_ITEMS } from '../lib/languages';
+
+interface Props {
+  name: string;
+  inputId: string;
+  variant: 'public' | 'admin';
+}
+
+const { name, inputId, variant } = Astro.props;
+const isPublic = variant === 'public';
+const chipCls = isPublic
+  ? 'inline-flex h-9 cursor-pointer items-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 text-[12.5px] font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] has-[:checked]:border-[var(--cta-bg)] has-[:checked]:bg-[var(--cta-bg)] has-[:checked]:text-[var(--cta-text)] has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--text-primary)] sm:h-8'
+  : 'inline-flex min-h-[36px] cursor-pointer items-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-sunken)] px-2.5 py-1 text-[11.5px] font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] has-[:checked]:border-[var(--cta-bg)] has-[:checked]:bg-[var(--cta-bg)] has-[:checked]:text-[var(--cta-text)] has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-1 has-[:focus-visible]:outline-[var(--text-primary)] sm:min-h-[28px]';
+const textCls = isPublic
+  ? 'h-11 min-w-0 flex-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 text-[16px] text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] transition-colors hover:border-[var(--border-strong)] sm:h-10 sm:text-[14px]'
+  : 'adm-input min-h-[40px] flex-1 sm:min-h-[36px]';
+const addBtnCls = isPublic
+  ? 'inline-flex h-11 min-w-[72px] shrink-0 cursor-pointer items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 text-[13.5px] font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)] sm:h-10'
+  : 'adm-btn min-h-[40px] min-w-[68px] shrink-0 sm:min-h-[36px]';
+---
+
+<fieldset class="space-y-2.5" data-lang-widget={name} data-max-langs={MAX_LANGUAGES}>
+  <legend class={isPublic ? 'text-[13px] font-medium text-[var(--text-primary)]' : 'mb-1 block text-[12px] font-medium text-[var(--text-secondary)]'}>
+    Languages *
+  </legend>
+  <p class="text-[12px] text-[var(--text-tertiary)]">Pick from the list or add any custom language below (max {MAX_LANGUAGES}).</p>
+
+  <div class="flex flex-wrap gap-1.5" data-lang-presets>
+    {PRESET_LANGUAGE_ITEMS.map((l) => (
+      <label class={chipCls}>
+        <input type="checkbox" name={name} value={l.slug} data-label={l.label} class="sr-only" />
+        <span>{l.label}</span>
+      </label>
+    ))}
+  </div>
+
+  <div class="flex flex-wrap gap-1.5 empty:hidden" data-lang-custom-list aria-label="Custom languages"></div>
+
+  <div class="flex items-center gap-2 pt-0.5">
+    <label for={inputId} class="sr-only">Add custom language</label>
+    <input
+      id={inputId}
+      type="text"
+      maxlength="32"
+      autocomplete="off"
+      enterkeyhint="done"
+      data-lang-custom-input
+      placeholder="Add another language (e.g. Malayalam)"
+      class={textCls}
+    />
+    <button type="button" data-lang-add-btn class={addBtnCls}>Add</button>
+  </div>
+
+  <p data-lang-error role="alert" aria-live="polite" hidden class="text-[12px] font-medium text-[var(--status-off)]"></p>
+</fieldset>

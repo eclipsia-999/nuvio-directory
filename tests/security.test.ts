@@ -27,7 +27,7 @@ import {
 } from '../src/lib/discord.ts';
 import { isPrivateIp } from '../src/lib/probe.ts';
 import { getIndexablePaths } from '../src/lib/seo.ts';
-import { formatRequestId, isHoneypotTripped, normalizeEndpoint, SubmissionInputSchema } from '../src/lib/submissions.ts';
+import { findSubmissionDuplicates, formatRequestId, isHoneypotTripped, normalizeEndpoint, normalizeMatchUrl, SubmissionInputSchema } from '../src/lib/submissions.ts';
 import { isSafePublicHttpsUrl } from '../src/lib/url.ts';
 
 const ISO = '2026-12-28T00:00:00.000Z';
@@ -182,6 +182,28 @@ describe('Visibility lifecycle, submissions SSRF & analytics guards', () => {
     expect(isHoneypotTripped('spam')).toBe(true);
     expect(formatRequestId(7)).toBe('NUV-0007');
     expect(normalizeEndpoint('HTTPS://Example.COM/manifest.json/')).toBe('https://example.com/manifest.json');
+    expect(normalizeMatchUrl('https://www.Example.COM/Path/')).toBe('https://example.com/path');
+    expect(normalizeMatchUrl('https://github.com/', { ignoreRoot: true })).toBe('');
+    expect(SubmissionInputSchema.safeParse({ ...valid, languages: ['malayalam', 'hindi', 'Hindi'] }).success).toBe(true);
+    expect(SubmissionInputSchema.safeParse({ ...valid, languages: ['<script>'] }).success).toBe(false);
+    expect(SubmissionInputSchema.safeParse({ ...valid, languages: ['foo@bar'] }).success).toBe(false);
+
+    const existingEntries = [{
+      slug: 'sample-one', name: 'Sample One', status: 'verified', visibility: 'live',
+      manifestUrl: 'https://www.example.com/Manifest.json/', repoUrl: 'https://github.com/example/sample-one',
+    }];
+    expect(findSubmissionDuplicates(
+      { mode: 'new', targetSlug: null, payload: { manifestUrl: 'https://example.com/manifest.json' } },
+      existingEntries,
+    )).toEqual([{ slug: 'sample-one', name: 'Sample One', status: 'verified', visibility: 'live' }]);
+    expect(findSubmissionDuplicates(
+      { mode: 'new', targetSlug: null, payload: { repoUrl: 'https://github.com/example/sample-one/' } },
+      existingEntries,
+    )).toHaveLength(1);
+    expect(findSubmissionDuplicates(
+      { mode: 'update', targetSlug: 'sample-one', payload: { manifestUrl: 'https://example.com/manifest.json' } },
+      existingEntries,
+    )).toEqual([]);
     expect(AnalyticsPayloadSchema.safeParse({ event: 'copy', slug: '../etc' }).success).toBe(false);
     expect(extractCountry(new Headers({ 'x-vercel-ip-country': 'us' }))).toBe('US');
     expect(countryName('US')).toBe('United States');
@@ -246,7 +268,7 @@ describe('Discord webhook validation, forum auto-threading & embed safety', () =
       author: 'Dev User',
       contactHandle: '@devuser',
       description: 'Example update description @everyone',
-      languages: ['en'],
+      languages: ['en', 'Malayalam', 'Portuguese (PT)'],
       requiresConfig: true,
       configureUrl: 'https://config.example.com/setup',
       openSource: true,
@@ -261,6 +283,8 @@ describe('Discord webhook validation, forum auto-threading & embed safety', () =
     const newJson = JSON.stringify(calls[1]!.body);
     expect(newJson).toContain('config.example.com/setup');
     expect(newJson).toContain('sample-pack');
+    expect(newJson).toContain('Malayalam');
+    expect(newJson).toContain('Portuguese (PT)');
     expect(newJson).not.toContain('undefined');
     expect(newJson).not.toContain('secret-portal-99');
 

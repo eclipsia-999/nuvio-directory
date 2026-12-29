@@ -61,6 +61,11 @@ const visPill = {
     </search>
   </div>
 
+  <div class="flex flex-wrap items-center justify-between gap-2 text-[12px] text-[var(--text-tertiary)]">
+    <p id="reorder-hint" hidden class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-[var(--text-secondary)]">Clear filters to reorder entries.</p>
+    <p id="reorder-status" role="status" aria-live="polite" class="sr-only"></p>
+  </div>
+
   <section class="adm-card overflow-hidden">
     <div class="adm-table-wrap" tabindex="0" role="region" aria-label="Directory entries management table">
       <table class="adm-table adm-stack text-left text-[13px]">
@@ -75,14 +80,20 @@ const visPill = {
           </tr>
         </thead>
         <tbody id="admin-entries-body" class="divide-y divide-[var(--divider)]">
-          {entries.map((e) => {
+          {entries.map((e, idx) => {
             const st = entryStatusMeta(e.status);
             const payload = JSON.stringify(e);
             const targetUrl = e.requiresConfig ? (e.configureUrl ?? '') : (e.manifestUrl ?? '');
+            const canReorder = dbReady && entries.length >= 2;
             return (
-              <tr data-row-entry data-slug={e.slug} data-visibility={e.visibility} data-status={e.status} data-search={`${e.name} ${e.author} ${e.slug}`.toLowerCase()}>
-                <th class="px-5 py-3 font-normal">
-                  <div class="flex items-center gap-3">
+              <tr data-row-entry data-slug={e.slug} data-entry-name={e.name} data-visibility={e.visibility} data-status={e.status} data-search={`${e.name} ${e.author} ${e.slug}`.toLowerCase()}>
+                <th class="adm-entry-head px-5 py-3 font-normal">
+                  <div class="flex items-center gap-2.5">
+                    {canReorder && (
+                      <button type="button" data-drag-handle aria-label={`Drag to reorder ${e.name}`} title="Drag to reorder" class="adm-drag-handle">
+                        <Icons name="grip" size={16} />
+                      </button>
+                    )}
                     <EntryAvatar src={e.iconUrl} name={e.name} size="sm" />
                     <div class="min-w-0">
                       <p class="truncate font-medium text-[var(--text-primary)]">{e.name}</p>
@@ -95,7 +106,13 @@ const visPill = {
                 <td class="px-3 py-3"><span class={`inline-flex items-center gap-1.5 text-[12px] font-medium ${st.text}`}><span class={`h-1.5 w-1.5 rounded-full ${st.dot}`} aria-hidden="true"></span><span>{st.label}</span></span></td>
                 <td class="px-3 py-3 text-right font-mono text-[12px] tabular-nums text-[var(--text-secondary)]">{e.kind === 'plugin' ? e.scrapers.length : `v${e.version}`}</td>
                 <td class="adm-cell-actions px-5 py-3 text-right">
-                  <div class="flex items-center justify-start gap-1 sm:justify-end">
+                  <div class="flex flex-wrap items-center justify-start gap-1 sm:justify-end">
+                    {canReorder && (
+                      <>
+                        <button type="button" data-move-dir="up" disabled={idx === 0} aria-label={`Move ${e.name} up`} title="Move up" class="adm-btn-icon adm-move-btn"><Icons name="arrow-up" size={14} /></button>
+                        <button type="button" data-move-dir="down" disabled={idx === entries.length - 1} aria-label={`Move ${e.name} down`} title="Move down" class="adm-btn-icon adm-move-btn"><Icons name="arrow-down" size={14} /></button>
+                      </>
+                    )}
                     <button type="button" data-edit-entry={payload} disabled={!dbReady} class="adm-btn adm-btn-sm mr-1"><Icons name="edit" size={12} /><span>Edit</span></button>
                     <button type="button" data-row-probe data-kind={e.kind} data-url={targetUrl} data-cfg={String(Boolean(e.requiresConfig))} title="Probe manifest" aria-label={`Probe ${e.name}`} class="adm-btn-icon"><Icons name="refresh" size={14} /></button>
                     {e.visibility === 'live' ? (

@@ -4,6 +4,33 @@ All notable changes to the Nuvio Community Directory are documented in this file
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] - 2026-12-29
+
+### Added
+- Custom language support end-to-end across `/submit`, Admin Add/Edit Entry, validation (`src/lib/languages.ts`), Postgres storage, Discord embeds, live previews, and public desktop/mobile directory filters.
+- Reusable `LanguageField.astro` and `src/scripts/lang-input.ts` with preset chips, removable custom chips, explicit **Add** button for mobile keyboards, and inline validation errors.
+- Touch- and Firefox-safe drag-and-drop entry reordering (`src/scripts/admin-reorder.ts`) using Pointer Events, dedicated grip handles, keyboard `ArrowUp`/`ArrowDown` and `↑`/`↓` move buttons, viewport edge auto-scroll, and optimistic rollback.
+- Atomic `reorder-entries` Admin API endpoint (`src/lib/reorder.ts`) performing a single parameterized `UPDATE ... FROM unnest(...)` query and logging `entries.reorder` in `audit_logs`.
+- Duplicate and clone warning badges on pending submissions (`src/lib/duplicates.ts`) comparing normalized manifest, configuration, and repository URLs against existing entries.
+- Inline optional Review Note input on pending submission cards, passed to approve, hold, reject, and Discord thread replies.
+
+### Changed
+- Removed the numeric `Sort Order` input from the Admin entry modal; new entries append to the bottom (`MAX(sort_order) + 1`) and updates preserve existing order.
+- Ordered public filter languages with presets first in canonical order, followed by custom languages alphabetically with entry counts.
+- Added plain-English helper lines under `Configuration Required`, `Open Source`, URL fields, and `Languages *` on both `/submit` and Admin Add/Edit Entry.
+- Upgraded pending submission cards with clickable HTTPS links, `Closed source` fallback badge, resolved language chips, and explicit `Target Slug` tags for update requests.
+
+### Fixed
+- Approving an `update` submission whose `targetSlug` no longer exists now returns a clear `400` error instead of creating a silent duplicate.
+- Disabled drag-and-drop and move controls whenever search or status filters are active on Admin Entries to prevent scrambling hidden items.
+- Normalized custom language filter keys on `EntryCard` `data-langs` so custom names with spaces, parentheses, or Unicode characters filter properly.
+- Added `credentials: 'same-origin'` on `/submit` POST requests and `>= 40px` touch targets on mobile reorder and modal controls.
+- Enabled Probe action directly on `Configuration Required` URLs inside the Admin entry modal.
+
+### Security
+- Rejected control characters, zero-width characters, URLs, HTML/markdown specials, and digits-only values in custom language names (2-32 chars, max 12 per entry).
+- Guarded `reorder-entries` behind existing portal auth, CSRF, JSON content-type, body-size limits, and full unique ID permutation validation.
+
 ## [1.1.0] - 2026-12-29
 
 ### Added

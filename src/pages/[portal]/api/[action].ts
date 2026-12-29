@@ -11,6 +11,7 @@ import { checkRateLimit, clearRateLimit, hasDatabase, logAudit, recordRateHit } 
 import { getDiscordWebhookUrl, sendTestWebhook } from '../../../lib/discord';
 import { listAdminEntries, syncAllEntries } from '../../../lib/entries-db';
 import { probeEndpoint } from '../../../lib/probe';
+import { reorderEntries } from '../../../lib/reorder';
 
 export const prerender = false;
 const IP_LIMIT = 5;
@@ -108,6 +109,10 @@ export const POST: APIRoute = async ({ params, request }) => {
       return (await removeEntry(slug)) ? jsonResponse({ ok: true }) : jsonResponse({ ok: false, error: 'Not found' }, 404);
     }
     if (action === 'sync-all') return jsonResponse({ ok: true, summary: await syncAllEntries() });
+    if (action === 'reorder-entries') {
+      const out = await reorderEntries(body);
+      return out.ok ? jsonResponse({ ok: true, count: out.count }) : jsonResponse({ ok: false, error: out.error }, out.status);
+    }
     if (action === 'submission-review') {
       const p = z.object({ id: z.coerce.number().int().positive(), decision: z.enum(['approve_live', 'approve_hold', 'reject']), reviewNote: z.string().trim().max(500).optional() }).safeParse(body);
       if (!p.success) return jsonResponse({ ok: false, error: 'Invalid review request.' }, 400);

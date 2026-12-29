@@ -1,9 +1,11 @@
 import { z } from 'zod';
-import { getTaxonomy, resolveLanguages, stripAdminFields, VisibilitySchema, type AdminEntry, type Visibility } from './catalog.ts';
+import { stripAdminFields, VisibilitySchema, type AdminEntry, type Visibility } from './catalog.ts';
 import { logAudit } from './db.ts';
 import { notifySubmissionDecision } from './discord.ts';
 import { deleteEntry, getAdminEntry, setEntryVisibility, upsertEntry } from './entries-db.ts';
+import { normalizeLanguageList, toStoredLanguages } from './languages.ts';
 import { mergeWithLkg, probeEndpoint } from './probe.ts';
+import { getNextSortOrder } from './reorder.ts';
 import { getSubmission, slugify, updateSubmissionStatus } from './submissions.ts';
 import { isSafePublicHttpsUrl } from './url.ts';
 
@@ -19,7 +21,13 @@ const AdminEntryPayloadSchema = z.object({
   author: z.string().trim().min(1).max(80),
   description: z.string().trim().max(300).optional().default(''),
   notes: z.string().trim().max(1000).optional().default(''),
-  languages: z.array(z.string().trim().min(1)).min(1),
+  languages: z.array(z.string()).superRefine((arr, ctx) => {
+    const res = normalizeLanguageList(arr);
+    if (!res.ok) ctx.addIssue({ code: 'custom', message: res.error });
+  }).transform((arr) => {
+    const res = normalizeLanguageList(arr);
+    return res.ok ? toStoredLanguages(res.value) : arr;
+  }),
   requiresConfig: z.boolean().optional().default(false),
   manifestUrl: safeOptUrl,
   configureUrl: safeOptUrl,
@@ -36,7 +44,7 @@ const AdminEntryPayloadSchema = z.object({
   scrapers: z.array(z.object({ name: z.string().min(1), icon: safeOptUrl.optional() })).optional().default([]),
   visibility: VisibilitySchema.default('live'),
   adminNote: z.string().trim().max(500).optional().default(''),
-  order: z.number().int().min(0).max(9999).default(100),
+  order: z.number().int().min(0).max(9999).optional(),
   status: z.enum(['verified', 'stale', 'offline']).optional(),
 }).superRefine((v, ctx) => {
   if (v.requiresConfig && !v.configureUrl) ctx.addIssue({ code: 'custom', message: 'Configuration URL required.' });
@@ -47,17 +55,17 @@ export async function saveAdminEntry(raw: unknown): Promise<AdminEntry> {
   const data = AdminEntryPayloadSchema.parse(raw);
   const existing = await getAdminEntry(data.slug);
   const nowIso = new Date().toISOString();
-  const langs = resolveLanguages(data.languages, getTaxonomy()).map((l) => l.slug);
+  const order = existing ? existing.order : await getNextSortOrder();
   const base = {
     slug: data.slug,
     name: data.name,
     author: data.author,
     description: data.description || undefined,
     notes: data.notes || undefined,
-    languages: langs.length ? langs : ['multi'],
+    languages: data.languages,
     contentTypes: existing?.contentTypes ?? [],
     accessModel: existing?.accessModel ?? [],
-    order: data.order,
+    order,
     status: data.status ?? existing?.status ?? 'verified',
     visibility: data.visibility,
     adminNote: data.adminNote || undefined,
@@ -131,23 +139,33 @@ export async function reviewSubmissionAction(
   const p = sub.payload;
   const targetSlug = sub.mode === 'update' && sub.targetSlug ? sub.targetSlug : slugify(sub.name);
   const existing = await getAdminEntry(targetSlug);
+  if (sub.mode === 'update') {
+    if (!sub.targetSlug) return { ok: false, status: 400, error: 'Missing target slug for update request.' };
+    if (!existing) return { ok: false, status: 400, error: `Target entry "${sub.targetSlug}" no longer exists.` };
+  }
   const probeUrl = p.requiresConfig ? p.configureUrl : p.manifestUrl;
   const probe = probeUrl
     ? await probeEndpoint(sub.kind, probeUrl, Boolean(p.requiresConfig))
     : { ok: false, parsed: null, configReachable: false };
+  const langCheck = normalizeLanguageList(p.languages ?? []);
+  const cleanLanguages = langCheck.ok ? toStoredLanguages(langCheck.value) : ['multi'];
+  const order = existing ? existing.order : await getNextSortOrder();
   const merged = mergeWithLkg(existing ? stripAdminFields(existing) : undefined, {
     kind: sub.kind, slug: targetSlug, name: sub.name, author: p.author || 'Community',
-    languages: p.languages?.length ? p.languages : ['multi'],
+    languages: cleanLanguages,
     manifestUrl: p.requiresConfig ? undefined : (p.manifestUrl || undefined),
     requiresConfig: Boolean(p.requiresConfig),
     configureUrl: p.requiresConfig ? (p.configureUrl || undefined) : undefined,
     configNote: p.requiresConfig ? (p.configNote || undefined) : undefined,
     openSource: Boolean(p.openSource), repoUrl: p.repoUrl || undefined, license: p.license || undefined,
+    order,
     description: p.description || undefined, iconUrl: p.iconUrl || undefined, websiteUrl: p.websiteUrl || undefined,
   }, probe.parsed, new Date().toISOString(), probe.configReachable);
   const visibility: Visibility = decision === 'approve_live' ? 'live' : 'held';
   await upsertEntry({
     ...merged,
+    order,
+    status: existing && !probe.ok ? existing.status : merged.status,
     visibility,
     adminNote: visibility === 'held' ? (reviewNote || 'Approved from submission queue on hold.') : undefined,
     notes: p.notes || existing?.notes,

@@ -1,8 +1,8 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Icons from '../components/Icons.astro';
+import LanguageField from '../components/LanguageField.astro';
 import { loadPublicChrome } from '../lib/announcements';
-import { getTaxonomy } from '../lib/catalog';
 import { hasDatabase } from '../lib/db';
 import { breadcrumbJsonLd } from '../lib/seo';
 import { siteBase } from '../lib/site';
@@ -13,7 +13,6 @@ Astro.response.headers.set('Cache-Control', 'public, max-age=0, s-maxage=30, sta
 
 const { banner, settings } = await loadPublicChrome();
 const queueClosed = hasDatabase() && !settings.submissions_open;
-const languages = getTaxonomy().languages;
 const description = 'Submit a new Nuvio JS plugin or HTTP add-on, or request an update to an existing listing.';
 const inputCls = 'h-11 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 text-[16px] text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] transition-colors hover:border-[var(--border-strong)] sm:h-10 sm:text-[14px]';
 const focusCls = 'has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--text-primary)]';
@@ -35,7 +34,6 @@ const endpointFields = [
   { wrap: 'site-wrap', id: 'f-site', name: 'websiteUrl', label: 'Website / configure page', hint: '(optional)', ph: 'https://example.com' },
 ];
 const chipGroups = [
-  { legend: 'Languages *', hint: '(select one or more)', name: 'languages', items: languages.map((l) => [l.slug, l.label]) },
   { legend: 'Content types', hint: '(optional)', name: 'contentTypes', items: ['Movies', 'Series', 'Anime', 'Live TV', 'Sports', 'Asian Drama'].map((x) => [x, x]) },
 ];
 const readiness = [['chk-id', 'Name & author'], ['chk-contact', 'Private contact handle'], ['chk-meta', 'Summary & language'], ['chk-url', 'Valid HTTPS link'], ['chk-rules', 'Submission rules checked']];
@@ -90,22 +88,23 @@ const accessItems = ['Direct HTTPS', 'Debrid Required', 'Account / API Key'];
           <div><p class="micro-label">Details</p><h2 class="mt-1 text-[16px] font-semibold tracking-[-0.015em] text-[var(--text-primary)]">Description &amp; tags</h2></div>
           <div><div class="mb-1.5 flex items-center justify-between gap-2"><label for="f-desc" class="text-[13px] font-medium text-[var(--text-primary)]">Short summary *</label><span id="desc-counter" class="font-mono text-[11px] tabular-nums text-[var(--text-tertiary)]">0/160</span></div><input id="f-desc" name="description" type="text" maxlength="160" required placeholder="One sentence explaining what this source provides." class={inputCls} /></div>
           <div><label for="f-notes" class={labelCls}>Notes <span class={hintCls}>(optional)</span></label><textarea id="f-notes" name="notes" rows="3" placeholder="Setup tips, supported regions, or known limits." class="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-[16px] text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] transition-colors hover:border-[var(--border-strong)] sm:text-[14px]"></textarea></div>
-          {chipGroups.map((g) => <fieldset class="space-y-2.5"><legend class="text-[13px] font-medium text-[var(--text-primary)]">{g.legend} <span class={hintCls}>{g.hint}</span></legend><div class="flex flex-wrap gap-2">{g.items.map(([v, l]) => <label class={chipCls}><input type="checkbox" name={g.name} value={v} data-label={g.name === 'languages' ? l : undefined} class="sr-only" /><span>{l}</span></label>)}</div></fieldset>)}
+          <LanguageField name="languages" inputId="f-lang-custom" variant="public" />
+          {chipGroups.map((g) => <fieldset class="space-y-2.5"><legend class="text-[13px] font-medium text-[var(--text-primary)]">{g.legend} <span class={hintCls}>{g.hint}</span></legend><div class="flex flex-wrap gap-2">{g.items.map(([v, l]) => <label class={chipCls}><input type="checkbox" name={g.name} value={v} class="sr-only" /><span>{l}</span></label>)}</div></fieldset>)}
         </section>
 
         <section class="space-y-5 border-t border-[var(--divider)] py-8">
           <div><p class="micro-label">Endpoints</p><h2 class="mt-1 text-[16px] font-semibold tracking-[-0.015em] text-[var(--text-primary)]">Links &amp; configuration</h2><p class="mt-0.5 text-[13px] text-[var(--text-secondary)]">Use HTTPS links only. Localhost and IP addresses are blocked.</p></div>
-          <label for="f-req-config" class={switchCls}><div><span class="block text-[13.5px] font-medium text-[var(--text-primary)]">Requires configuration</span><span class="block text-[12.5px] text-[var(--text-secondary)]">Enable if users generate a personal manifest on your site.</span></div><input id="f-req-config" name="requiresConfig" type="checkbox" role="switch" class="ui-switch" /></label>
-          {endpointFields.map((f) => <div id={f.wrap}><label for={f.id} class={labelCls}>{f.label} {f.hint && <span class={hintCls}>{f.hint}</span>}</label><input id={f.id} name={f.name} {...urlOpts} placeholder={f.ph} class={inputCls} /></div>)}
+          <label for="f-req-config" class={switchCls}><div><span class="block text-[13.5px] font-medium text-[var(--text-primary)]">Requires configuration</span><span class="block text-[12.5px] text-[var(--text-secondary)]">Turn on if users must visit a setup page first to generate their own link.</span></div><input id="f-req-config" name="requiresConfig" type="checkbox" role="switch" class="ui-switch" /></label>
+          {endpointFields.map((f) => <div id={f.wrap}><label for={f.id} class={labelCls}>{f.label} {f.hint && <span class={hintCls}>{f.hint}</span>}</label><input id={f.id} name={f.name} {...urlOpts} placeholder={f.ph} class={inputCls} />{f.id === 'f-manifest' && <p class="mt-1 text-[12px] text-[var(--text-tertiary)]">Direct https:// manifest JSON URL.</p>}</div>)}
           <div id="config-wrap" hidden class="space-y-4">
-            <div><label for="f-configure" class={labelCls}>Configuration page URL *</label><input id="f-configure" name="configureUrl" {...urlOpts} placeholder="https://config.example.com" class={inputCls} /></div>
+            <div><label for="f-configure" class={labelCls}>Configuration page URL *</label><input id="f-configure" name="configureUrl" {...urlOpts} placeholder="https://config.example.com" class={inputCls} /><p class="mt-1 text-[12px] text-[var(--text-tertiary)]">Setup page (https://) where users generate their own link.</p></div>
             <div><label for="f-config-note" class={labelCls}>Requirement note <span class={hintCls}>(optional)</span></label><input id="f-config-note" name="configNote" type="text" maxlength="100" placeholder="Generates personal manifest on site" class={inputCls} /></div>
           </div>
         </section>
 
         <section class="space-y-5 border-t border-[var(--divider)] py-8">
           <div><p class="micro-label">Transparency</p><h2 class="mt-1 text-[16px] font-semibold tracking-[-0.015em] text-[var(--text-primary)]">Source &amp; access</h2></div>
-          <label for="f-open-source" class={switchCls}><div><span class="block text-[13.5px] font-medium text-[var(--text-primary)]">Open source</span><span class="block text-[12.5px] text-[var(--text-secondary)]">Link a public GitHub, GitLab, or Codeberg repository.</span></div><input id="f-open-source" name="openSource" type="checkbox" role="switch" class="ui-switch" /></label>
+          <label for="f-open-source" class={switchCls}><div><span class="block text-[13.5px] font-medium text-[var(--text-primary)]">Open source</span><span class="block text-[12.5px] text-[var(--text-secondary)]">Turn on to link the public source repo and license for review.</span></div><input id="f-open-source" name="openSource" type="checkbox" role="switch" class="ui-switch" /></label>
           <div id="oss-wrap" hidden class="grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,1fr)_140px]">
             <div><label for="f-repo" class={labelCls}>Repository URL *</label><input id="f-repo" name="repoUrl" {...urlOpts} placeholder="https://github.com/example/my-addon" class={inputCls} /></div>
             <div><label for="f-license" class={labelCls}>License</label><select id="f-license" name="license" class={inputCls}><option value="">Optional</option>{licenses.map((lic) => <option value={lic}>{lic}</option>)}</select></div>

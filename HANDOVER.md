@@ -40,24 +40,35 @@ Vercel adds `DATABASE_URL` automatically. You do not need to run SQL or copy any
 2. Click **Add Entry**, or click **Edit** on an existing row.
 3. Fill in the slug (lowercase letters, numbers, and hyphens only, such as `example-addon`), kind (`JS Plugin` or `HTTP Add-on`), name, author, and at least one language.
 4. For standard listings, paste an `https://` manifest URL (for example `https://example.com/manifest.json`) and click **Probe** to verify it and pull in details automatically.
-5. Turn **Configuration Required** on when a site asks users to build their own personal manifest URL on the creator's page (for example `https://config.example.com`). That shows a **Configure** button on public cards instead of a copy button.
-6. Click **Save Entry**.
+5. Turn **Configuration Required** on if users must visit a setup page first to generate their own link (for example `https://config.example.com`). You can click **Probe** on that setup page too. That shows a **Configure** button on public cards instead of a copy button.
+6. Turn **Open Source** on to link the public source repository and license for review.
+7. Click **Save Entry**.
 
-### Pause, Hold, Pin, and Remove
+### Pause, Hold, Reorder, and Remove
 
 - **Pause:** Click the pause icon on a row to hide it temporarily from the public site. Click the play icon to bring it back.
 - **Hold:** Click the lock icon to hide a listing while keeping a private **Internal note** that only admins can see.
-- **Pin (sort order):** Edit an entry and lower its **Sort Order** number (default is `100`). Setting `1` or `10` keeps it near the top of Featured sorting, while healthy entries still stay ahead of offline ones.
+- **Reorder (drag-and-drop):** Grab the `⋮⋮` handle beside any entry to drag it into a new slot on desktop or mobile, or use the `↑` / `↓` buttons (or Arrow keys while focused on the handle). Clear search and filter tabs first so hidden entries are never accidentally reordered. Changes save automatically, and new entries start at the bottom.
 - **Remove:** Click the trash icon and confirm **Delete**. This permanently removes the row and writes an entry to the audit log.
+
+### Adding Custom Languages
+
+Both **Admin → Entries → Add/Edit Entry** and public **`/submit`** support custom languages beyond the preset buttons:
+
+1. Tap any preset chip to select common languages.
+2. Type another language (for example `Malayalam` or `Portuguese (PT)`) in the box below the chips and tap **Add** (or press Enter).
+3. Matching preset names automatically toggle the preset chip to prevent duplicates. Up to 12 languages can be attached per entry, and custom chips can be removed with the `×` button.
 
 ### Reviewing Community Submissions
 
 1. Open **Submissions**. New requests from `/submit` wait under **Pending** with a request ID such as `NUV-0001`.
-2. Click **Test Manifest** to check whether the submitted `https://` link responds.
-3. Choose one action:
-   - **Approve & Publish:** Creates or updates the listing and puts it live right away.
+2. Check for any yellow **`Matches existing: <name> (<status>)`** warning badge—this flags possible duplicates or copy-paste clones sharing the same manifest, setup page, or repository URL.
+3. Click the manifest/configure link or repository link to inspect it, and click **Test Manifest** to check whether the `https://` endpoint responds.
+4. Optionally type a **Review note** directly on the card (sent to the Discord thread when configured).
+5. Choose one action:
+   - **Approve & Publish:** Creates or updates the listing and puts it live right away (existing order is preserved on updates).
    - **Approve on Hold:** Saves the listing in the database but keeps it hidden until you finish checking it.
-   - **Reject:** Marks the request rejected with an optional review note.
+   - **Reject:** Marks the request rejected (pre-filling the dialog with any review note you already typed).
 
 ### Posting or Removing an Announcement Banner
 

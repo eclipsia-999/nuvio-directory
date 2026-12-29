@@ -1,4 +1,5 @@
 import { checkHttpsUrl, copyText } from './client';
+import { initLangInput } from './lang-input';
 
 const form = document.getElementById('submit-form') as HTMLFormElement | null;
 
@@ -6,8 +7,7 @@ if (form) {
   const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
   const fieldVal = (id: string) => byId<HTMLInputElement>(`f-${id}`).value?.trim() ?? '';
   const fieldChecked = (id: string) => byId<HTMLInputElement>(`f-${id}`).checked;
-  const checkedInputs = (name: string) => [...form.querySelectorAll<HTMLInputElement>(`input[name="${name}"]:checked`)];
-  const checkedValues = (name: string) => checkedInputs(name).map((el) => el.value);
+  const checkedValues = (name: string) => [...form.querySelectorAll<HTMLInputElement>(`input[name="${name}"]:checked`)].map((el) => el.value);
 
   const previewImg = byId<HTMLImageElement>('prev-img');
   const errorBox = byId('form-error');
@@ -15,6 +15,7 @@ if (form) {
   const receiptPanel = byId('output-panel');
   const submitBtn = byId<HTMLButtonElement>('submit-btn');
   const copyReqBtn = byId<HTMLButtonElement>('copy-req-btn');
+  const langInput = initLangInput(form.querySelector<HTMLElement>('[data-lang-widget="languages"]'), () => syncPreview());
   const CHECKLIST_IDS = ['id', 'contact', 'meta', 'url', 'rules'] as const;
   let activeRequestId = '';
 
@@ -55,7 +56,7 @@ if (form) {
     const author = fieldVal('author');
     const description = fieldVal('desc');
     const icon = fieldVal('icon');
-    const langs = checkedInputs('languages');
+    const langLabels = langInput.getLabels();
     const displayName = name || 'Your Extension';
 
     byId('existing-wrap').hidden = mode !== 'update';
@@ -66,7 +67,7 @@ if (form) {
     byId('prev-oss').hidden = !openSource;
     byId('desc-counter').textContent = `${description.length}/160`;
     byId('prev-name').textContent = displayName;
-    byId('prev-meta').textContent = `${author || 'Author'} · ${langs[0]?.dataset.label ?? 'Select language'}`;
+    byId('prev-meta').textContent = `${author || 'Author'} · ${langLabels[0] ?? 'Select language'}`;
     byId('prev-desc').textContent = description || (reqCfg && fieldVal('config-note')) || 'Short description preview appears here as you type.';
     byId('prev-action').textContent = reqCfg ? 'Configure ↗' : 'Copy';
     byId('prev-kind').textContent = isPlugin ? 'JS Plugin' : 'HTTP Add-on';
@@ -77,10 +78,9 @@ if (form) {
     showIcon ? (previewImg.src = icon) : previewImg.removeAttribute('src');
     previewImg.hidden = !showIcon;
     byId('prev-initials').hidden = showIcon;
-
     const checks = [
       Boolean(name && author && (mode !== 'update' || fieldVal('existing'))), Boolean(fieldVal('contact')),
-      Boolean(description && langs.length),
+      Boolean(description && langLabels.length),
       collectUrls().every(([url, label, , repoOnly]) => Boolean(url) && !checkHttpsUrl(url, label, repoOnly)),
       fieldChecked('rules'),
     ];
@@ -104,6 +104,7 @@ if (form) {
   form.onreset = () => requestAnimationFrame(() => {
     errorBox.hidden = true;
     successBox.hidden = true;
+    langInput.setValues([]);
     form.querySelectorAll('[aria-invalid]').forEach((el) => el.removeAttribute('aria-invalid'));
     syncPreview();
   });
@@ -120,7 +121,7 @@ if (form) {
     const reqCfg = fieldChecked('req-config');
     const openSource = fieldChecked('open-source');
     const name = fieldVal('name');
-    const languages = checkedValues('languages');
+    const languages = langInput.getValues();
 
     const required: Array<[unknown, string, string]> = [
       [!isUpdate || fieldVal('existing'), 'existing', 'Existing entry'], [name, 'name', 'Name'],
@@ -147,9 +148,8 @@ if (form) {
       iconUrl: fieldVal('icon'), openSource, repoUrl: openSource ? fieldVal('repo') : '',
       license: openSource ? fieldVal('license') : '', rules: fieldChecked('rules'), hp: fieldVal('hp'),
     };
-
     try {
-      const res = await fetch('/api/submissions/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      const res = await fetch('/api/submissions/', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
       const data = await res.json().catch(() => ({})) as { ok?: boolean; id?: number; requestId?: string; duplicate?: boolean; error?: string };
       if (res.ok && data.ok) {
         const requestId = data.requestId || `NUV-${String(data.id ?? 0).padStart(4, '0')}`;

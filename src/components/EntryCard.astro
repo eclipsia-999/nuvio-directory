@@ -26,7 +26,7 @@ const ossCls = 'hidden shrink-0 items-center rounded-full bg-[var(--bg-elevated)
   class="surface-card surface-card-hover group flex flex-col rounded-2xl p-4 sm:p-5"
   data-entry data-kind={entry.kind} data-status={String(statusRank(entry.status))} data-name={entry.name.toLowerCase()}
   data-order={String(entry.order)} data-scrapers={String(isPlugin ? entry.scrapers.length : 0)}
-  data-verified={entry.lastVerifiedAt} data-langs={entry.languages.join(',')} data-search={searchText}
+  data-verified={entry.lastVerifiedAt} data-langs={langRefs.map((l) => l.slug).join(',')} data-search={searchText}
 >
   <div class="flex items-start justify-between gap-3">
     <div class="flex min-w-0 flex-1 items-center gap-3">

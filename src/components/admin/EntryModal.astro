@@ -1,9 +1,9 @@
 ---
 import Icons from '../Icons.astro';
-import { getTaxonomy } from '../../lib/catalog';
+import LanguageField from '../LanguageField.astro';
 
-const languages = getTaxonomy().languages;
 const labelCls = 'mb-1 block text-[12px] font-medium text-[var(--text-secondary)]';
+const helpCls = 'mt-1 text-[11.5px] text-[var(--text-tertiary)]';
 ---
 
 <dialog id="entry-modal" class="adm-modal" aria-labelledby="entry-modal-title">
@@ -22,19 +22,35 @@ const labelCls = 'mb-1 block text-[12px] font-medium text-[var(--text-secondary)
 
     <div><label for="e-desc" class={labelCls}>Description</label><input id="e-desc" maxlength="240" class="adm-input" /></div>
 
-    <div class="flex flex-wrap items-center gap-6 text-[13px] text-[var(--text-secondary)]">
-      <label class="inline-flex cursor-pointer items-center gap-2"><input id="e-req-config" type="checkbox" class="ui-switch" /><span>Configuration Required</span></label>
-      <label class="inline-flex cursor-pointer items-center gap-2"><input id="e-oss" type="checkbox" class="ui-switch" /><span>Open Source</span></label>
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-sunken)] p-3">
+        <label class="inline-flex cursor-pointer items-center gap-2 text-[13px] font-medium text-[var(--text-primary)]"><input id="e-req-config" type="checkbox" class="ui-switch" /><span>Configuration Required</span></label>
+        <p class={helpCls}>Turn on if users must visit a setup page first to generate their own link.</p>
+      </div>
+      <div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-sunken)] p-3">
+        <label class="inline-flex cursor-pointer items-center gap-2 text-[13px] font-medium text-[var(--text-primary)]"><input id="e-oss" type="checkbox" class="ui-switch" /><span>Open Source</span></label>
+        <p class={helpCls}>Turn on to link the public source repo and license for review.</p>
+      </div>
     </div>
 
-    <div id="e-manifest-wrap" class="flex flex-col gap-2 sm:flex-row sm:items-end">
-      <div class="flex-1"><label for="e-manifest" class={labelCls}>Manifest URL *</label><input id="e-manifest" type="url" class="adm-input font-mono" placeholder="https://example.com/manifest.json" /></div>
-      <button type="button" id="e-probe-btn" class="adm-btn shrink-0"><Icons name="refresh" size={13} /><span>Probe</span></button>
+    <div id="e-manifest-wrap" class="space-y-1">
+      <div class="flex flex-col gap-2 sm:flex-row sm:items-end">
+        <div class="flex-1">
+          <label for="e-manifest" id="e-url-label" class={labelCls}>Manifest URL *</label>
+          <input id="e-manifest" type="url" class="adm-input font-mono" placeholder="https://example.com/manifest.json" />
+        </div>
+        <button type="button" id="e-probe-btn" class="adm-btn shrink-0"><Icons name="refresh" size={13} /><span>Probe</span></button>
+      </div>
+      <p id="e-url-help" class={helpCls}>Use an https:// direct manifest JSON link.</p>
     </div>
 
-    <div id="e-config-wrap" hidden class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-      <div><label for="e-configure" class={labelCls}>Configuration URL *</label><input id="e-configure" type="url" class="adm-input font-mono" /></div>
-      <div><label for="e-config-note" class={labelCls}>Config Note</label><input id="e-config-note" class="adm-input" /></div>
+    <div id="e-config-wrap" hidden class="space-y-3">
+      <div class="flex flex-col gap-2 sm:flex-row sm:items-end">
+        <div class="flex-1"><label for="e-configure" class={labelCls}>Configuration URL *</label><input id="e-configure" type="url" class="adm-input font-mono" placeholder="https://config.example.com" /></div>
+        <button type="button" id="e-probe-cfg-btn" class="adm-btn shrink-0"><Icons name="refresh" size={13} /><span>Probe</span></button>
+      </div>
+      <p class={helpCls}>Use an https:// setup page where users configure their own link.</p>
+      <div><label for="e-config-note" class={labelCls}>Config Note</label><input id="e-config-note" class="adm-input" placeholder="Generates personal manifest on site" /></div>
     </div>
 
     <p id="e-probe-status" role="status" class="font-mono text-[11.5px] text-[var(--text-secondary)]"></p>
@@ -44,20 +60,10 @@ const labelCls = 'mb-1 block text-[12px] font-medium text-[var(--text-secondary)
       <div><label for="e-website" class={labelCls}>Website URL (add-on)</label><input id="e-website" type="url" class="adm-input font-mono" /></div>
       <div><label for="e-repo" class={labelCls}>Repository URL</label><input id="e-repo" type="url" class="adm-input font-mono" /></div>
       <div><label for="e-license" class={labelCls}>License</label><input id="e-license" class="adm-input" placeholder="MIT" /></div>
-      <div><label for="e-visibility" class={labelCls}>Visibility</label><select id="e-visibility" class="adm-input"><option value="live">Live</option><option value="paused">Paused</option><option value="held">Held</option></select></div>
-      <div><label for="e-order" class={labelCls}>Sort Order</label><input id="e-order" type="number" min="0" value="100" class="adm-input font-mono" /></div>
+      <div class="sm:col-span-2"><label for="e-visibility" class={labelCls}>Visibility</label><select id="e-visibility" class="adm-input"><option value="live">Live</option><option value="paused">Paused</option><option value="held">Held</option></select></div>
     </div>
 
-    <div>
-      <p class={labelCls}>Languages *</p>
-      <div class="flex flex-wrap gap-1.5">
-        {languages.map((l) => (
-          <label class="inline-flex cursor-pointer items-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-sunken)] px-2.5 py-1 text-[11.5px] font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] has-[:checked]:border-[var(--cta-bg)] has-[:checked]:bg-[var(--cta-bg)] has-[:checked]:text-[var(--cta-text)]">
-            <input type="checkbox" name="e-lang" value={l.slug} class="sr-only" /><span>{l.label}</span>
-          </label>
-        ))}
-      </div>
-    </div>
+    <LanguageField name="e-lang" inputId="e-lang-custom" variant="admin" />
 
     <div><label for="e-admin-note" class={labelCls}>Internal Admin Note (never public)</label><textarea id="e-admin-note" rows="2" class="adm-input"></textarea></div>
 

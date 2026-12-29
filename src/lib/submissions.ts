@@ -1,7 +1,9 @@
 import { z } from 'zod';
-import { getTaxonomy, resolveLanguages } from './catalog.ts';
 import { ensureSchema } from './db.ts';
+import { normalizeLanguageList, toStoredLanguages } from './languages.ts';
 import { validatePublicHttpsUrl } from './url.ts';
+
+export { findSubmissionDuplicates, normalizeMatchUrl, type DuplicateMatch } from './duplicates.ts';
 
 const safeHttps = (label: string, repoOnly = false) => z.string().trim().superRefine((val, ctx) => {
   if (!val) return;
@@ -21,7 +23,13 @@ export const SubmissionInputSchema = z.object({
   contactHandle: z.string().trim().min(1, 'Contact required.').max(80),
   description: z.string().trim().min(1, 'Summary required.').max(200),
   notes: z.string().trim().max(1000).optional().default(''),
-  languages: z.array(z.string().trim().min(1)).min(1, 'Select at least one language.').max(15),
+  languages: z.array(z.string()).superRefine((arr, ctx) => {
+    const res = normalizeLanguageList(arr);
+    if (!res.ok) ctx.addIssue({ code: 'custom', message: res.error });
+  }).transform((arr) => {
+    const res = normalizeLanguageList(arr);
+    return res.ok ? toStoredLanguages(res.value) : arr;
+  }),
   contentTypes: z.array(z.string().trim().min(1)).max(12).optional().default([]),
   accessModel: z.array(z.string().trim().min(1)).max(8).optional().default([]),
   requiresConfig: z.boolean().optional().default(false),
@@ -120,8 +128,7 @@ function rowToSubmission(r: Record<string, any>): SubmissionRecord {
 export async function createSubmission(input: SubmissionInput): Promise<number> {
   const sql = await ensureSchema();
   const { hp: _hp, rules: _rules, ...clean } = input;
-  const languages = resolveLanguages(clean.languages, getTaxonomy()).map((l) => l.slug);
-  const payload = { ...clean, languages };
+  const payload = { ...clean };
   const targetSlug = clean.mode === 'update' ? slugify(clean.targetSlug) : null;
   const rows = await sql`
     INSERT INTO submissions (mode, target_slug, kind, name, contact_handle, payload, status)

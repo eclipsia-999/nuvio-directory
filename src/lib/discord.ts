@@ -64,7 +64,7 @@ const statusError = (s: number): string =>
 
 const postWebhook = (url: string, body: Record<string, unknown>) =>
   fetch(url, {
-    method: 'POST', headers: { 'Content-Type': 'application/json', 'User-Agent': 'NuvioDirectory/1.1' },
+    method: 'POST', headers: { 'Content-Type': 'application/json', 'User-Agent': 'NuvioDirectory/1.2' },
     body: JSON.stringify(body), redirect: 'error', signal: AbortSignal.timeout(3000),
   });
 

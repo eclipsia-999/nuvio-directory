@@ -1,6 +1,6 @@
 # Codebase Map
 
-Technical reference for `nuvio-directory` v1.1.0.
+Technical reference for `nuvio-directory` v1.2.0.
 
 ## System Overview
 
@@ -71,8 +71,9 @@ src/
     EntryCard.astro                    Directory listing card with status dot, language tags, and actions
     EntryDetail.astro                  Full detail layout for plugins and HTTP add-ons
     EntrySidebar.astro                 Desktop metadata and action sidebar for detail pages
-    FilterBar.astro                    Type and language filter chip bar
-    Icons.astro                        Inline SVG icon set (brand + UI stroke icons)
+    FilterBar.astro                    Type and language filter chip bar (presets first, custom languages alphabetically)
+    Icons.astro                        Inline SVG icon set (brand + UI stroke icons, grip/move arrows)
+    LanguageField.astro                Reusable preset + custom language chip input with inline errors
     NotFound.astro                     Shared 404 content block
     QuickStart.astro                   Install quick-start card block
     admin/
@@ -97,9 +98,12 @@ src/
     catalog.ts                         Schemas, taxonomy alias resolution, sorting, live filtering, DB/JSON loader
     db.ts                              Lazy Neon client, single-flight schema init/seed, rate limits, audit log helpers
     discord.ts                         Hardened Discord webhook delivery with forum auto-threading and embed sanitization
+    duplicates.ts                      Normalized URL matching and duplicate/clone detection for submission review
     entries-db.ts                      Entries table mapping, CRUD, live catalog query, and concurrent syncAllEntries
+    languages.ts                       Shared preset list, custom language validation/normalization, and slug helpers
     manifest.ts                        Pure parsers for JS plugin manifests and Stremio-style HTTP add-on manifests
     probe.ts                           SSRF-safe HTTPS fetcher (DNS IP check, manual redirects, 5s/512 KB) + LKG merger
+    reorder.ts                         Reorder ID permutation validation, next sort order, and atomic unnest SQL update
     seo.ts                             Canonical URLs, sitemap path builder, thin-page gate (<3), JSON-LD helpers
     site.ts                            Site metadata constants, default URL, edge cache header, siteBase()
     submissions.ts                     Submission Zod schema, request ID formatting, duplicate check, DB CRUD
@@ -130,14 +134,17 @@ src/
 
   scripts/
     admin.ts                           Admin bootstrap (theme, drawer, login/logout, submission probe/review)
-    admin-entries.ts                   Entries table filtering, search, modal/probe/save, hold/delete handlers
+    admin-entries.ts                   Entries table filtering, search, modal/probe/save, hold/delete, and reorder wiring
     admin-ops.ts                       Sync all, announcement editor/preview, site settings, session revocation
+    admin-reorder.ts                   Pointer Events drag-and-drop, keyboard fallback, auto-scroll, optimistic save
     client.ts                          Shared client helpers (HTTPS check re-export and clipboard copy)
     directory.ts                       Public theme toggle, image fallback, beacon, banner dismiss, filters/sort/shortcuts
+    lang-input.ts                      Reusable custom language chip controller for /submit and Admin entry modal
     submit.ts                          Public /submit live preview, validation checklist, submission POST, receipt copy
 
   styles/
     admin.css                          Admin console components, drawer, modals, stacked mobile tables, progress bars
+    admin-reorder.css                  Drag handles, drop indicators, duplicate badges, and mobile touch targets
     global.css                         Design tokens, dark/light theme rules, cards, popovers, dropdowns, transitions
 
 tests/

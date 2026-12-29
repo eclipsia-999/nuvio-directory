@@ -52,7 +52,11 @@ if (auth.authenticated) {
   } else if (active === 'submissions') {
     const q = Astro.url.searchParams.get('status') ?? 'pending';
     subTab = ['pending', 'approved', 'rejected'].includes(q) ? q : 'pending';
-    [pendingCount, subs] = await Promise.all([pendingPromise, dbReady ? listSubmissions(subTab) : Promise.resolve([])]);
+    [pendingCount, subs, entries] = await Promise.all([
+      pendingPromise,
+      dbReady ? listSubmissions(subTab) : Promise.resolve([]),
+      dbReady ? listAdminEntries() : Promise.resolve(getEntries().map((e) => ({ ...e, visibility: 'live' as const, contentTypes: [], accessModel: [] }))),
+    ]);
   } else if (active === 'announcements') {
     [pendingCount, banners] = await Promise.all([pendingPromise, dbReady ? listAnnouncements() : Promise.resolve([])]);
   } else if (active === 'analytics') {
@@ -83,7 +87,7 @@ const titles: Record<Section, string> = { entries: 'Entries', submissions: 'Subm
   ) : active === 'entries' ? (
     <EntriesView entries={entries} dbReady={dbReady} />
   ) : active === 'submissions' ? (
-    <SubmissionsView portal={auth.portal} items={subs} tab={subTab} dbReady={dbReady} />
+    <SubmissionsView portal={auth.portal} items={subs} entries={entries} tab={subTab} dbReady={dbReady} />
   ) : active === 'announcements' ? (
     <AnnouncementsView items={banners} dbReady={dbReady} />
   ) : active === 'analytics' ? (
