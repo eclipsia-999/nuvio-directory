@@ -149,6 +149,14 @@ html[data-theme="dark"] .theme-icon-sun, html:not([data-theme]) .theme-icon-sun,
 .ui-switch:checked::after { transform: translateX(1rem); background: var(--cta-text); }
 
 .hero-cta-primary { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2), inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.6)); }
+.hero-submit-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 0.3rem; margin-top: 0.65rem; font-size: 13px; line-height: 1.4; color: var(--text-tertiary); }
+.hero-submit-link { display: inline-flex; align-items: center; gap: 0.25rem; min-height: 40px; padding: 0 0.15rem; border-radius: 6px; font-weight: 500; white-space: nowrap; color: var(--text-primary); text-decoration: none; text-underline-offset: 3px; -webkit-tap-highlight-color: transparent; }
+.hero-submit-link:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.hero-submit-arrow { display: inline-block; transition: transform 160ms var(--ease-spring); }
+@media (hover: hover) {
+  .hero-submit-link:hover { text-decoration: underline; }
+  .hero-submit-link:hover .hero-submit-arrow { transform: translateX(2px); }
+}
 @media (prefers-reduced-motion: no-preference) {
   .hero-in { animation: hero-rise 420ms var(--ease-spring) both; }
   .hero-in-1 { animation-delay: 0ms; } .hero-in-2 { animation-delay: 40ms; } .hero-in-3 { animation-delay: 80ms; } .hero-in-4 { animation-delay: 120ms; } .hero-in-5 { animation-delay: 160ms; }
@@ -182,5 +190,7 @@ html[data-theme="dark"] .theme-icon-sun, html:not([data-theme]) .theme-icon-sun,
   html { scroll-behavior: auto; }
   .copy-tip, .surface-card-hover, .ui-switch, .ui-switch::after, .route-progress, .sort-dropdown, .sort-chevron, .scraper-stack img { transition: none; }
   .mobile-nav-backdrop, .mobile-nav-panel, .toast, .copy-btn[data-state="copied"] .icon-check, .hero-in { animation: none; transition: none; }
+  .hero-submit-arrow { transition: none; }
   .surface-card-hover:hover, .surface-card:hover .scraper-stack img, button:active:not(:disabled), [data-type-btn]:active, [data-lang-btn]:active { transform: none; }
+  .hero-submit-link:hover .hero-submit-arrow { transform: none; }
 }

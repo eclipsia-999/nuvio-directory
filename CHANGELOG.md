@@ -4,6 +4,11 @@ All notable changes to the Nuvio Community Directory are documented in this file
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.7.4] - 2026-12-29
+
+### Added
+- Added an understated **Submit it here →** link to `/submit/` directly beneath the homepage **Install Guide** and **Discord** hero buttons so developers spot it immediately on mobile without opening the hamburger menu.
+
 ## [1.7.3] - 2026-12-29
 
 ### Changed
