@@ -4,6 +4,17 @@ All notable changes to the Nuvio Community Directory are documented in this file
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.7.1] - 2026-12-29
+
+### Changed
+- Redesigned the `EntryDetail` Sources section from stacked dark bars into a single matte `surface-card` hairline grid (`2` columns on mobile, `3` on desktop, clipped `-1px` borders with zero double lines or nested box cutouts) matching the site's `Details` and `Install steps` surfaces.
+- Added optional `meta` subtitle extraction (`extractScraperMeta()`) in `src/lib/manifest.ts` so Eclipsia-style sources display concise context (e.g. `Classic/Vintage`, `BDIX · 1080p`, `Up-to 2160p · Mainstream`) beneath each clean source name.
+- Tightened `Install steps` copy to `"Tap Copy Link above."` so it reads accurately on mobile.
+
+### Fixed
+- Added a one-time idempotent DB repair inside `initSchemaAndSeed()` to replace legacy un-cleaned `eclipsia` scraper names (`Brellor`, `Esvyl`, etc.) in live Postgres immediately on deploy without waiting for manual Sync All.
+- Updated `admin-entry-actions.ts` scraper validation schema to preserve optional `meta` subtitles during manual edits.
+
 ## [1.7.0] - 2026-12-29
 
 ### Added

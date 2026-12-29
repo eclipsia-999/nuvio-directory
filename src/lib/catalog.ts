@@ -5,7 +5,11 @@ import { languageSlug, presetLanguageRank } from './languages.ts';
 import { isSafePublicHttpsUrl } from './url.ts';
 
 const HttpsUrl = z.string().url().refine(isSafePublicHttpsUrl, 'Must be a public https:// URL.');
-const ScraperSchema = z.object({ name: z.string().min(1), icon: HttpsUrl.optional() });
+const ScraperSchema = z.object({
+  name: z.string().min(1),
+  meta: z.string().min(1).optional(),
+  icon: HttpsUrl.optional(),
+});
 export const VisibilitySchema = z.enum(['live', 'paused', 'held']);
 
 const BaseEntry = z.object({

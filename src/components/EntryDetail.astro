@@ -26,8 +26,8 @@ const showAddonOss = !isPlugin && Boolean(entry.openSource);
 const shownScrapers = isPlugin ? entry.scrapers.slice(0, 12) : [];
 const extraScrapers = isPlugin ? entry.scrapers.slice(12) : [];
 const steps = isPlugin
-  ? [['Copy Link', 'above or in the sidebar.'], ['Settings → Plugins → Add Provider', ''], ['Save', ', then enable the sources you want.']]
-  : [['Copy Link', 'above or in the sidebar.'], ['Settings → Addons', ''], ['Install', '.']];
+  ? [['Copy Link', 'above.'], ['Settings → Plugins → Add Provider', ''], ['Save', ', then enable the sources you want.']]
+  : [['Copy Link', 'above.'], ['Settings → Addons', ''], ['Install', '.']];
 ---
 
 <article class="mx-auto max-w-6xl px-4 pt-6 sm:px-6 sm:pt-10" data-detail-slug={entry.slug}>
@@ -119,39 +119,49 @@ const steps = isPlugin
 
       {isPlugin ? (
         <section>
-          <div class="mb-2.5 flex items-baseline justify-between px-0.5">
+          <div class="mb-2.5 flex items-center justify-between px-0.5">
             <h2 class="micro-label">Sources</h2>
-            <span class="font-mono text-xs tabular-nums text-[var(--text-tertiary)]">{entry.scrapers.length}</span>
+            <span class="source-count">{entry.scrapers.length}</span>
           </div>
           {entry.scrapers.length > 0 ? (
             <div class="surface-card overflow-hidden rounded-2xl">
-              <ul class="source-grid p-3.5 sm:p-4">
-                {shownScrapers.map((s) => (
-                  <li class="source-tile">
-                    {s.icon && (
-                      <img src={s.icon} alt="" width="16" height="16" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-img-fallback class="h-4 w-4 shrink-0 rounded-[4px] object-cover" />
-                    )}
-                    <span class="truncate">{cleanName(s.name)}</span>
-                  </li>
-                ))}
-              </ul>
+              <div class="overflow-hidden">
+                <ul class="source-grid">
+                  {shownScrapers.map((s) => (
+                    <li class="source-cell">
+                      {s.icon && (
+                        <img src={s.icon} alt="" width="20" height="20" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-img-fallback class="h-5 w-5 shrink-0 rounded-[5px] bg-[var(--bg-elevated)] object-cover" />
+                      )}
+                      <div class="source-text">
+                        <span class="source-name">{cleanName(s.name)}</span>
+                        {s.meta && <span class="source-meta">{s.meta}</span>}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
               {extraScrapers.length > 0 && (
                 <details class="group border-t border-[var(--divider)]">
-                  <summary class="flex min-h-[44px] cursor-pointer list-none items-center justify-center gap-1.5 text-[13px] font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]">
+                  <summary class="flex min-h-[46px] cursor-pointer list-none items-center justify-center gap-1.5 text-[13px] font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]">
                     <span class="group-open:hidden">Show all {entry.scrapers.length} sources</span>
                     <span class="hidden group-open:inline">Show fewer</span>
                     <Icons name="chevron-right" size={14} class="rotate-90 transition-transform group-open:-rotate-90" />
                   </summary>
-                  <ul class="source-grid border-t border-[var(--divider)] p-3.5 sm:p-4">
-                    {extraScrapers.map((s) => (
-                      <li class="source-tile">
-                        {s.icon && (
-                          <img src={s.icon} alt="" width="16" height="16" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-img-fallback class="h-4 w-4 shrink-0 rounded-[4px] object-cover" />
-                        )}
-                        <span class="truncate">{cleanName(s.name)}</span>
-                      </li>
-                    ))}
-                  </ul>
+                  <div class="overflow-hidden border-t border-[var(--divider)]">
+                    <ul class="source-grid">
+                      {extraScrapers.map((s) => (
+                        <li class="source-cell">
+                          {s.icon && (
+                            <img src={s.icon} alt="" width="20" height="20" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-img-fallback class="h-5 w-5 shrink-0 rounded-[5px] bg-[var(--bg-elevated)] object-cover" />
+                          )}
+                          <div class="source-text">
+                            <span class="source-name">{cleanName(s.name)}</span>
+                            {s.meta && <span class="source-meta">{s.meta}</span>}
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 </details>
               )}
             </div>

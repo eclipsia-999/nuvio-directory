@@ -39,7 +39,7 @@ const AdminEntryPayloadSchema = z.object({
   version: z.string().trim().max(40).optional().default(''),
   types: z.array(z.string().trim().min(1)).optional().default([]),
   resources: z.array(z.string().trim().min(1)).optional().default([]),
-  scrapers: z.array(z.object({ name: z.string().min(1), icon: safeOptUrl.optional() })).optional().default([]),
+  scrapers: z.array(z.object({ name: z.string().min(1), meta: z.string().trim().max(80).optional(), icon: safeOptUrl.optional() })).optional().default([]),
   visibility: VisibilitySchema.default('live'),
   adminNote: z.string().trim().max(500).optional().default(''),
   order: z.number().int().min(0).max(9999).optional(),
@@ -84,7 +84,11 @@ export async function saveAdminEntry(raw: unknown): Promise<AdminEntry> {
     ? {
         ...base,
         kind: 'plugin',
-        scrapers: data.scrapers.map((s) => (s.icon ? { name: s.name, icon: s.icon } : { name: s.name })),
+        scrapers: data.scrapers.map((s) => ({
+          name: s.name,
+          ...(s.meta ? { meta: s.meta } : {}),
+          ...(s.icon ? { icon: s.icon } : {}),
+        })),
       }
     : {
         ...base,

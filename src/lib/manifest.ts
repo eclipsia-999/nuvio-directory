@@ -56,6 +56,18 @@ export function extractScraperDisplayName(rawName: string, description?: string)
   return trimmed.replace(/\.+$/, '');
 }
 
+export function extractScraperMeta(rawName: string, displayName: string, description?: string): string | undefined {
+  if (!description?.trim()) return undefined;
+  const parts = description.split(/\s*[•·|]\s*/).map((p) => p.trim()).filter(Boolean);
+  if (parts.length === 0) return undefined;
+  const first = parts[0]!;
+  const isConsumed = first.toLowerCase() === displayName.toLowerCase() || (first.length <= 40 && /\.$/.test(rawName.trim()) && !/\bftp\b/i.test(rawName) && parts.length > 1);
+  const rest = (isConsumed ? parts.slice(1) : parts).slice(0, 2);
+  if (rest.length === 0) return undefined;
+  const joined = rest.join(' · ');
+  return joined.length <= 56 ? joined : `${joined.slice(0, 53).trimEnd()}…`;
+}
+
 export interface ParsedPluginManifest {
   name?: string;
   version?: string;
@@ -75,7 +87,12 @@ export function parsePluginManifest(raw: unknown): ParsedPluginManifest {
     if (item.enabled === false || !name || seen.has(key)) continue;
     seen.add(key);
     const icon = sanitizeIconUrl(item.icon ?? item.logo);
-    scrapers.push(icon ? { name, icon } : { name });
+    const meta = extractScraperMeta(item.name, name, item.description);
+    scrapers.push({
+      name,
+      ...(meta ? { meta } : {}),
+      ...(icon ? { icon } : {}),
+    });
     if (item.filename?.trim() && providerJsUrls.length < 6) providerJsUrls.push(item.filename.trim());
   }
   return {

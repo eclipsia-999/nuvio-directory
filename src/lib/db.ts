@@ -88,7 +88,18 @@ async function initSchemaAndSeed(sql: SqlClient): Promise<void> {
   ]);
 
   const countRows = await sql`SELECT count(*)::int AS c FROM entries`;
-  if (Number(countRows[0]?.c ?? 0) > 0) return;
+  if (Number(countRows[0]?.c ?? 0) > 0) {
+    const eclipsiaSeed = getCatalog().entries.find((e) => e.slug === 'eclipsia' && e.kind === 'plugin');
+    if (eclipsiaSeed && eclipsiaSeed.kind === 'plugin') {
+      await sql`
+        UPDATE entries
+        SET scrapers = ${JSON.stringify(eclipsiaSeed.scrapers)}::jsonb, updated_at = now()
+        WHERE slug = 'eclipsia'
+          AND (scrapers::text LIKE '%"Brellor%' OR scrapers::text NOT LIKE '%"meta"%')
+      `;
+    }
+    return;
+  }
 
   const seedEntries = getCatalog().entries;
   for (let i = 0; i < seedEntries.length; i += 6) {

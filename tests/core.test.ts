@@ -106,7 +106,10 @@ describe('Manifest parsing (Nuvio JS plugin vs HTTP add-on)', () => {
         { name: 'Circle FTP.', description: 'BDIX • 1080p • Mainstream • Regional', filename: 'https://cdn.eclipsia.dpdns.org/providers/bdix-cf.js', enabled: true },
       ],
     });
-    expect(parsed.scrapers.map((s) => s.name)).toEqual(['Internet Archive', 'Circle FTP']);
+    expect(parsed.scrapers).toEqual([
+      { name: 'Internet Archive', meta: 'Classic/Vintage' },
+      { name: 'Circle FTP', meta: 'BDIX · 1080p' },
+    ]);
     expect(parsed.providerJsUrls).toEqual([
       'https://cdn.eclipsia.dpdns.org/providers/brellor.js',
       'https://cdn.eclipsia.dpdns.org/providers/bdix-cf.js',

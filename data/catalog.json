@@ -15,145 +15,192 @@
       "kind": "plugin",
       "scrapers": [
         {
-          "name": "Internet Archive"
+          "name": "Internet Archive",
+          "meta": "Classic/Vintage"
         },
         {
-          "name": "Circle FTP"
+          "name": "Circle FTP",
+          "meta": "BDIX · 1080p"
         },
         {
-          "name": "DhakaFlix FTP"
+          "name": "DhakaFlix FTP",
+          "meta": "BDIX · Up-to 2160p"
         },
         {
-          "name": "CTGMovies FTP"
+          "name": "CTGMovies FTP",
+          "meta": "BDIX · 1080p"
         },
         {
-          "name": "VidBolt"
+          "name": "VidBolt",
+          "meta": "Up-to 2160p · Mainstream"
         },
         {
-          "name": "Vidrock"
+          "name": "Vidrock",
+          "meta": "Up-to 2160p · Mainstream"
         },
         {
-          "name": "SweetFox"
+          "name": "SweetFox",
+          "meta": "Up-to 2160p · Mainstream"
         },
         {
-          "name": "Cinejoy"
+          "name": "Cinejoy",
+          "meta": "Up-to 2160p · Mainstream"
         },
         {
-          "name": "GramCinema"
+          "name": "GramCinema",
+          "meta": "Up-to 2160p · Requires Setup"
         },
         {
-          "name": "FlixHub FTP"
+          "name": "FlixHub FTP",
+          "meta": "BDIX · 1080p"
         },
         {
-          "name": "FshareTV"
+          "name": "FshareTV",
+          "meta": "Vintage Movies"
         },
         {
-          "name": "KissKH"
+          "name": "KissKH",
+          "meta": "K-Drama · Anime"
         },
         {
-          "name": "AnimeWorld"
+          "name": "AnimeWorld",
+          "meta": "Multi Dub · Anime"
         },
         {
-          "name": "4kHdHub"
+          "name": "4kHdHub",
+          "meta": "Up-to 2160p · Multi-lang"
         },
         {
-          "name": "ToonWorld4All"
+          "name": "ToonWorld4All",
+          "meta": "Multi Dub · Anime"
         },
         {
-          "name": "MovieLinkBD"
+          "name": "MovieLinkBD",
+          "meta": "Up-to 2160p · Mainstream"
         },
         {
-          "name": "Wikimedia"
+          "name": "Wikimedia",
+          "meta": "Classic/Vintage"
         },
         {
-          "name": "Castle"
+          "name": "Castle",
+          "meta": "1080p · Mainstream"
         },
         {
-          "name": "VixSrc"
+          "name": "VixSrc",
+          "meta": "Italian & English"
         },
         {
-          "name": "OttBangla"
+          "name": "OttBangla",
+          "meta": "1080p · Regional"
         },
         {
-          "name": "AniZone"
+          "name": "AniZone",
+          "meta": "Multi Dub · Anime"
         },
         {
-          "name": "MlsBd"
+          "name": "MlsBd",
+          "meta": "Up-to 2160p · Regional"
         },
         {
-          "name": "Mapple"
+          "name": "Mapple",
+          "meta": "Up-to 2160p · Mainstream"
         },
         {
-          "name": "Toonix"
+          "name": "Toonix",
+          "meta": "Anime · Hindi"
         },
         {
-          "name": "MovieDokan"
+          "name": "MovieDokan",
+          "meta": "Up-to 2160p · Regional"
         },
         {
-          "name": "Fojik"
+          "name": "Fojik",
+          "meta": "Up-to 2160p · Mainstream"
         },
         {
-          "name": "Ani.Pm"
+          "name": "Ani.Pm",
+          "meta": "Sub/Dub/HardSub · Anime"
         },
         {
-          "name": "Anv"
+          "name": "Anv",
+          "meta": "Sub/Dub · Anime"
         },
         {
-          "name": "Play4u"
+          "name": "Play4u",
+          "meta": "1080p · Mainstream"
         },
         {
-          "name": "ShowBox"
+          "name": "ShowBox",
+          "meta": "Up-to 2160p · Requires Setup"
         },
         {
-          "name": "KatWorld"
+          "name": "KatWorld",
+          "meta": "1080p · K-Drama"
         },
         {
-          "name": "VidNest"
+          "name": "VidNest",
+          "meta": "1080p · Mainstream"
         },
         {
-          "name": "HdHub4u"
+          "name": "HdHub4u",
+          "meta": "Up-to 2160p · Multi-lang"
         },
         {
-          "name": "WcoFlix"
+          "name": "WcoFlix",
+          "meta": "HardSub/Dub · Anime"
         },
         {
-          "name": "Vidy"
+          "name": "Vidy",
+          "meta": "Up-to 2160p · Mainstream"
         },
         {
-          "name": "VegaMovies (HC & VC)"
+          "name": "VegaMovies (HC & VC)",
+          "meta": "Up-to 2160p · Mainstream"
         },
         {
-          "name": "Netmirror"
+          "name": "Netmirror",
+          "meta": "1080p · Mainstream"
         },
         {
-          "name": "Cno"
+          "name": "Cno",
+          "meta": "Up-to 2160p · Mainstream"
         },
         {
-          "name": "Nxsha"
+          "name": "Nxsha",
+          "meta": "1080p · Mainstream"
         },
         {
-          "name": "AniLight"
+          "name": "AniLight",
+          "meta": "Sub/Dub · Anime"
         },
         {
-          "name": "MoviesDrive"
+          "name": "MoviesDrive",
+          "meta": "Up-to 2160p · Mainstream"
         },
         {
-          "name": "AnimeCube"
+          "name": "AnimeCube",
+          "meta": "Donghua"
         },
         {
-          "name": "Purstream"
+          "name": "Purstream",
+          "meta": "French & English"
         },
         {
-          "name": "DonghuaStream"
+          "name": "DonghuaStream",
+          "meta": "Donghua"
         },
         {
-          "name": "AnimeXin"
+          "name": "AnimeXin",
+          "meta": "Donghua"
         },
         {
-          "name": "TungTube"
+          "name": "TungTube",
+          "meta": "Up-to 2160p · Mainstream"
         },
         {
-          "name": "Anikoto"
+          "name": "Anikoto",
+          "meta": "Sub/Dub · Anime"
         }
       ],
       "description": "Large multi-language plugin pack built for broad movie, series, and FTP mirror coverage.",
