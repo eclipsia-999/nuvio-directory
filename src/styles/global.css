@@ -73,7 +73,16 @@
 
 html.nav-locked { overflow: hidden; }
 .filter-chip[aria-pressed="true"] { background: var(--bg-elevated); border-color: var(--border-subtle); color: var(--text-primary); }
-.lang-select { appearance: none; -webkit-appearance: none; background-color: var(--bg-surface); color-scheme: inherit; }
+@layer components {
+  .mobile-filter-stack { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+  .mobile-type-grid { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; padding: 3px; border-radius: 12px; border: 1px solid var(--border-subtle); background: var(--bg-surface); }
+  .mobile-type-btn { height: 38px; border-radius: 9px; border: 1px solid transparent; background: transparent; color: var(--text-secondary); font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap; }
+  .mobile-type-btn[aria-pressed="true"] { background: var(--bg-elevated); border-color: var(--border-subtle); color: var(--text-primary); }
+  .mobile-select-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+  .mobile-select-wrap { position: relative; min-width: 0; }
+  .mobile-filter-select { appearance: none; -webkit-appearance: none; width: 100%; height: 38px; padding: 0 30px 0 12px; border-radius: 12px; border: 1px solid var(--border-subtle); background-color: var(--bg-surface); color: var(--text-primary); color-scheme: inherit; font-size: 13px; font-weight: 500; cursor: pointer; text-overflow: ellipsis; }
+  .mobile-select-chevron { position: absolute; right: 10px; top: 50%; margin-top: -6.5px; pointer-events: none; color: var(--text-tertiary); }
+}
 .chip-scroll { scrollbar-width: none; scroll-snap-type: x proximity; mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 28px), transparent 100%); }
 .chip-scroll button { scroll-snap-align: start; }
 .chip-scroll::-webkit-scrollbar { display: none; }

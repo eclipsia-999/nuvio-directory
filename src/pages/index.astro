@@ -67,7 +67,7 @@ const sortOpts = [
         <div class="relative flex items-center">
           <Icons name="search" size={16} class="pointer-events-none absolute left-4 text-[var(--text-tertiary)]" />
           <label for="dir-search" class="sr-only">Search plugins, authors, or scrapers</label>
-          <input id="dir-search" type="search" placeholder="Search plugins, scrapers, or languages" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" class="h-12 w-full rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] pl-11 pr-4 text-[16px] text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] transition-colors hover:border-[var(--border-strong)] sm:pr-12 sm:text-[14px]" />
+          <input id="dir-search" type="search" placeholder="Search plugins & add-ons..." autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" class="h-11 w-full rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] pl-11 pr-4 text-[14px] text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] transition-colors hover:border-[var(--border-strong)] sm:h-12 sm:pr-12" />
           <kbd aria-hidden="true" class="pointer-events-none absolute right-3.5 hidden h-6 min-w-[24px] items-center justify-center rounded-full bg-[var(--bg-elevated)] px-2 font-mono text-[11px] text-[var(--text-tertiary)] sm:inline-flex">/</kbd>
         </div>
       </search>
@@ -77,9 +77,9 @@ const sortOpts = [
   <FilterBar languages={languages} />
 
   <section aria-label="Directory listings" class="mx-auto max-w-6xl px-4 sm:px-6">
-    <div class="mb-4 flex items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-2.5">
+    <div class="mb-3 flex items-center justify-between gap-3 md:mb-4 md:border-b md:border-[var(--border-subtle)] md:pb-2.5">
       <p id="result-count" class="micro-label tabular-nums" aria-live="polite">DIRECTORY · {entries.length}</p>
-      <div class="relative inline-flex items-center">
+      <div class="relative hidden items-center md:inline-flex">
         <button type="button" id="sort-trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="sort-menu" aria-label="Sort directory" class="sort-menu-btn inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]">
           <Icons name="sliders" size={12} class="text-[var(--text-tertiary)]" />
           <span id="sort-label">Featured</span>

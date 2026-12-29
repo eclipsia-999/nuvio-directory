@@ -135,20 +135,18 @@ if (grid) {
   const typeButtons = [...document.querySelectorAll<HTMLButtonElement>('[data-type-btn]')];
   const langButtons = [...document.querySelectorAll<HTMLButtonElement>('[data-lang-btn]')];
   const langSelect = document.querySelector<HTMLSelectElement>('[data-lang-select]');
+  const sortSelect = document.querySelector<HTMLSelectElement>('[data-sort]');
   const sortButtons = [...document.querySelectorAll<HTMLButtonElement>('[data-sort-opt]')];
   const defaults = { q: '', type: 'all', lang: 'all', sort: 'default' };
   const state: Record<string, string> = { ...defaults };
   const params = new URLSearchParams(location.search);
-
+  const pLang = params.get('lang');
   if (searchInput) searchInput.value = state.q = params.get('q') ?? '';
   if (typeButtons.some((b) => b.dataset.typeBtn === params.get('type'))) state.type = params.get('type')!;
-  const pLang = params.get('lang');
   if (pLang && (langButtons.some((b) => b.dataset.langBtn === pLang) || [...(langSelect?.options ?? [])].some((o) => o.value === pLang))) state.lang = pLang;
   if (sortButtons.some((b) => b.dataset.sortOpt === params.get('sort'))) state.sort = params.get('sort')!;
-
   const cmpStr = (a: HTMLElement, b: HTMLElement, key: string) => a.dataset[key]!.localeCompare(b.dataset[key]!);
   const cmpNum = (a: HTMLElement, b: HTMLElement, key: string) => +a.dataset[key]! - +b.dataset[key]!;
-
   function renderDirectory(): void {
     const query = state.q.trim().toLowerCase();
     const order = state.sort;
@@ -168,6 +166,7 @@ if (grid) {
     typeButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.typeBtn === state.type)));
     langButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.langBtn === state.lang)));
     if (langSelect && langSelect.value !== state.lang) langSelect.value = state.lang;
+    if (sortSelect && sortSelect.value !== order) sortSelect.value = order;
     sortButtons.forEach((b) => b.setAttribute('aria-checked', String(b.dataset.sortOpt === order)));
     getById('sort-label')!.textContent = sortButtons.find((b) => b.dataset.sortOpt === order)?.dataset.sortText ?? 'Featured';
     const next = new URLSearchParams();
@@ -183,6 +182,7 @@ if (grid) {
   typeButtons.forEach((b) => { b.onclick = () => { state.type = b.dataset.typeBtn!; apply(true); }; });
   langButtons.forEach((b) => { b.onclick = () => { state.lang = b.dataset.langBtn!; apply(true); }; });
   langSelect?.addEventListener('change', () => { state.lang = langSelect.value; apply(true); });
+  sortSelect?.addEventListener('change', () => { state.sort = sortSelect.value; apply(true); });
   sortButtons.forEach((b) => { b.onclick = () => { state.sort = b.dataset.sortOpt!; setSortOpen(false); apply(true); }; });
   if (searchInput) searchInput.oninput = () => { state.q = searchInput.value; apply(false); };
   getById('reset-filters')!.onclick = () => { Object.assign(state, defaults); if (searchInput) searchInput.value = ''; apply(true); };
