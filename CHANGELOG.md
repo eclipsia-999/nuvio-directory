@@ -4,6 +4,13 @@ All notable changes to the Nuvio Community Directory are documented in this file
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.7.2] - 2026-12-29
+
+### Fixed
+- Audited all 16 live plugin manifests in `data/catalog.json` and fixed broken literal `%size%` / `{size}` Google favicon template URLs in `sanitizeIconUrl()` (`mooncrown` and `wekmed`) and existing Postgres rows via `STRPOS` + `REPLACE`.
+- Tightened `extractScraperMeta()` in `src/lib/manifest.ts` to keep only concise, non-redundant tag metadata (`API · 1080p`, `Film · Dizi`, `Sub`, `Anime (séries)`, `Classic/Vintage`, `BDIX · 1080p`), stripping duplicate leading scraper names and omitting long multi-clause prose descriptions so grid cells never truncate mid-word.
+- Synced clean `{ name, meta, icon }` scraper arrays across all 16 plugin entries in `data/catalog.json`.
+
 ## [1.7.1] - 2026-12-29
 
 ### Changed

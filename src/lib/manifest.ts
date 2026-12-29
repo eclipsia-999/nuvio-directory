@@ -6,7 +6,8 @@ const BLOCKED_ICON_HOSTS = ['via.placeholder.com', 'placehold.co', 'placeholder.
 function sanitizeIconUrl(raw: unknown): string | undefined {
   if (typeof raw !== 'string' || !raw.trim()) return undefined;
   try {
-    const u = new URL(raw.trim());
+    const normalized = raw.trim().replace(/(%size%|\{size\}|%7bsize%7d)/gi, '64');
+    const u = new URL(normalized);
     if (u.protocol !== 'https:') return undefined;
     if (BLOCKED_ICON_HOSTS.some((h) => u.hostname === h || u.hostname.endsWith(`.${h}`))) return undefined;
     return u.toString();
@@ -56,16 +57,43 @@ export function extractScraperDisplayName(rawName: string, description?: string)
   return trimmed.replace(/\.+$/, '');
 }
 
+function escapeRe(v: string): string {
+  return v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function stripNamePrefix(text: string, displayName: string): string {
+  const re = new RegExp(`^${escapeRe(displayName)}\\s*(?:[-—–:]\\s*|\\s+)?`, 'i');
+  const stripped = text.replace(re, '').trim();
+  return stripped || '';
+}
+
 export function extractScraperMeta(rawName: string, displayName: string, description?: string): string | undefined {
   if (!description?.trim()) return undefined;
-  const parts = description.split(/\s*[•·|]\s*/).map((p) => p.trim()).filter(Boolean);
-  if (parts.length === 0) return undefined;
-  const first = parts[0]!;
-  const isConsumed = first.toLowerCase() === displayName.toLowerCase() || (first.length <= 40 && /\.$/.test(rawName.trim()) && !/\bftp\b/i.test(rawName) && parts.length > 1);
-  const rest = (isConsumed ? parts.slice(1) : parts).slice(0, 2);
-  if (rest.length === 0) return undefined;
-  const joined = rest.join(' · ');
-  return joined.length <= 56 ? joined : `${joined.slice(0, 53).trimEnd()}…`;
+  const cleaned = description.replace(/\s+/g, ' ').trim();
+  const hasSep = /[•·|]/.test(cleaned);
+  if (hasSep) {
+    const parts = cleaned.split(/\s*[•·|]\s*/).map((p) => p.replace(/\.+$/, '').trim()).filter(Boolean);
+    if (parts.length === 0) return undefined;
+    const isCodenameFirst = parts[0]!.length <= 40 && /\.$/.test(rawName.trim()) && !/\bftp\b/i.test(rawName) && parts.length > 1;
+    let rest = isCodenameFirst || parts[0]!.toLowerCase() === displayName.toLowerCase()
+      ? parts.slice(1)
+      : [stripNamePrefix(parts[0]!, displayName), ...parts.slice(1)];
+    rest = rest.filter((p) => p.length > 0 && p.length <= 28 && !/:/.test(p));
+    if (rest.length === 0) return undefined;
+    const picked: string[] = [];
+    for (const seg of rest) {
+      const candidate = [...picked, seg].join(' · ');
+      if (candidate.length > 42) break;
+      picked.push(seg);
+      if (picked.length >= 2) break;
+    }
+    return picked.length > 0 ? picked.join(' · ') : undefined;
+  }
+  const single = cleaned.replace(/\.+$/, '').trim();
+  const withoutName = stripNamePrefix(single, displayName);
+  if (!withoutName || withoutName.length > 32) return undefined;
+  if (/[.!?]\s/.test(withoutName) || /—/.test(withoutName)) return undefined;
+  return withoutName.charAt(0).toUpperCase() + withoutName.slice(1);
 }
 
 export interface ParsedPluginManifest {

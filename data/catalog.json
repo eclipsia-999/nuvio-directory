@@ -221,7 +221,8 @@
       "kind": "plugin",
       "scrapers": [
         {
-          "name": "4KHDHub"
+          "name": "4KHDHub",
+          "meta": "Direct links"
         },
         {
           "name": "Dexter"
@@ -230,7 +231,8 @@
           "name": "Movix VF"
         },
         {
-          "name": "NetMirror"
+          "name": "NetMirror",
+          "meta": "Streaming links from netmirror"
         },
         {
           "name": "Purstream"
@@ -239,10 +241,12 @@
           "name": "Reanime"
         },
         {
-          "name": "🏰 Castle"
+          "name": "🏰 Castle",
+          "meta": "Multi Lang provider"
         },
         {
-          "name": "🪨 VidRock"
+          "name": "🪨 VidRock",
+          "meta": "VidRock - 1080p 480p and 360p"
         },
         {
           "name": "MoviesDrive"
@@ -311,7 +315,8 @@
           "name": "AniZone"
         },
         {
-          "name": "Flixtrz"
+          "name": "Flixtrz",
+          "meta": "Direct HLS streams (movie + TV)"
         },
         {
           "name": "GokuHD"
@@ -401,7 +406,69 @@
       "status": "offline",
       "lastVerifiedAt": "2026-12-28T07:50:58.281Z",
       "kind": "plugin",
-      "scrapers": [],
+      "scrapers": [
+        {
+          "name": "MoviesDrive",
+          "icon": "https://i.imgur.com/OsKlXH2.png"
+        },
+        {
+          "name": "HDhub4u",
+          "icon": "https://i.imgur.com/z2X7kzV.png"
+        },
+        {
+          "name": "UHDmovies",
+          "icon": "https://i.imgur.com/IdKf4UO.jpeg"
+        },
+        {
+          "name": "Desicinemas",
+          "icon": "https://i.imgur.com/F3WrxGV.png"
+        },
+        {
+          "name": "DudeFilms",
+          "icon": "https://i.imgur.com/BLZpHSI.png"
+        },
+        {
+          "name": "4KHDHub",
+          "icon": "https://i.imgur.com/MkP7oh5.png"
+        },
+        {
+          "name": "Hindmoviez",
+          "meta": "Hindi movie & web series site",
+          "icon": "https://i.imgur.com/wo1GrMs.png"
+        },
+        {
+          "name": "Vegamovies",
+          "icon": "https://i.imgur.com/uHYe0c8.png"
+        },
+        {
+          "name": "MoviesMod",
+          "icon": "https://i.imgur.com/r3kgM7K.png"
+        },
+        {
+          "name": "RogMovies",
+          "icon": "https://i.imgur.com/1X5zglB.jpeg"
+        },
+        {
+          "name": "Vidking",
+          "icon": "https://i.imgur.com/GBwpv4Y.png"
+        },
+        {
+          "name": "Vidrock",
+          "icon": "https://i.imgur.com/RvXo4dk.png"
+        },
+        {
+          "name": "MovieBox",
+          "icon": "https://i.imgur.com/SvU2Bwk.png"
+        },
+        {
+          "name": "VidCore",
+          "icon": "https://i.imgur.com/c0tpWjk.png"
+        },
+        {
+          "name": "RiveStream",
+          "icon": "https://placeholder-upload-logo.example/rivestream.png"
+        }
+      ],
       "repoUrl": "https://codeberg.org/CENSORED/Nuvio-Plugin",
       "description": "Multi-language JS plugin repository hosted on Codeberg. Currently offline on reachability checks."
     },
@@ -420,25 +487,32 @@
       "kind": "plugin",
       "scrapers": [
         {
-          "name": "MegaPlay"
+          "name": "MegaPlay",
+          "meta": "Sub"
         },
         {
-          "name": "NovusCloud"
+          "name": "NovusCloud",
+          "meta": "Sub"
         },
         {
-          "name": "Anixo"
+          "name": "Anixo",
+          "meta": "Sub"
         },
         {
-          "name": "VidCloud"
+          "name": "VidCloud",
+          "meta": "Sub"
         },
         {
-          "name": "FlixCloud"
+          "name": "FlixCloud",
+          "meta": "Sub"
         },
         {
-          "name": "AniPM"
+          "name": "AniPM",
+          "meta": "Sub"
         },
         {
-          "name": "ZokoAnime"
+          "name": "ZokoAnime",
+          "meta": "Sub"
         }
       ],
       "iconUrl": "https://anime.izlelan.com/icon-192.png"
@@ -623,25 +697,31 @@
       "kind": "plugin",
       "scrapers": [
         {
-          "name": "Berry Animes"
+          "name": "Berry Animes",
+          "meta": "Anime (séries)"
         },
         {
-          "name": "Doramogo"
+          "name": "Doramogo",
+          "meta": "Doramas e filmes asiáticos"
         },
         {
-          "name": "AniStream"
+          "name": "AniStream",
+          "meta": "Anime (séries e filmes)"
         },
         {
-          "name": "MegaEmbedAPI"
+          "name": "MegaEmbedAPI",
+          "meta": "Filmes"
         },
         {
           "name": "EmbedMovies"
         },
         {
-          "name": "AniZone"
+          "name": "AniZone",
+          "meta": "Anime (séries e filmes)"
         },
         {
-          "name": "AniZero"
+          "name": "AniZero",
+          "meta": "Anime (séries e filmes)"
         },
         {
           "name": "AmyFlix",
@@ -649,71 +729,89 @@
         },
         {
           "name": "TopAnimes",
+          "meta": "Anime (séries)",
           "icon": "https://i.imgur.com/sfcToMU.png"
         },
         {
           "name": "Super Animes",
+          "meta": "Anime (séries e filmes)",
           "icon": "https://i.imgur.com/XUfXdbk.png"
         },
         {
           "name": "AnimeFire",
+          "meta": "Anime (séries e filmes)",
           "icon": "https://i.imgur.com/bIt6zkA.png"
         },
         {
           "name": "Animes Online Cloud",
+          "meta": "Anime (séries e filmes)",
           "icon": "https://i.imgur.com/BjAOlx6.png"
         },
         {
-          "name": "Animes Online Blue"
+          "name": "Animes Online Blue",
+          "meta": "Anime (séries)"
         },
         {
-          "name": "YumeFree"
+          "name": "YumeFree",
+          "meta": "Anime (séries e filmes)"
         },
         {
-          "name": "Otakulogia"
+          "name": "Otakulogia",
+          "meta": "Anime (séries e filmes)"
         },
         {
-          "name": "AniBunker"
+          "name": "AniBunker",
+          "meta": "Anime (séries e filmes)"
         },
         {
           "name": "RedeFlix API"
         },
         {
-          "name": "Animes HD"
+          "name": "Animes HD",
+          "meta": "Anime (séries e filmes)"
         },
         {
-          "name": "AnimesFHD"
+          "name": "AnimesFHD",
+          "meta": "Anime (séries e filmes)"
         },
         {
-          "name": "Animes Drive"
+          "name": "Animes Drive",
+          "meta": "Anime (séries e filmes)"
         },
         {
-          "name": "Animy"
+          "name": "Animy",
+          "meta": "Anime (séries e filmes)"
         },
         {
-          "name": "AniTube"
+          "name": "AniTube",
+          "meta": "Anime (séries e filmes)"
         },
         {
-          "name": "Dattebayo BR"
+          "name": "Dattebayo BR",
+          "meta": "Anime (séries e filmes)"
         },
         {
           "name": "Donghua no Sekai",
           "icon": "https://i.imgur.com/B4nm4HJ.png"
         },
         {
-          "name": "Homura"
+          "name": "Homura",
+          "meta": "Anime (séries e filmes)"
         },
         {
-          "name": "Tomato"
+          "name": "Tomato",
+          "meta": "Anime (séries e filmes)"
         },
         {
-          "name": "Pomfy"
+          "name": "Pomfy",
+          "meta": "Filmes, séries e animes"
         },
         {
           "name": "PiFansubs"
         },
         {
-          "name": "UniqueStream"
+          "name": "UniqueStream",
+          "meta": "Anime (séries e filmes)"
         }
       ],
       "repoUrl": "https://github.com/kaminarizz/Kamirama-Plugin"
@@ -732,16 +830,20 @@
       "kind": "plugin",
       "scrapers": [
         {
-          "name": "FSHD"
+          "name": "FSHD",
+          "meta": "API · 1080p"
         },
         {
-          "name": "MegaEmbed"
+          "name": "MegaEmbed",
+          "meta": "API · 1080p/720p"
         },
         {
-          "name": "Peachify"
+          "name": "Peachify",
+          "meta": "API · 1080p"
         },
         {
-          "name": "RedeFlix"
+          "name": "RedeFlix",
+          "meta": "API · 1080p"
         }
       ],
       "repoUrl": "https://github.com/saimuelbr/saimuel-nuvio-repo",
@@ -943,154 +1045,204 @@
       "kind": "plugin",
       "scrapers": [
         {
-          "name": "Imu"
+          "name": "Imu",
+          "meta": "Film · Dizi"
         },
         {
-          "name": "JoyBoy"
+          "name": "JoyBoy",
+          "meta": "Film · Dizi"
         },
         {
-          "name": "Enel"
+          "name": "Enel",
+          "meta": "Film · Dizi"
         },
         {
-          "name": "Crocodile"
+          "name": "Crocodile",
+          "meta": "Dizi"
         },
         {
-          "name": "Xebec"
+          "name": "Xebec",
+          "meta": "Film"
         },
         {
-          "name": "Shiki"
+          "name": "Shiki",
+          "meta": "Film · Dizi"
         },
         {
-          "name": "Garp"
+          "name": "Garp",
+          "meta": "Film"
         },
         {
-          "name": "Ryuma"
+          "name": "Ryuma",
+          "meta": "Film"
         },
         {
-          "name": "TurkDizi"
+          "name": "TurkDizi",
+          "meta": "Test Aşamasında"
         },
         {
-          "name": "Kalgara"
+          "name": "Kalgara",
+          "meta": "Film · Dizi"
         },
         {
-          "name": "Shanks"
+          "name": "Shanks",
+          "meta": "Film · Dizi"
         },
         {
-          "name": "BonClay"
+          "name": "BonClay",
+          "meta": "Film · Dizi"
         },
         {
-          "name": "Pedro"
+          "name": "Pedro",
+          "meta": "Film · Dizi"
         },
         {
-          "name": "Buggy"
+          "name": "Buggy",
+          "meta": "Film · Dizi"
         },
         {
-          "name": "Sengoku"
+          "name": "Sengoku",
+          "meta": "Dizi"
         },
         {
-          "name": "Katakuri"
+          "name": "Katakuri",
+          "meta": "Film · Dizi"
         },
         {
-          "name": "Mihawk"
+          "name": "Mihawk",
+          "meta": "Film · Dizi"
         },
         {
-          "name": "Bogard"
+          "name": "Bogard",
+          "meta": "Film · Dizi"
         },
         {
-          "name": "Shakky"
+          "name": "Shakky",
+          "meta": "Film · Dizi"
         },
         {
-          "name": "Zephyr"
+          "name": "Zephyr",
+          "meta": "Film · Dizi"
         },
         {
-          "name": "Vista"
+          "name": "Vista",
+          "meta": "Film · Dizi"
         },
         {
-          "name": "Hawkins"
+          "name": "Hawkins",
+          "meta": "Film"
         },
         {
-          "name": "Saul"
+          "name": "Saul",
+          "meta": "Dizi"
         },
         {
-          "name": "Noland"
+          "name": "Noland",
+          "meta": "Film · Dizi"
         },
         {
-          "name": "Clover"
+          "name": "Clover",
+          "meta": "Film · Dizi"
         },
         {
-          "name": "Doflamingo"
+          "name": "Doflamingo",
+          "meta": "Film · Dizi"
         },
         {
-          "name": "Roger"
+          "name": "Roger",
+          "meta": "Film · Dizi"
         },
         {
-          "name": "Teach"
+          "name": "Teach",
+          "meta": "Film · Dizi"
         },
         {
-          "name": "Kuzan"
+          "name": "Kuzan",
+          "meta": "Film"
         },
         {
-          "name": "Dragon"
+          "name": "Dragon",
+          "meta": "Film · Dizi"
         },
         {
-          "name": "Kaido"
+          "name": "Kaido",
+          "meta": "Anime"
         },
         {
-          "name": "Fujitora"
+          "name": "Fujitora",
+          "meta": "Anime"
         },
         {
-          "name": "Vivi"
+          "name": "Vivi",
+          "meta": "Anime"
         },
         {
-          "name": "Lucci"
+          "name": "Lucci",
+          "meta": "Anime"
         },
         {
-          "name": "Lili"
+          "name": "Lili",
+          "meta": "Anime"
         },
         {
-          "name": "Law"
+          "name": "Law",
+          "meta": "Anime"
         },
         {
-          "name": "Kuma"
+          "name": "Kuma",
+          "meta": "Anime"
         },
         {
-          "name": "Beckman"
+          "name": "Beckman",
+          "meta": "Anime"
         },
         {
-          "name": "Magellan"
+          "name": "Magellan",
+          "meta": "Anime"
         },
         {
-          "name": "Shiryu"
+          "name": "Shiryu",
+          "meta": "Anime"
         },
         {
-          "name": "Rayleigh"
+          "name": "Rayleigh",
+          "meta": "Film · Dizi"
         },
         {
-          "name": "Gorosei"
+          "name": "Gorosei",
+          "meta": "Film · Dizi"
         },
         {
-          "name": "Koby"
+          "name": "Koby",
+          "meta": "Film · Dizi"
         },
         {
-          "name": "Hancock"
+          "name": "Hancock",
+          "meta": "Film · Dizi"
         },
         {
-          "name": "Ace"
+          "name": "Ace",
+          "meta": "Film · Dizi"
         },
         {
-          "name": "Marco"
+          "name": "Marco",
+          "meta": "Film · Dizi"
         },
         {
-          "name": "Urouge"
+          "name": "Urouge",
+          "meta": "Film · Dizi"
         },
         {
-          "name": "Loki"
+          "name": "Loki",
+          "meta": "Film · Dizi"
         },
         {
-          "name": "Perona"
+          "name": "Perona",
+          "meta": "Film · Dizi"
         },
         {
-          "name": "Newgate"
+          "name": "Newgate",
+          "meta": "Film · Dizi"
         }
       ],
       "description": "High-coverage Turkish repository focused on domestic series, movies, and rotating playback mirrors.",
@@ -1149,7 +1301,8 @@
           "name": "MoOnCrOwNDiziM3U"
         },
         {
-          "name": "M3u"
+          "name": "M3u",
+          "meta": "Film, Dizi İzleme"
         },
         {
           "name": "MoOnCrOwN M3U",
@@ -1161,15 +1314,15 @@
         },
         {
           "name": "SinemaCx",
-          "icon": "https://www.google.com/s2/favicons?domain=www.sinema.cx&sz=128"
+          "icon": "https://www.google.com/s2/favicons?domain=www.sinema.cx&sz=64"
         },
         {
           "name": "DiziYou",
-          "icon": "https://www.google.com/s2/favicons?domain=www.diziyou.co&sz=128"
+          "icon": "https://www.google.com/s2/favicons?domain=www.diziyou.co&sz=64"
         },
         {
           "name": "FullHdFilmizlesene",
-          "icon": "https://www.google.com/s2/favicons?domain=www.fullhdfilmizlesene.de&sz=128"
+          "icon": "https://www.google.com/s2/favicons?domain=www.fullhdfilmizlesene.de&sz=64"
         },
         {
           "name": "SineWix",
@@ -1196,10 +1349,11 @@
         },
         {
           "name": "AltiYuzAltmisAltiFilm",
-          "icon": "https://www.google.com/s2/favicons?domain=666filmizle.site&sz=128"
+          "icon": "https://www.google.com/s2/favicons?domain=666filmizle.site&sz=64"
         },
         {
           "name": "CinemaCity",
+          "meta": "Multi Language Provider",
           "icon": "https://i.postimg.cc/XYjKhS3b/cinemacity.png"
         },
         {
@@ -1229,7 +1383,7 @@
         },
         {
           "name": "FilmMakinesi",
-          "icon": "https://www.google.com/s2/favicons?domain=filmmakinesi.film&sz=128"
+          "icon": "https://www.google.com/s2/favicons?domain=filmmakinesi.film&sz=64"
         },
         {
           "name": "HDFilmCehennemi"
@@ -1323,7 +1477,8 @@
           "name": "Detodopeliculas"
         },
         {
-          "name": "LaMovie"
+          "name": "LaMovie",
+          "meta": "Streams en Latino desde LaMovie"
         },
         {
           "name": "HackStore"
@@ -1363,6 +1518,7 @@
         },
         {
           "name": "HackStore",
+          "meta": "API Nativa de Películas en HD",
           "icon": "https://hackstore.mx/wp-content/uploads/2025/07/cropped-fire-1-180x180.png"
         },
         {

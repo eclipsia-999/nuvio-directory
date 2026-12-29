@@ -1,6 +1,6 @@
 export const SITE = {
   name: 'Nuvio Community Directory',
-  version: '1.7.1',
+  version: '1.7.2',
   defaultUrl: 'https://nuvio-plugin-library.vercel.app',
   websiteUrl: 'https://nuvio.tv',
   playStoreUrl: 'https://play.google.com/store/apps/details?id=com.nuvio.app',

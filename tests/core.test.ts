@@ -116,6 +116,31 @@ describe('Manifest parsing (Nuvio JS plugin vs HTTP add-on)', () => {
     ]);
   });
 
+  it('extracts concise metadata tags across diverse plugin manifests and fixes template icon sizes', () => {
+    const parsed = parsePluginManifest({
+      scrapers: [
+        { name: 'FSHD', description: 'FSHD - API | 1080p' },
+        { name: 'Imu', description: 'Film • Dizi' },
+        { name: 'MegaPlay', description: 'Sub' },
+        { name: 'Berry Animes', description: 'Anime (séries) • Qualidade encontrada: até 1080p • Áudio: multiáudio.' },
+        { name: 'Dexter', description: 'Standalone on-device scraper — streams from Dexter, no server involved.' },
+        { name: '4KHDHub', description: '4KHDHub direct links' },
+        { name: 'FilmMakinesi', icon: 'https://www.google.com/s2/favicons?domain=filmmakinesi.film&sz=%size%' },
+        { name: 'SinemaCx', logo: 'https://www.google.com/s2/favicons?domain=www.sinema.cx&sz={size}' },
+      ],
+    });
+    expect(parsed.scrapers).toEqual([
+      { name: 'FSHD', meta: 'API · 1080p' },
+      { name: 'Imu', meta: 'Film · Dizi' },
+      { name: 'MegaPlay', meta: 'Sub' },
+      { name: 'Berry Animes', meta: 'Anime (séries)' },
+      { name: 'Dexter' },
+      { name: '4KHDHub', meta: 'Direct links' },
+      { name: 'FilmMakinesi', icon: 'https://www.google.com/s2/favicons?domain=filmmakinesi.film&sz=64' },
+      { name: 'SinemaCx', icon: 'https://www.google.com/s2/favicons?domain=www.sinema.cx&sz=64' },
+    ]);
+  });
+
   it('normalizes Stremio-protocol addon manifests with string and object resources', () => {
     expect(parseAddonManifest({
       id: 'com.example.addon', name: 'Example Add-on', version: '1.2.3',

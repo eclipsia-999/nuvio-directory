@@ -98,6 +98,11 @@ async function initSchemaAndSeed(sql: SqlClient): Promise<void> {
           AND (scrapers::text LIKE '%"Brellor%' OR scrapers::text NOT LIKE '%"meta"%')
       `;
     }
+    await sql`
+      UPDATE entries
+      SET scrapers = REPLACE(REPLACE(scrapers::text, '%size%', '64'), '{size}', '64')::jsonb, updated_at = now()
+      WHERE STRPOS(scrapers::text, '%size%') > 0 OR STRPOS(scrapers::text, '{size}') > 0
+    `;
     return;
   }
 
