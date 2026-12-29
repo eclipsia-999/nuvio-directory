@@ -26,6 +26,7 @@ import {
   sendTestWebhook,
 } from '../src/lib/discord.ts';
 import { isPrivateIp } from '../src/lib/probe.ts';
+import { checkRepoHealth, parseRepoSource } from '../src/lib/repo-health.ts';
 import { getIndexablePaths } from '../src/lib/seo.ts';
 import { findSubmissionDuplicates, formatRequestId, isHoneypotTripped, normalizeEndpoint, normalizeMatchUrl, SubmissionInputSchema } from '../src/lib/submissions.ts';
 import { isSafePublicHttpsUrl } from '../src/lib/url.ts';
@@ -123,7 +124,7 @@ describe('Portal stealth, timing-safe auth & token rotation', () => {
 });
 
 describe('Announcements & site settings URL XSS rejection', () => {
-  it('rejects javascript:, data:, http:, and IP literals in banners and settings', () => {
+  it('rejects javascript:, data:, http:, and IP literals in banners and settings', async () => {
     expect(AnnouncementSchema.safeParse({ message: 'Valid notice', tone: 'info', linkUrl: 'https://nuvio.tv' }).success).toBe(true);
     expect(AnnouncementSchema.safeParse({ message: 'XSS', tone: 'warning', linkUrl: 'javascript:alert(1)' }).success).toBe(false);
     expect(AnnouncementSchema.safeParse({ message: 'Data', tone: 'info', linkUrl: 'data:text/html,hi' }).success).toBe(false);
@@ -138,6 +139,17 @@ describe('Announcements & site settings URL XSS rejection', () => {
     expect(isPrivateIp('::ffff:a9fe:a9fe')).toBe(true);
     expect(isPrivateIp('0:0:0:0:0:ffff:127.0.0.1')).toBe(true);
     expect(isPrivateIp('::ffff:0101:0101')).toBe(false);
+    expect(parseRepoSource('http://github.com/owner/repo')).toBeNull();
+    expect(parseRepoSource('https://evil.example/owner/repo')).toBeNull();
+    expect(parseRepoSource('https://user:pass@github.com/owner/repo')).toBeNull();
+    expect(parseRepoSource('https://127.0.0.1/owner/repo')).toBeNull();
+    expect(parseRepoSource('https://github.com/owner/repo')).toEqual({ host: 'github.com', owner: 'owner', repo: 'repo' });
+    expect(await checkRepoHealth({
+      kind: 'plugin',
+      repoUrl: 'https://evil.example/owner/repo',
+      manifestUrl: 'https://127.0.0.1/manifest.json',
+      prev: { lastProviderCommitAt: ISO, isStale: true, isObfuscated: false },
+    })).toEqual({ lastProviderCommitAt: ISO, isStale: true, isObfuscated: false });
     expect(SiteSettingsSchema.safeParse({
       submissions_open: true,
       discord_url: 'http://discord.gg/test',
@@ -179,6 +191,9 @@ describe('Visibility lifecycle, submissions SSRF & analytics guards', () => {
     expect(SubmissionInputSchema.safeParse(valid).success).toBe(true);
     expect(SubmissionInputSchema.safeParse({ ...valid, manifestUrl: 'http://example.com/m.json' }).success).toBe(false);
     expect(SubmissionInputSchema.safeParse({ ...valid, manifestUrl: 'https://127.0.0.1/m.json' }).success).toBe(false);
+    expect(SubmissionInputSchema.safeParse({ ...valid, openSource: false, repoUrl: 'https://github.com/owner/repo' }).success).toBe(true);
+    expect(SubmissionInputSchema.safeParse({ ...valid, openSource: false, repoUrl: 'https://evil.example/owner/repo' }).success).toBe(false);
+    expect(SubmissionInputSchema.safeParse({ ...valid, openSource: false, repoUrl: 'http://github.com/owner/repo' }).success).toBe(false);
     expect(isHoneypotTripped('spam')).toBe(true);
     expect(formatRequestId(7)).toBe('NUV-0007');
     expect(normalizeEndpoint('HTTPS://Example.COM/manifest.json/')).toBe('https://example.com/manifest.json');

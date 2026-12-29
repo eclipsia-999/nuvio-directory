@@ -1,6 +1,6 @@
 # Codebase Map
 
-Technical reference for `nuvio-directory` v1.5.0.
+Technical reference for `nuvio-directory` v1.6.0.
 
 ## System Overview
 
@@ -108,8 +108,9 @@ src/
     duplicates.ts                      Normalized URL matching and duplicate/clone detection for submission review
     entries-db.ts                      Entries table mapping, CRUD, live catalog query, and concurrent syncAllEntries
     languages.ts                       Shared preset list, custom language validation/normalization, and slug helpers
-    manifest.ts                        Pure parsers for JS plugin manifests and Stremio-style HTTP add-on manifests
+    manifest.ts                        Pure parsers for JS plugin manifests (incl. Eclipsia clean names) and HTTP add-on manifests
     probe.ts                           SSRF-safe HTTPS fetcher (DNS IP check, manual redirects, 5s/512 KB) + LKG merger
+    repo-health.ts                     SSRF-safe Atom feed >90d staleness & bounded JS obfuscation checker (sync-time only)
     reorder.ts                         Reorder ID permutation validation, next sort order, and atomic unnest SQL update
     seo.ts                             Canonical URLs, sitemap path builder, thin-page gate (<3), JSON-LD helpers
     site.ts                            Site metadata constants, default URL, edge cache header, siteBase()
@@ -173,7 +174,7 @@ tests/
 
 Tables created idempotently in `src/lib/db.ts`:
 
-- `entries` (`slug` PK, index `idx_entries_vis_order` on `(visibility, sort_order)`)
+- `entries` (`slug` PK, index `idx_entries_vis_order` on `(visibility, sort_order)`, plus `last_provider_commit_at`, `is_stale`, `is_obfuscated` health columns)
 - `submissions` (`id` BIGSERIAL PK, `discord_thread_id` nullable TEXT, index `idx_submissions_status_created` on `(status, created_at DESC)`)
 - `analytics_daily` (PK `(day, event, slug)`)
 - `analytics_country_daily` (PK `(day, country, event)`)

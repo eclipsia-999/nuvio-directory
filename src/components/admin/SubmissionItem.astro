@@ -13,7 +13,7 @@ const { submission: s, entries } = Astro.props;
 const p = s.payload;
 const endpoint = p.requiresConfig ? p.configureUrl : p.manifestUrl;
 const safeEndpoint = endpoint && isSafePublicHttpsUrl(endpoint) ? endpoint : '';
-const safeRepo = p.openSource && p.repoUrl && isSafePublicHttpsUrl(p.repoUrl) ? p.repoUrl : '';
+const safeRepo = p.repoUrl && isSafePublicHttpsUrl(p.repoUrl) ? p.repoUrl : '';
 const langRefs = resolveLanguages(p.languages ?? []);
 const dups = s.status === 'pending' ? findSubmissionDuplicates(s, entries) : [];
 const m = Math.max(0, Math.floor((Date.now() - new Date(s.createdAt).getTime()) / 60000));

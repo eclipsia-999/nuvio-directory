@@ -25,13 +25,23 @@ const guides = [
   { icon: 'globe', title: 'HTTP Add-ons', sub: 'All platforms: mobile, TV, desktop, Linux, iOS, and web', steps: ['Tap Copy on any add-on card in Add-ons.', 'Open Nuvio and go to Settings → Addons.', 'Paste the link and tap Install.'] },
   { icon: 'puzzle', title: 'JS Plugins', sub: 'Direct builds with JS plugin support enabled', steps: ['Tap Copy on any plugin card in the directory.', 'Open Nuvio and go to Settings → Plugins → Add Provider.', 'Paste, tap Save, and enable the sources you want.'] },
 ] as const;
-const faqs = [
-  ['I do not see "Plugins" in Nuvio Settings.', 'Store-distributed builds such as Google Play hide the Plugins menu because of store rules. Use a direct build from GitHub Releases (or a platform build that enables JS plugins) if you need them. HTTP Add-ons work everywhere.'],
-  ['Can I use Nuvio on iPhone, macOS, Windows, or Linux?', 'Yes, check nuvio.tv and the official GitHub or Discord for current platform builds and web access. HTTP Add-ons work across all supported devices; JS Plugin support depends on whether that build permits dynamic plugins.'],
-  ['A plugin shows 0 sources or fails to load.', 'Check the status dot on its directory card. Green means it responded on the last check. Yellow or red means the creator link timed out or moved. Try another pack or check back later.'],
-  ['Is it safe to paste any link I find online?', 'Stick to links you trust, especially JS Plugins since they run inside your app. Avoid shortened links, verify the URL starts with https://, and inspect the source repository when available.'],
-  ['Does Nuvio work on Android TV or Fire TV?', 'Yes. Use the Google Play listing for HTTP Add-ons, or install the separate NuvioTV release from GitHub Releases if you also want JS Plugins.'],
-] as const;
+const faqs: ReadonlyArray<{ question: string; answer: string; link?: { label: string; href: string; before: string; after: string } }> = [
+  { question: 'I do not see "Plugins" in Nuvio Settings.', answer: 'Store-distributed builds such as Google Play hide the Plugins menu because of store rules. Use a direct build from GitHub Releases (or a platform build that enables JS plugins) if you need them. HTTP Add-ons work everywhere.' },
+  { question: 'Can I use Nuvio on iPhone, macOS, Windows, or Linux?', answer: 'Yes, check nuvio.tv and the official GitHub or Discord for current platform builds and web access. HTTP Add-ons work across all supported devices; JS Plugin support depends on whether that build permits dynamic plugins.' },
+  { question: 'A plugin shows 0 sources or fails to load.', answer: 'Check the status dot on its directory card. Green means it responded on the last check. Yellow or red means the creator link timed out or moved. Try another pack or check back later.' },
+  {
+    question: 'I get a 403 / Forbidden error when loading streams or manifests.',
+    answer: 'A 403 error usually means your network or ISP is blocking the source host. Try using a VPN or DNS-over-HTTPS app such as 1.1.1.1 (Cloudflare WARP) from Google Play, then reload the manifest or stream.',
+    link: {
+      before: 'A 403 error usually means your network or ISP is blocking the source host. Try using a VPN or DNS-over-HTTPS app such as ',
+      label: '1.1.1.1 (Cloudflare WARP)',
+      href: 'https://play.google.com/store/apps/details?id=com.cloudflare.onedotonedotonedotone',
+      after: ' on Google Play, then reload the manifest or stream.',
+    },
+  },
+  { question: 'Is it safe to paste any link I find online?', answer: 'Stick to links you trust, especially JS Plugins since they run inside your app. Avoid shortened links, verify the URL starts with https://, and inspect the source repository when available.' },
+  { question: 'Does Nuvio work on Android TV or Fire TV?', answer: 'Yes. Use the Google Play listing for HTTP Add-ons, or install the separate NuvioTV release from GitHub Releases if you also want JS Plugins.' },
+];
 const btnCls = 'inline-flex h-10 items-center justify-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-5 text-[13px] font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-control)]';
 const ext = { target: '_blank', rel: 'noopener noreferrer' } as const;
 ---
@@ -41,7 +51,7 @@ const ext = { target: '_blank', rel: 'noopener noreferrer' } as const;
   description={description}
   banner={banner}
   settings={settings}
-  jsonLd={[howToJsonLd(), faqPageJsonLd(faqs.map(([question, answer]) => ({ question, answer }))), breadcrumbJsonLd([{ name: 'Directory', path: '/' }, { name: 'Install Guide', path: '/guide/' }], siteBase(Astro.site))]}
+  jsonLd={[howToJsonLd(), faqPageJsonLd(faqs.map(({ question, answer }) => ({ question, answer }))), breadcrumbJsonLd([{ name: 'Directory', path: '/' }, { name: 'Install Guide', path: '/guide/' }], siteBase(Astro.site))]}
 >
   <article class="mx-auto max-w-6xl space-y-12 px-4 pt-8 sm:space-y-14 sm:px-6 sm:pt-11">
     <header class="max-w-3xl">
@@ -109,10 +119,18 @@ const ext = { target: '_blank', rel: 'noopener noreferrer' } as const;
       <p class="micro-label">Step 3</p>
       <h2 id="help-heading" class="mt-1 text-xl font-semibold tracking-[-0.02em] text-[var(--text-primary)]">Common questions &amp; quick fixes</h2>
       <div class="surface-card mt-5 divide-y divide-[var(--divider)] rounded-2xl px-4 sm:px-6">
-        {faqs.map(([q, a]) => (
+        {faqs.map((faq) => (
           <details class="group py-1">
-            <summary class="flex min-h-[48px] cursor-pointer list-none items-center justify-between gap-4 py-3 text-[14.5px] font-medium text-[var(--text-primary)]"><span>{q}</span><Icons name="chevron-right" size={15} class="shrink-0 text-[var(--text-tertiary)] transition-transform group-open:rotate-90" /></summary>
-            <p class="max-w-3xl pb-4 text-[14px] leading-relaxed text-[var(--text-secondary)]">{a}</p>
+            <summary class="flex min-h-[48px] cursor-pointer list-none items-center justify-between gap-4 py-3 text-[14.5px] font-medium text-[var(--text-primary)]"><span>{faq.question}</span><Icons name="chevron-right" size={15} class="shrink-0 text-[var(--text-tertiary)] transition-transform group-open:rotate-90" /></summary>
+            <p class="max-w-3xl pb-4 text-[14px] leading-relaxed text-[var(--text-secondary)]">
+              {faq.link ? (
+                <>
+                  {faq.link.before}
+                  <a href={faq.link.href} target="_blank" rel="noopener noreferrer" class="font-medium text-[var(--text-primary)] underline underline-offset-2 hover:opacity-80">{faq.link.label}</a>
+                  {faq.link.after}
+                </>
+              ) : faq.answer}
+            </p>
           </details>
         ))}
       </div>

@@ -47,7 +47,7 @@ if (form) {
     if (fieldVal('icon')) list.push([fieldVal('icon'), 'Icon URL', 'icon']);
     list.push(reqCfg ? [fieldVal('configure'), 'Configuration URL', 'configure'] : [fieldVal('manifest'), 'Manifest URL', 'manifest']);
     if (!reqCfg && fieldVal('site')) list.push([fieldVal('site'), 'Website URL', 'site']);
-    if (fieldChecked('open-source')) list.push([fieldVal('repo'), 'Repository URL', 'repo', true]);
+    if (fieldChecked('open-source') || fieldVal('repo')) list.push([fieldVal('repo'), 'Repository URL', 'repo', true]);
     return list;
   };
 
@@ -68,6 +68,8 @@ if (form) {
     byId('site-wrap').hidden = reqCfg;
     byId('config-wrap').hidden = !reqCfg;
     byId('oss-wrap').hidden = !openSource;
+    const repoReqHint = document.getElementById('repo-req-hint');
+    if (repoReqHint) repoReqHint.textContent = openSource ? '*' : '(optional)';
     byId('prev-oss').hidden = !openSource;
     byId('desc-counter').textContent = `${description.length}/160`;
     byId('prev-name').textContent = displayName;
@@ -104,7 +106,10 @@ if (form) {
   };
 
   previewImg.onerror = () => { previewImg.hidden = true; byId('prev-initials').hidden = false; };
-  form.oninput = form.onchange = (ev) => { (ev.target as HTMLElement)?.removeAttribute('aria-invalid'); syncPreview(); };
+  form.oninput = form.onchange = (ev) => {
+    if (ev.target instanceof HTMLElement) ev.target.removeAttribute('aria-invalid');
+    syncPreview();
+  };
   form.onreset = () => requestAnimationFrame(() => {
     errorBox.hidden = true;
     successBox.hidden = true;
@@ -147,7 +152,7 @@ if (form) {
       accessModel: checkedValues('accessModel'), requiresConfig: reqCfg,
       manifestUrl: reqCfg ? '' : fieldVal('manifest'), configureUrl: reqCfg ? fieldVal('configure') : '',
       configNote: reqCfg ? fieldVal('config-note') : '', websiteUrl: reqCfg ? '' : fieldVal('site'),
-      iconUrl: fieldVal('icon'), openSource, repoUrl: openSource ? fieldVal('repo') : '',
+      iconUrl: fieldVal('icon'), openSource, repoUrl: fieldVal('repo'),
       license: openSource ? fieldVal('license') : '', rules: fieldChecked('rules'), hp: fieldVal('hp'),
     };
     try {
@@ -178,12 +183,12 @@ if (form) {
   };
 
   window.addEventListener('pageshow', () => setSubmitting(false));
-  copyReqBtn.onclick = async () => {
+  copyReqBtn?.addEventListener('click', async () => {
     if (!activeRequestId) return;
     const ok = await copyText(activeRequestId);
     copyReqBtn.dataset.state = ok ? 'copied' : 'failed';
     byId('copy-req-status').textContent = ok ? 'Copied' : 'Failed';
     showToast(ok ? `Copied ${activeRequestId}` : 'Copy failed', !ok);
     setTimeout(() => { delete copyReqBtn.dataset.state; byId('copy-req-status').textContent = ''; }, 1800);
-  };
+  });
 }

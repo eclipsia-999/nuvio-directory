@@ -26,6 +26,7 @@ async function initSchemaAndSeed(sql: SqlClient): Promise<void> {
       types JSONB NOT NULL DEFAULT '[]'::jsonb, resources JSONB NOT NULL DEFAULT '[]'::jsonb, scrapers JSONB NOT NULL DEFAULT '[]'::jsonb,
       status TEXT NOT NULL DEFAULT 'verified', visibility TEXT NOT NULL DEFAULT 'live', admin_note TEXT,
       sort_order INT NOT NULL DEFAULT 100, last_verified_at TIMESTAMPTZ,
+      last_provider_commit_at TIMESTAMPTZ, is_stale BOOLEAN NOT NULL DEFAULT FALSE, is_obfuscated BOOLEAN NOT NULL DEFAULT FALSE,
       created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
     )`,
     sql`CREATE TABLE IF NOT EXISTS submissions (
@@ -66,6 +67,9 @@ async function initSchemaAndSeed(sql: SqlClient): Promise<void> {
 
   await Promise.all([
     sql`ALTER TABLE submissions ADD COLUMN IF NOT EXISTS discord_thread_id TEXT`,
+    sql`ALTER TABLE entries ADD COLUMN IF NOT EXISTS last_provider_commit_at TIMESTAMPTZ`,
+    sql`ALTER TABLE entries ADD COLUMN IF NOT EXISTS is_stale BOOLEAN NOT NULL DEFAULT FALSE`,
+    sql`ALTER TABLE entries ADD COLUMN IF NOT EXISTS is_obfuscated BOOLEAN NOT NULL DEFAULT FALSE`,
     sql`CREATE INDEX IF NOT EXISTS idx_entries_vis_order ON entries (visibility, sort_order)`,
     sql`CREATE INDEX IF NOT EXISTS idx_submissions_status_created ON submissions (status, created_at DESC)`,
     sql`CREATE INDEX IF NOT EXISTS idx_admin_sessions_expires ON admin_sessions (expires_at)`,

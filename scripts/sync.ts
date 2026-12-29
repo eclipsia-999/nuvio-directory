@@ -11,6 +11,7 @@ import {
   validateManifestUrl,
   type RawSyncEntry,
 } from '../src/lib/probe.ts';
+import { checkRepoHealth } from '../src/lib/repo-health.ts';
 
 export { isPrivateIp, mergeWithLkg, sanitizeDescription, validateManifestUrl, type RawSyncEntry };
 
@@ -70,9 +71,25 @@ async function main(): Promise<void> {
       ? await probeEndpoint(raw.kind, target, Boolean(raw.requiresConfig))
       : { ok: false, parsed: null, configReachable: false, error: 'Missing endpoint URL' };
     if (!probe.ok) console.warn(`[sync] ${raw.slug}: LKG (${probe.error})`);
-    const merged = mergeWithLkg(prevMap.get(`${raw.kind}:${raw.slug}`), raw, probe.parsed, nowIso, probe.configReachable);
-    counts[merged.status]++;
-    entries.push(merged);
+    const prev = prevMap.get(`${raw.kind}:${raw.slug}`);
+    const merged = mergeWithLkg(prev, raw, probe.parsed, nowIso, probe.configReachable);
+    const providerJsUrls = probe.parsed && 'providerJsUrls' in probe.parsed ? probe.parsed.providerJsUrls : undefined;
+    const health = await checkRepoHealth({
+      kind: raw.kind,
+      repoUrl: merged.repoUrl,
+      manifestUrl: merged.manifestUrl,
+      providerJsUrls,
+      prev: prev ? { lastProviderCommitAt: prev.lastProviderCommitAt, isStale: prev.isStale, isObfuscated: prev.isObfuscated } : undefined,
+      nowMs: Date.parse(nowIso),
+    });
+    const withHealth: CatalogEntry = {
+      ...merged,
+      ...(health.lastProviderCommitAt ? { lastProviderCommitAt: health.lastProviderCommitAt } : {}),
+      ...(health.isStale ? { isStale: true } : {}),
+      ...(health.isObfuscated ? { isObfuscated: true } : {}),
+    };
+    counts[withHealth.status]++;
+    entries.push(withHealth);
   }
   if (!dryRun) writeFileSync(catalogPath, `${JSON.stringify({ updatedAt: nowIso, entries }, null, 2)}\n`, 'utf8');
   console.log(`[sync]${dryRun ? ' [dry-run]' : ''} Done: ${counts.verified} verified, ${counts.stale} stale, ${counts.offline} offline (${entries.length} total).`);

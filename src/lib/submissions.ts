@@ -53,7 +53,7 @@ export const SubmissionInputSchema = z.object({
     ctx.addIssue({ code: 'custom', path: ['manifestUrl'], message: 'Manifest URL required.' });
   }
   if (v.openSource && !v.repoUrl) {
-    ctx.addIssue({ code: 'custom', path: ['repoUrl'], message: 'Repository URL required.' });
+    ctx.addIssue({ code: 'custom', path: ['repoUrl'], message: 'Repository URL required when open source is enabled.' });
   }
 });
 

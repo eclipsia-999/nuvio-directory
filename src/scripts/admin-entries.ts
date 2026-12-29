@@ -45,7 +45,8 @@ export function initEntriesUi(apiPost: ApiPost, toast: ToastFn, setBusy: SetBusy
   searchClear?.addEventListener('click', () => { searchEl.value = ''; applyFilter(); searchEl.focus(); });
   clearFiltersBtn?.addEventListener('click', () => { activeFilter = 'all'; searchEl.value = ''; applyFilter(); });
   document.addEventListener('keydown', (e) => {
-    if (e.key === '/' && !(e.metaKey || e.ctrlKey || e.altKey) && !/INPUT|TEXTAREA|SELECT/.test((e.target as Element).tagName)) {
+    const isField = e.target instanceof Element && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName);
+    if (e.key === '/' && !(e.metaKey || e.ctrlKey || e.altKey) && !isField) {
       e.preventDefault();
       searchEl.focus();
     } else if (e.key === 'Escape' && document.activeElement === searchEl) {
@@ -53,7 +54,8 @@ export function initEntriesUi(apiPost: ApiPost, toast: ToastFn, setBusy: SetBusy
     }
   });
 
-  $('add-entry-btn').onclick = () => openModal();
+  const addBtn = document.getElementById('add-entry-btn');
+  if (addBtn) addBtn.onclick = () => openModal();
 
   const holdDialog = $<HTMLDialogElement>('hold-dialog');
   const delDialog = $<HTMLDialogElement>('delete-dialog');
@@ -119,10 +121,14 @@ export function initEntriesUi(apiPost: ApiPost, toast: ToastFn, setBusy: SetBusy
     if (visBtn) { visBtn.textContent = vis === 'live' ? 'Pause Listing' : 'Resume Listing'; visBtn.disabled = !canEdit; }
     const holdBtn = sheet.querySelector<HTMLButtonElement>('[data-sheet-action="hold"]');
     if (holdBtn) { holdBtn.textContent = vis === 'held' ? 'Release Hold' : 'Hold Listing'; holdBtn.disabled = !canEdit; }
-    sheet.querySelector<HTMLButtonElement>('[data-sheet-action="edit"]')!.disabled = !canEdit;
-    sheet.querySelector<HTMLButtonElement>('[data-sheet-action="delete"]')!.disabled = !canEdit;
-    sheet.querySelector<HTMLButtonElement>('[data-sheet-action="up"]')!.disabled = !canEdit || isFiltered || index <= 0;
-    sheet.querySelector<HTMLButtonElement>('[data-sheet-action="down"]')!.disabled = !canEdit || isFiltered || index >= total - 1;
+    const editBtn = sheet.querySelector<HTMLButtonElement>('[data-sheet-action="edit"]');
+    if (editBtn) editBtn.disabled = !canEdit;
+    const delBtn = sheet.querySelector<HTMLButtonElement>('[data-sheet-action="delete"]');
+    if (delBtn) delBtn.disabled = !canEdit;
+    const upBtn = sheet.querySelector<HTMLButtonElement>('[data-sheet-action="up"]');
+    if (upBtn) upBtn.disabled = !canEdit || isFiltered || index <= 0;
+    const downBtn = sheet.querySelector<HTMLButtonElement>('[data-sheet-action="down"]');
+    if (downBtn) downBtn.disabled = !canEdit || isFiltered || index >= total - 1;
     sheet.showModal();
   };
 

@@ -16,7 +16,15 @@ import {
   PREDEFINED_LANGUAGES,
   toStoredLanguages,
 } from '../src/lib/languages.ts';
-import { parseAddonManifest, parsePluginManifest } from '../src/lib/manifest.ts';
+import { extractScraperDisplayName, parseAddonManifest, parsePluginManifest } from '../src/lib/manifest.ts';
+import {
+  buildAtomFeedCandidates,
+  detectObfuscation,
+  extractJsFileUrls,
+  isOlderThanStaleThreshold,
+  parseAtomLatestDate,
+  parseRepoSource,
+} from '../src/lib/repo-health.ts';
 import { validateReorderIds } from '../src/lib/reorder.ts';
 import { buildCanonical, getIndexablePaths, isIndexableLanguage } from '../src/lib/seo.ts';
 import { isPrivateIp, mergeWithLkg, sanitizeDescription, validateManifestUrl } from '../scripts/sync.ts';
@@ -79,6 +87,29 @@ describe('Manifest parsing (Nuvio JS plugin vs HTTP add-on)', () => {
       { name: 'SourceA', icon: 'https://source-a.example.com/favicon.ico' },
       { name: 'SourceB' },
       { name: 'Insecure' },
+    ]);
+  });
+
+  it('extracts clean human-readable source names from Eclipsia-style and prefixed scrapers', () => {
+    expect(extractScraperDisplayName('Brellor.', 'Internet Archive • Classic/Vintage')).toBe('Internet Archive');
+    expect(extractScraperDisplayName('Esvyl.', 'VidBolt • Up-to 2160p • Mainstream • Anime')).toBe('VidBolt');
+    expect(extractScraperDisplayName('Zevran.', 'TungTube  • Up-to 2160p • Mainstream')).toBe('TungTube');
+    expect(extractScraperDisplayName('Circle FTP.', 'BDIX • 1080p • Mainstream • Regional')).toBe('Circle FTP.');
+    expect(extractScraperDisplayName('Name: VidNest', '1080p • Anime')).toBe('VidNest');
+    expect(extractScraperDisplayName('Scraper 1', 'KissKH • K-Drama')).toBe('KissKH');
+    expect(extractScraperDisplayName('4KHDHub', 'Fast streams • 1080p')).toBe('4KHDHub');
+
+    const parsed = parsePluginManifest({
+      name: 'Eclipsia',
+      scrapers: [
+        { name: 'Brellor.', description: 'Internet Archive • Classic/Vintage', filename: 'https://cdn.eclipsia.dpdns.org/providers/brellor.js', enabled: true },
+        { name: 'Circle FTP.', description: 'BDIX • 1080p • Mainstream • Regional', filename: 'https://cdn.eclipsia.dpdns.org/providers/bdix-cf.js', enabled: true },
+      ],
+    });
+    expect(parsed.scrapers.map((s) => s.name)).toEqual(['Internet Archive', 'Circle FTP.']);
+    expect(parsed.providerJsUrls).toEqual([
+      'https://cdn.eclipsia.dpdns.org/providers/brellor.js',
+      'https://cdn.eclipsia.dpdns.org/providers/bdix-cf.js',
     ]);
   });
 
@@ -214,5 +245,66 @@ describe('Custom languages & reorder validation', () => {
     expect(validateReorderIds(['alpha', 'beta', 'gamma'], existing).ok).toBe(false);
     expect(validateReorderIds({ ids: 'alpha' }, existing).ok).toBe(false);
     expect(validateReorderIds({ ids: ['', 'beta', 'gamma'] }, existing).ok).toBe(false);
+  });
+});
+
+describe('Repo health checks (>90d stale Atom feeds & obfuscation detection)', () => {
+  it('parses official repo sources, Atom commit timestamps, and >90d staleness accurately', () => {
+    expect(parseRepoSource('https://github.com/owner/repo.git', 'https://cdn.example.com/manifest.json'))
+      .toEqual({ host: 'github.com', owner: 'owner', repo: 'repo' });
+    expect(parseRepoSource(undefined, 'https://raw.githubusercontent.com/alice/nuvio-pack/main/manifest.json'))
+      .toEqual({ host: 'github.com', owner: 'alice', repo: 'nuvio-pack' });
+    expect(parseRepoSource('https://codeberg.org/dev/pack'))
+      .toEqual({ host: 'codeberg.org', owner: 'dev', repo: 'pack' });
+    expect(parseRepoSource('https://gitlab.com/team/addons'))
+      .toEqual({ host: 'gitlab.com', owner: 'team', repo: 'addons' });
+
+    const feeds = buildAtomFeedCandidates({ host: 'github.com', owner: 'alice', repo: 'nuvio-pack' });
+    expect(feeds[0]?.url).toBe('https://github.com/alice/nuvio-pack/commits.atom?path=providers');
+
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>
+      <feed><updated>2026-12-28T00:00:00Z</updated>
+        <entry><title>docs: readme</title><updated>2026-12-20T00:00:00Z</updated></entry>
+        <entry><title>fix providers/demo.js</title><updated>2026-08-01T00:00:00Z</updated></entry>
+      </feed>`;
+    expect(parseAtomLatestDate(xml, true)).toBe('2026-08-01T00:00:00.000Z');
+    expect(parseAtomLatestDate(xml, false)).toBe('2026-12-20T00:00:00.000Z');
+
+    const nowMs = Date.parse('2026-12-29T00:00:00.000Z');
+    expect(isOlderThanStaleThreshold('2026-08-01T00:00:00.000Z', nowMs)).toBe(true);
+    expect(isOlderThanStaleThreshold('2026-11-15T00:00:00.000Z', nowMs)).toBe(false);
+    expect(isOlderThanStaleThreshold(null, nowMs)).toBe(false);
+  });
+
+  it('flags high-confidence obfuscation without false-flagging normal minified JS', () => {
+    const minifiedNormal = 'const a=1,b=2;function c(d){return d+a}' +
+      'export async function fetchStreams(id,type){const u="https://api.example.com/"+type+"/"+id;const r=await fetch(u);const j=await r.json();return (j.items||[]).map(x=>({title:x.t,url:x.u,q:x.q||1080}))}';
+    expect(detectObfuscation('const a=1,b=2;function c(d){return d+a}')).toBe(false);
+    expect(detectObfuscation(minifiedNormal)).toBe(false);
+    expect(detectObfuscation(`${minifiedNormal} const h = atob("YWJjZGVm"); console.log(h);`)).toBe(false);
+
+    const deanEdwards = 'eval(function(p,a,c,k,e,d){e=function(c){return c};if(!"".replace(/^/,String)){while(c--){d[c]=k[c]||c}k=[function(e){return d[e]}];e=function(){return"\\\\w+"};c=1};while(c--){if(k[c]){p=p.replace(new RegExp("\\\\b"+e(c)+"\\\\b","g"),k[c])}}return p}("0 1=2",3,3,"var|a|1".split("|"),0,{}))';
+    expect(detectObfuscation(deanEdwards)).toBe(true);
+
+    const hexCluster = 'const _0x1a2b=["foo","bar"];function _0x3c4d(_0x5e6f){return _0x1a2b[_0x5e6f]}' +
+      'const _0x7a8b=_0x3c4d(0),_0x9c0d=_0x3c4d(1),_0x1122=1,_0x3344=2,_0x5566=3,_0x7788=4;console.log(_0x7a8b,_0x9c0d);';
+    expect(detectObfuscation(hexCluster)).toBe(true);
+
+    const escapedTable = `const tbl=[${Array.from({ length: 30 }, (_, i) => `"\\x${(65 + (i % 26)).toString(16)}"`).join(',')}];console.log(tbl.join(""));`;
+    expect(detectObfuscation(escapedTable)).toBe(true);
+
+    const atobLoader = 'const run=()=>{const payload="Y29uc29sZS5sb2coMSk7Y29uc29sZS5sb2coMik7";return eval(atob(payload))};run();';
+    expect(detectObfuscation(atobLoader)).toBe(true);
+
+    expect(extractJsFileUrls([
+      'providers/alpha.js',
+      'http://insecure.example/a.js',
+      'https://127.0.0.1/b.js',
+      'https://cdn.example.com/providers/beta.js',
+      'https://cdn.example.com/providers/readme.txt',
+    ], 'https://cdn.example.com/manifest.json')).toEqual([
+      'https://cdn.example.com/providers/alpha.js',
+      'https://cdn.example.com/providers/beta.js',
+    ]);
   });
 });

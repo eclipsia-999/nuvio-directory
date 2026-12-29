@@ -65,7 +65,7 @@ const legendCls = 'micro-label mb-3 text-[10.5px]';
         <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div><label for="e-icon" class={labelCls}>Icon URL</label><input id="e-icon" type="url" class="adm-input font-mono" /></div>
           <div><label for="e-website" class={labelCls}>Website URL</label><input id="e-website" type="url" class="adm-input font-mono" /></div>
-          <div><label for="e-repo" class={labelCls}>Repository URL</label><input id="e-repo" type="url" class="adm-input font-mono" /></div>
+          <div><label for="e-repo" class={labelCls}>Repository URL</label><input id="e-repo" type="url" class="adm-input font-mono" placeholder="https://github.com/owner/repo" /><p class={helpCls}>Optional. Used for stale/obfuscation checks on CDN manifests.</p></div>
           <div><label for="e-license" class={labelCls}>License</label><input id="e-license" class="adm-input" placeholder="MIT" /></div>
         </div>
       </div>

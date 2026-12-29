@@ -22,6 +22,8 @@ function dedupe(values: string[]): string[] {
 
 const RawScraper = z.object({
   name: z.string().min(1),
+  description: z.string().optional(),
+  filename: z.string().optional(),
   icon: z.string().optional(),
   logo: z.string().optional(),
   enabled: z.boolean().optional(),
@@ -34,30 +36,54 @@ const PluginManifest = z.object({
   scrapers: z.array(RawScraper),
 });
 
+const GENERIC_TAG_RE = /^(bdix|ftp|http|https|direct|hls|mp4|mkv|m3u8|1080p|2160p|720p|4k|sd|hd|uhd)$/i;
+const PLACEHOLDER_NAME_RE = /^(?:scraper|provider|source|plugin)\s*#?\d*$/i;
+const NAME_PREFIX_RE = /^name\s*:\s*(.+)$/i;
+
+export function extractScraperDisplayName(rawName: string, description?: string): string {
+  const trimmed = rawName.trim();
+  const prefixed = trimmed.match(NAME_PREFIX_RE);
+  if (prefixed?.[1]?.trim()) return prefixed[1].trim().replace(/\.+$/, '');
+  const isCodename = /\.$/.test(trimmed) && !/\bftp\b/i.test(trimmed);
+  const isPlaceholder = PLACEHOLDER_NAME_RE.test(trimmed);
+  if ((isCodename || isPlaceholder) && description?.trim()) {
+    const desc = description.trim();
+    const firstSeg = desc.split(/\s*[•·|]\s*/)[0]?.trim() ?? '';
+    if (firstSeg.length >= 2 && firstSeg.length <= 40 && !GENERIC_TAG_RE.test(firstSeg)) {
+      if (/[•·|]/.test(desc) || isPlaceholder) return firstSeg;
+    }
+  }
+  return isCodename ? trimmed.replace(/\.+$/, '') : trimmed;
+}
+
 export interface ParsedPluginManifest {
   name?: string;
   version?: string;
   description?: string;
   scrapers: Scraper[];
+  providerJsUrls?: string[];
 }
 
 export function parsePluginManifest(raw: unknown): ParsedPluginManifest {
   const data = Array.isArray(raw) ? { scrapers: z.array(RawScraper).parse(raw) } : PluginManifest.parse(raw);
   const seen = new Set<string>();
   const scrapers: Scraper[] = [];
+  const providerJsUrls: string[] = [];
   for (const item of data.scrapers) {
-    const name = item.name.trim();
+    const name = extractScraperDisplayName(item.name, item.description);
     const key = name.toLowerCase();
     if (item.enabled === false || !name || seen.has(key)) continue;
     seen.add(key);
     const icon = sanitizeIconUrl(item.icon ?? item.logo);
     scrapers.push(icon ? { name, icon } : { name });
+    if (item.filename?.trim() && providerJsUrls.length < 6) providerJsUrls.push(item.filename.trim());
   }
   return {
     name: data.name?.trim() || undefined,
     version: data.version?.trim() || undefined,
     description: data.description?.trim() || undefined,
     scrapers,
+    ...(providerJsUrls.length > 0 ? { providerJsUrls } : {}),
   };
 }
 

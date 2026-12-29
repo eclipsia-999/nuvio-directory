@@ -26,6 +26,9 @@ const BaseEntry = z.object({
   tags: z.array(z.string().min(1)).optional(),
   iconUrl: HttpsUrl.optional(),
   lastVerifiedAt: z.string().datetime(),
+  lastProviderCommitAt: z.string().datetime().optional(),
+  isStale: z.boolean().optional(),
+  isObfuscated: z.boolean().optional(),
 });
 
 const PluginEntrySchema = BaseEntry.extend({ kind: z.literal('plugin'), scrapers: z.array(ScraperSchema) });

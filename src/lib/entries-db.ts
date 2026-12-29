@@ -9,6 +9,7 @@ import {
 } from './catalog.ts';
 import { ensureSchema, logAudit } from './db.ts';
 import { mergeWithLkg, probeEndpoint } from './probe.ts';
+import { checkRepoHealth } from './repo-health.ts';
 
 type DbRow = Record<string, any>;
 
@@ -29,6 +30,9 @@ function rowToAdminEntry(r: DbRow): AdminEntry {
     contentTypes: asStringArray(r.content_types),
     accessModel: asStringArray(r.access_model),
     lastVerifiedAt: toIso(r.last_verified_at),
+    ...(r.last_provider_commit_at ? { lastProviderCommitAt: toIso(r.last_provider_commit_at) } : {}),
+    ...(r.is_stale ? { isStale: true } : {}),
+    ...(r.is_obfuscated ? { isObfuscated: true } : {}),
     ...(r.description ? { description: String(r.description) } : {}),
     ...(r.notes ? { notes: String(r.notes) } : {}),
     ...(r.manifest_url ? { manifestUrl: String(r.manifest_url) } : {}),
@@ -90,7 +94,8 @@ export async function upsertEntry(entry: AdminEntry): Promise<AdminEntry> {
       manifest_url, requires_config, configure_url, config_note,
       open_source, repo_url, license, website_url, icon_url, access_model,
       addon_id, version, types, resources, scrapers,
-      status, visibility, admin_note, sort_order, last_verified_at, updated_at
+      status, visibility, admin_note, sort_order, last_verified_at,
+      last_provider_commit_at, is_stale, is_obfuscated, updated_at
     ) VALUES (
       ${entry.slug}, ${entry.kind}, ${entry.name}, ${entry.author},
       ${entry.description ?? ''}, ${entry.notes ?? null},
@@ -105,7 +110,8 @@ export async function upsertEntry(entry: AdminEntry): Promise<AdminEntry> {
       ${JSON.stringify(!isPlugin ? entry.resources : [])}::jsonb,
       ${JSON.stringify(isPlugin ? entry.scrapers : [])}::jsonb,
       ${entry.status}, ${entry.visibility}, ${entry.adminNote ?? null},
-      ${entry.order}, ${entry.lastVerifiedAt}, now()
+      ${entry.order}, ${entry.lastVerifiedAt},
+      ${entry.lastProviderCommitAt ?? null}, ${Boolean(entry.isStale)}, ${Boolean(entry.isObfuscated)}, now()
     )
     ON CONFLICT (slug) DO UPDATE SET
       kind = EXCLUDED.kind, name = EXCLUDED.name, author = EXCLUDED.author,
@@ -120,7 +126,11 @@ export async function upsertEntry(entry: AdminEntry): Promise<AdminEntry> {
       types = EXCLUDED.types, resources = EXCLUDED.resources, scrapers = EXCLUDED.scrapers,
       status = EXCLUDED.status, visibility = EXCLUDED.visibility,
       admin_note = EXCLUDED.admin_note, sort_order = EXCLUDED.sort_order,
-      last_verified_at = EXCLUDED.last_verified_at, updated_at = now()
+      last_verified_at = EXCLUDED.last_verified_at,
+      last_provider_commit_at = EXCLUDED.last_provider_commit_at,
+      is_stale = EXCLUDED.is_stale,
+      is_obfuscated = EXCLUDED.is_obfuscated,
+      updated_at = now()
     RETURNING *
   `;
   return rowToAdminEntry(rows[0]);
@@ -166,7 +176,26 @@ export async function syncAllEntries(): Promise<{ total: number; verified: numbe
         license: prev.license, order: prev.order, description: prev.description,
         iconUrl: prev.iconUrl, websiteUrl: prev.kind === 'addon' ? prev.websiteUrl : undefined,
       }, probe.parsed, nowIso, probe.configReachable);
-      await upsertEntry({ ...merged, visibility: prev.visibility, adminNote: prev.adminNote, notes: prev.notes, contentTypes: prev.contentTypes, accessModel: prev.accessModel });
+      const providerJsUrls = probe.parsed && 'providerJsUrls' in probe.parsed ? probe.parsed.providerJsUrls : undefined;
+      const health = await checkRepoHealth({
+        kind: prev.kind,
+        repoUrl: prev.repoUrl,
+        manifestUrl: prev.manifestUrl,
+        providerJsUrls,
+        prev: {
+          lastProviderCommitAt: prev.lastProviderCommitAt,
+          isStale: prev.isStale,
+          isObfuscated: prev.isObfuscated,
+        },
+        nowMs: Date.parse(nowIso),
+      });
+      await upsertEntry({
+        ...merged,
+        ...(health.lastProviderCommitAt ? { lastProviderCommitAt: health.lastProviderCommitAt } : {}),
+        isStale: health.isStale,
+        isObfuscated: health.isObfuscated,
+        visibility: prev.visibility, adminNote: prev.adminNote, notes: prev.notes, contentTypes: prev.contentTypes, accessModel: prev.accessModel,
+      });
       counts[merged.status]++;
     }));
   }

@@ -4,6 +4,24 @@ All notable changes to the Nuvio Community Directory are documented in this file
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.6.0] - 2026-12-29
+
+### Added
+- Added SSRF-safe, rate-limit-safe repository health inspection (`src/lib/repo-health.ts`) running during Admin Sync and `scripts/sync.ts` (never blocking live public page loads), checking `/providers` `*.js` Atom commit feeds on `github.com`, `codeberg.org`, and `gitlab.com` for `>90d` staleness and scanning bounded `<= 64KB` samples of provider JS for high-confidence obfuscation signatures without flagging normal minification.
+- Added idempotent `entries` columns (`last_provider_commit_at`, `is_stale`, `is_obfuscated`) in `src/lib/db.ts`, catalog/admin persistence, and previous-value fallback on transient network failures.
+- Exposed optional **Repository URL** on `/submit` regardless of the Open Source toggle (with validation for GitHub/GitLab/Codeberg HTTPS URLs) so custom-domain/CDN manifests can be linked for health checks.
+- Added clean **Open source** badges with code icons on open-source HTTP Add-ons across `EntryCard` and `EntryDetail`, plus calm muted-amber `Stale · >90d` and `Obfuscated code` badges (with 1-line explanations on detail pages).
+- Added a **403 / Forbidden errors** FAQ entry on `/guide` recommending a VPN or DNS-over-HTTPS app such as **1.1.1.1 (Cloudflare WARP)** with a direct Google Play Store link.
+- Added `extractScraperDisplayName()` in `src/lib/manifest.ts` to extract clean human-readable source names from Eclipsia-style manifests and prefixed names (`Name: ...`) while preserving standard manifests.
+- Added unit and security tests covering Atom feed `>90d` staleness, obfuscation true/false positives, Eclipsia name extraction, SSRF host rejection, and optional repo URL validation.
+
+### Changed
+- Redesigned the `EntryDetail` Sources section into crisp matte tiles (`.source-tile`) collapsing cleanly from `3` columns desktop to `2` columns tablet and `1` column mobile, and switched mobile detail stat tiles to a balanced `2×2` grid below `sm:`.
+- Allowed `EntryCard` footer metadata to wrap gracefully at `360px–430px` phone widths so badges never collide with compatibility labels.
+
+### Fixed
+- Tightened null guards and `instanceof Element` checks across `src/scripts/directory.ts`, `src/scripts/admin.ts`, `src/scripts/admin-entries.ts`, and `src/scripts/submit.ts`, and removed the non-standard `as="document"` attribute on admin navigation prefetch links to prevent browser console errors and warnings.
+
 ## [1.5.0] - 2026-12-29
 
 ### Changed

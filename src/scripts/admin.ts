@@ -90,7 +90,6 @@ const prefetchHref = (link: HTMLAnchorElement) => {
   prefetched.add(href);
   const el = doc.createElement('link');
   el.rel = 'prefetch';
-  el.as = 'document';
   el.href = href;
   doc.head.appendChild(el);
 };
@@ -192,36 +191,38 @@ doc.querySelectorAll<HTMLButtonElement>('[data-admin-logout]').forEach((btn) => 
 
 const loginForm = doc.getElementById('admin-login-form') as HTMLFormElement | null;
 if (loginForm) {
-  const tokenInput = doc.getElementById('admin-token-input') as HTMLInputElement;
-  const toggleBtn = doc.getElementById('toggle-token-btn') as HTMLButtonElement;
-  const errBox = doc.getElementById('login-error')!;
-  const submitBtn = doc.getElementById('login-submit') as HTMLButtonElement;
-  toggleBtn.onclick = () => {
-    const show = tokenInput.type === 'password';
-    tokenInput.type = show ? 'text' : 'password';
-    toggleBtn.setAttribute('aria-pressed', String(show));
-    toggleBtn.setAttribute('aria-label', show ? 'Hide token' : 'Show token');
-    const eyeShow = toggleBtn.querySelector<HTMLElement>('[data-eye-show]');
-    const eyeHide = toggleBtn.querySelector<HTMLElement>('[data-eye-hide]');
-    if (eyeShow) eyeShow.hidden = show;
-    if (eyeHide) eyeHide.hidden = !show;
-  };
-  loginForm.onsubmit = async (ev) => {
-    ev.preventDefault();
-    if (submitBtn.getAttribute('aria-busy') === 'true') return;
-    errBox.hidden = true;
-    const token = tokenInput.value.trim();
-    if (!token) { errBox.textContent = 'Enter your access token.'; errBox.hidden = false; tokenInput.focus(); return; }
-    setBusy(submitBtn, true);
-    const res = await apiPost('login', { token });
-    if (res.ok) { window.location.assign(`/${loginForm.dataset.portal || portal}/`); return; }
-    const msg = res.data?.error || 'Sign in failed. Please try again.';
-    errBox.textContent = msg;
-    errBox.hidden = false;
-    toast(msg, 'error', 'login');
-    setBusy(submitBtn, false);
-    tokenInput.focus();
-  };
+  const tokenInput = doc.getElementById('admin-token-input') as HTMLInputElement | null;
+  const toggleBtn = doc.getElementById('toggle-token-btn') as HTMLButtonElement | null;
+  const errBox = doc.getElementById('login-error');
+  const submitBtn = doc.getElementById('login-submit') as HTMLButtonElement | null;
+  if (tokenInput && toggleBtn && errBox && submitBtn) {
+    toggleBtn.onclick = () => {
+      const show = tokenInput.type === 'password';
+      tokenInput.type = show ? 'text' : 'password';
+      toggleBtn.setAttribute('aria-pressed', String(show));
+      toggleBtn.setAttribute('aria-label', show ? 'Hide token' : 'Show token');
+      const eyeShow = toggleBtn.querySelector<HTMLElement>('[data-eye-show]');
+      const eyeHide = toggleBtn.querySelector<HTMLElement>('[data-eye-hide]');
+      if (eyeShow) eyeShow.hidden = show;
+      if (eyeHide) eyeHide.hidden = !show;
+    };
+    loginForm.onsubmit = async (ev) => {
+      ev.preventDefault();
+      if (submitBtn.getAttribute('aria-busy') === 'true') return;
+      errBox.hidden = true;
+      const token = tokenInput.value.trim();
+      if (!token) { errBox.textContent = 'Enter your access token.'; errBox.hidden = false; tokenInput.focus(); return; }
+      setBusy(submitBtn, true);
+      const res = await apiPost('login', { token });
+      if (res.ok) { window.location.assign(`/${loginForm.dataset.portal || portal}/`); return; }
+      const msg = res.data?.error || 'Sign in failed. Please try again.';
+      errBox.textContent = msg;
+      errBox.hidden = false;
+      toast(msg, 'error', 'login');
+      setBusy(submitBtn, false);
+      tokenInput.focus();
+    };
+  }
 }
 
 initEntriesUi(apiPost, toast, setBusy, closeDialog);

@@ -18,6 +18,11 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).replace(/_/g, 
 const cleanName = (s: string) => s.trim().replace(/\.+$/, '');
 const shortDate = new Date(entry.lastVerifiedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
 const linkUrl = entry.requiresConfig ? entry.configureUrl : entry.manifestUrl;
+const lastCommitDate = entry.lastProviderCommitAt
+  ? new Date(entry.lastProviderCommitAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
+  : '';
+const hasHealthFlags = Boolean(entry.isStale || entry.isObfuscated);
+const showAddonOss = !isPlugin && Boolean(entry.openSource);
 const shownScrapers = isPlugin ? entry.scrapers.slice(0, 12) : [];
 const extraScrapers = isPlugin ? entry.scrapers.slice(12) : [];
 const steps = isPlugin
@@ -37,11 +42,33 @@ const steps = isPlugin
           <EntryAvatar src={entry.iconUrl} name={entry.name} size="lg" />
           <div class="min-w-0 flex-1">
             <h1 class="truncate text-[24px] font-semibold leading-tight tracking-[-0.03em] text-[var(--text-primary)] sm:text-[32px]">{entry.name}</h1>
-            <p class="mt-1 truncate text-[13.5px] text-[var(--text-secondary)]">{entry.author} · {isPlugin ? 'JS Plugin' : 'HTTP Add-on'}</p>
+            <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-[13.5px] text-[var(--text-secondary)]">
+              <span class="truncate">{entry.author} · {isPlugin ? 'JS Plugin' : 'HTTP Add-on'}</span>
+              {showAddonOss && (entry.repoUrl ? (
+                <a href={entry.repoUrl} target="_blank" rel="noopener noreferrer" class="oss-pill transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]">
+                  <Icons name="code" size={11} /><span>Open source</span>
+                </a>
+              ) : (
+                <span class="oss-pill"><Icons name="code" size={11} /><span>Open source</span></span>
+              ))}
+            </div>
           </div>
         </div>
 
         <p class="max-w-2xl text-[15px] leading-[1.6] text-[var(--text-secondary)]">{entrySummary(entry)}</p>
+
+        {hasHealthFlags && (
+          <div class="health-notice" role="status">
+            <div class="flex flex-wrap items-center gap-2">
+              {entry.isStale && <span class="health-pill"><Icons name="alert" size={11} /><span>Stale · &gt;90d</span></span>}
+              {entry.isObfuscated && <span class="health-pill"><Icons name="alert" size={11} /><span>Obfuscated code</span></span>}
+            </div>
+            <div class="space-y-1 text-[12.5px] leading-snug text-[var(--text-secondary)]">
+              {entry.isStale && <p>No provider code commits detected in over 90 days{lastCommitDate ? ` (last seen ${lastCommitDate})` : ''}.</p>}
+              {entry.isObfuscated && <p>Sampled provider scripts contain obfuscated JavaScript that is harder to audit.</p>}
+            </div>
+          </div>
+        )}
 
         <div class="space-y-3 lg:hidden">
           {entry.requiresConfig && entry.configureUrl ? (
@@ -52,7 +79,7 @@ const steps = isPlugin
             <div class="w-full [&>span]:w-full [&_button]:h-11 [&_button]:w-full [&_button]:font-semibold"><CopyButton value={entry.manifestUrl} slug={entry.slug} label="Copy Link" ariaLabel={`Copy link for ${entry.name}`} variant="cta" /></div>
           )}
 
-          <dl class="surface-card grid grid-cols-4 divide-x divide-[var(--divider)] rounded-2xl py-3 text-center">
+          <dl class="surface-card grid grid-cols-2 gap-y-3 rounded-2xl py-3.5 text-center sm:grid-cols-4 sm:gap-y-0 sm:divide-x sm:divide-[var(--divider)] sm:py-3">
             <div class="px-1.5">
               <dt class="micro-label text-[9.5px]">Status</dt>
               <dd class={`mt-1 inline-flex items-center justify-center gap-1 text-[12px] font-semibold ${status.text}`}>
@@ -98,9 +125,9 @@ const steps = isPlugin
           </div>
           {entry.scrapers.length > 0 ? (
             <div class="surface-card overflow-hidden rounded-2xl">
-              <ul class="grid grid-cols-2 gap-x-5 gap-y-3 px-4 py-4 sm:grid-cols-3 sm:px-5 sm:py-5">
+              <ul class="source-grid p-3.5 sm:p-4">
                 {shownScrapers.map((s) => (
-                  <li class="flex min-w-0 items-center gap-2 text-[13px] font-medium text-[var(--text-primary)]">
+                  <li class="source-tile">
                     {s.icon && (
                       <img src={s.icon} alt="" width="16" height="16" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-img-fallback class="h-4 w-4 shrink-0 rounded-[4px] object-cover" />
                     )}
@@ -115,9 +142,9 @@ const steps = isPlugin
                     <span class="hidden group-open:inline">Show fewer</span>
                     <Icons name="chevron-right" size={14} class="rotate-90 transition-transform group-open:-rotate-90" />
                   </summary>
-                  <ul class="grid grid-cols-2 gap-x-5 gap-y-3 border-t border-[var(--divider)] px-4 py-4 sm:grid-cols-3 sm:px-5 sm:py-5">
+                  <ul class="source-grid border-t border-[var(--divider)] p-3.5 sm:p-4">
                     {extraScrapers.map((s) => (
-                      <li class="flex min-w-0 items-center gap-2 text-[13px] font-medium text-[var(--text-primary)]">
+                      <li class="source-tile">
                         {s.icon && (
                           <img src={s.icon} alt="" width="16" height="16" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-img-fallback class="h-4 w-4 shrink-0 rounded-[4px] object-cover" />
                         )}

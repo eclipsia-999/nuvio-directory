@@ -78,7 +78,8 @@ document.addEventListener('click', (event) => {
 
 const copyTimers = new WeakMap<Element, ReturnType<typeof setTimeout>>();
 document.onclick = async (event) => {
-  const btn = (event.target as Element).closest?.<HTMLElement>('[data-copy],[data-cfg]');
+  const target = event.target instanceof Element ? event.target : null;
+  const btn = target?.closest<HTMLElement>('[data-copy],[data-cfg]');
   if (!btn) return;
   const { copy, cfg, slug } = btn.dataset;
   sendBeaconEvent(cfg ? 'configure' : 'copy', cfg || slug || detailSlug);
@@ -95,7 +96,7 @@ document.onclick = async (event) => {
 const searchInput = getById<HTMLInputElement>('dir-search');
 if (searchInput) {
   document.onkeydown = (event) => {
-    const inField = /INPUT|TEXTAREA|SELECT/.test((event.target as Element).tagName);
+    const inField = event.target instanceof Element && /INPUT|TEXTAREA|SELECT/.test(event.target.tagName);
     if (event.key === '/' && !event.metaKey && !event.ctrlKey && !event.altKey && !inField) {
       event.preventDefault();
       searchInput.focus();
@@ -159,14 +160,17 @@ if (grid) {
       if (show) visibleCount++;
       if (reorder) grid!.append(card);
     }
-    getById('result-count')!.textContent = `DIRECTORY · ${visibleCount}`;
-    getById('empty-state')!.hidden = visibleCount > 0;
+    const countEl = getById('result-count');
+    if (countEl) countEl.textContent = `DIRECTORY · ${visibleCount}`;
+    const emptyEl = getById('empty-state');
+    if (emptyEl) emptyEl.hidden = visibleCount > 0;
     typeButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.typeBtn === state.type)));
     langButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.langBtn === state.lang)));
     if (langSelect && langSelect.value !== state.lang) langSelect.value = state.lang;
     if (sortSelect && sortSelect.value !== order) sortSelect.value = order;
     sortButtons.forEach((b) => b.setAttribute('aria-checked', String(b.dataset.sortOpt === order)));
-    getById('sort-label')!.textContent = sortButtons.find((b) => b.dataset.sortOpt === order)?.dataset.sortText ?? 'Featured';
+    const sortLabel = getById('sort-label');
+    if (sortLabel) sortLabel.textContent = sortButtons.find((b) => b.dataset.sortOpt === order)?.dataset.sortText ?? 'Featured';
     const next = new URLSearchParams();
     for (const [k, defVal] of Object.entries(defaults)) { const val = state[k].trim(); if (val && val !== defVal) next.set(k, val); }
     history.replaceState(null, '', next.size ? `?${next}` : location.pathname);
@@ -178,6 +182,7 @@ if (grid) {
   sortSelect?.addEventListener('change', () => { state.sort = sortSelect.value; apply(); });
   sortButtons.forEach((b) => { b.onclick = () => { state.sort = b.dataset.sortOpt!; setSortOpen(false); apply(); }; });
   if (searchInput) searchInput.oninput = () => { state.q = searchInput.value; apply(); };
-  getById('reset-filters')!.onclick = () => { Object.assign(state, defaults); if (searchInput) searchInput.value = ''; apply(); };
+  const resetBtn = getById('reset-filters');
+  if (resetBtn) resetBtn.onclick = () => { Object.assign(state, defaults); if (searchInput) searchInput.value = ''; apply(); };
   renderDirectory();
 }
