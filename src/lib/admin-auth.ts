@@ -48,7 +48,7 @@ export function readCookie(cookieHeader: string | null, name: string): string | 
 
 export function buildSessionCookie(value: string, maxAge = SESSION_TTL_SEC, requestUrl = ''): string {
   const isLocalHttp = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/.test(requestUrl);
-  return `${ADMIN_COOKIE_NAME}=${encodeURIComponent(value)}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${maxAge}${isLocalHttp ? '' : '; Secure'}`;
+  return `${ADMIN_COOKIE_NAME}=${encodeURIComponent(value)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${maxAge}${isLocalHttp ? '' : '; Secure'}`;
 }
 
 export function checkCsrfOrigin(request: Request): boolean {
@@ -65,7 +65,8 @@ export function checkCsrfOrigin(request: Request): boolean {
   }
   const urlHost = new URL(request.url).host.toLowerCase();
   const host = request.headers.get('host')?.trim().toLowerCase();
-  return originHost === urlHost || originHost === host;
+  const fwdHost = request.headers.get('x-forwarded-host')?.split(',')[0]?.trim().toLowerCase();
+  return originHost === urlHost || originHost === host || Boolean(fwdHost && originHost === fwdHost);
 }
 
 export function getClientIp(request: Request): string {

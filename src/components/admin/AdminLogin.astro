@@ -35,14 +35,14 @@ const { portal, dbConfigured } = Astro.props;
           spellcheck="false"
           enterkeyhint="go"
           placeholder="••••••••••••"
-          class="adm-input h-10 pr-16 font-mono text-[14px]"
+          class="adm-input min-h-[44px] pr-16 font-mono text-[14px] sm:h-10 sm:min-h-0"
         />
-        <button type="button" id="toggle-token-btn" aria-pressed="false" aria-label="Show token" class="adm-btn adm-btn-sm absolute right-1.5 h-7 min-h-0 px-2 text-[11px]">Show</button>
+        <button type="button" id="toggle-token-btn" aria-pressed="false" aria-label="Show token" class="adm-btn adm-btn-sm absolute right-1.5 h-8 min-h-0 px-2.5 text-[11px] sm:h-7 sm:px-2">Show</button>
       </div>
     </div>
 
     <div id="login-error" role="alert" aria-live="polite" hidden class="rounded-lg border border-[var(--status-off)]/35 bg-[var(--adm-off-tint)] px-3 py-2 text-[12px] font-medium text-[var(--status-off)]"></div>
 
-    <button id="login-submit" type="submit" class="adm-btn adm-btn-primary h-10 w-full text-[13.5px]">Sign In</button>
+    <button id="login-submit" type="submit" class="adm-btn adm-btn-primary min-h-[44px] w-full text-[13.5px] sm:h-10 sm:min-h-0">Sign In</button>
   </form>
 </section>

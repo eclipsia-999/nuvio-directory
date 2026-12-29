@@ -51,7 +51,7 @@ describe('Portal stealth, timing-safe auth & token rotation', () => {
     const prod = buildSessionCookie('opaque-token', SESSION_TTL_SEC, 'https://nuvio-plugin-library.vercel.app/ops-k9m4x2/api/login');
     expect(prod).toContain('HttpOnly');
     expect(prod).toContain('Secure');
-    expect(prod).toContain('SameSite=Strict');
+    expect(prod).toContain('SameSite=Lax');
     expect(prod).toContain('Max-Age=3600');
 
     const local = buildSessionCookie('opaque-token', SESSION_TTL_SEC, 'http://localhost:4321/ops-k9m4x2/api/login');
@@ -85,7 +85,11 @@ describe('Portal stealth, timing-safe auth & token rotation', () => {
     const evilOrigin = new Request('https://nuvio.example/ops-123456/api/entry/', {
       method: 'POST', headers: { Origin: 'https://evil.example', Host: 'nuvio.example' },
     });
+    const proxyOrigin = new Request('http://internal.local/ops-123456/api/login', {
+      method: 'POST', headers: { Origin: 'https://nuvio.example', 'X-Forwarded-Host': 'nuvio.example', 'Sec-Fetch-Site': 'same-origin' },
+    });
     expect(checkCsrfOrigin(sameOrigin)).toBe(true);
+    expect(checkCsrfOrigin(proxyOrigin)).toBe(true);
     expect(checkCsrfOrigin(crossSite)).toBe(false);
     expect(checkCsrfOrigin(sameSite)).toBe(false);
     expect(checkCsrfOrigin(missingOrigin)).toBe(false);

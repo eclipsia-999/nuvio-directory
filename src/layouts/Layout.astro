@@ -100,7 +100,7 @@ const ext = { target: '_blank', rel: 'noopener noreferrer' } as const;
             <span class="theme-icon theme-icon-sun"><Icons name="sun" size={16} /></span>
             <span class="theme-icon theme-icon-moon"><Icons name="moon" size={16} /></span>
           </button>
-          <button type="button" popovertarget="mobile-nav" aria-controls="mobile-nav" aria-label="Open menu" class="mobile-menu-btn inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)] sm:hidden"><Icons name="menu" size={17} /></button>
+          <button type="button" popovertarget="mobile-nav" aria-controls="mobile-nav" aria-expanded="false" aria-label="Open menu" class="mobile-menu-btn inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)] sm:hidden"><Icons name="menu" size={17} /></button>
           <div id="mobile-nav" popover="auto" class="mobile-nav-popover sm:hidden">
             <nav aria-label="Mobile" class="flex flex-col gap-0.5">{nav.map((i) => <a href={i.href} aria-current={i.active ? 'page' : undefined} class={mLinkCls}>{i.mobile}</a>)}</nav>
             <div class="my-2 h-px bg-[var(--border-subtle)]" aria-hidden="true"></div>

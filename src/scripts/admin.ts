@@ -17,8 +17,10 @@ const toast = (msg: string, isErr = false) => {
 
 const apiPost = async (action: string, body: Record<string, unknown> = {}) => {
   try {
-    const res = await fetch(`/${portal}/api/${action}/`, {
+    const res = await fetch(`/${portal}/api/${action}`, {
       method: 'POST',
+      credentials: 'same-origin',
+      cache: 'no-store',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
     });
@@ -83,15 +85,24 @@ if (loginForm) {
     tokenInput.type = show ? 'text' : 'password';
     toggleBtn.textContent = show ? 'Hide' : 'Show';
     toggleBtn.setAttribute('aria-pressed', String(show));
+    toggleBtn.setAttribute('aria-label', show ? 'Hide token' : 'Show token');
   };
   loginForm.onsubmit = async (ev) => {
     ev.preventDefault();
     errBox.hidden = true;
+    const token = tokenInput.value.trim();
+    if (!token) {
+      errBox.textContent = 'Enter your access token.';
+      errBox.hidden = false;
+      tokenInput.focus();
+      return;
+    }
+    const targetPortal = loginForm.dataset.portal || portal;
     setBusy(submitBtn, true);
     submitBtn.textContent = 'Signing in...';
-    const res = await apiPost('login', { token: tokenInput.value });
-    if (res.ok) { location.reload(); return; }
-    errBox.textContent = res.data.error;
+    const res = await apiPost('login', { token });
+    if (res.ok) { window.location.assign(`/${targetPortal}/`); return; }
+    errBox.textContent = res.data?.error || 'Sign in failed. Please try again.';
     errBox.hidden = false;
     setBusy(submitBtn, false);
     submitBtn.textContent = 'Sign In';

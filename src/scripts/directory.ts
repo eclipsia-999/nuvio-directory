@@ -58,6 +58,16 @@ if (bannerEl) {
 const routeBar = getById('route-progress');
 addEventListener('pageshow', () => { if (routeBar) delete routeBar.dataset.loading; });
 
+const mobileNav = getById('mobile-nav') as (HTMLElement & { hidePopover?: () => void }) | null;
+const menuBtn = document.querySelector<HTMLButtonElement>('.mobile-menu-btn');
+mobileNav?.addEventListener('toggle', (ev) => {
+  const open = (ev as ToggleEvent).newState === 'open';
+  document.documentElement.classList.toggle('nav-locked', open);
+  menuBtn?.setAttribute('aria-expanded', String(open));
+  if (!open && document.activeElement === document.body) menuBtn?.focus({ preventScroll: true });
+});
+mobileNav?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => mobileNav.hidePopover?.()));
+
 document.addEventListener('click', (event) => {
   const target = event.target instanceof Element ? event.target : null;
   if (!target) return;
@@ -124,6 +134,7 @@ if (grid) {
   const cards = [...grid.querySelectorAll<HTMLElement>('[data-entry]')];
   const typeButtons = [...document.querySelectorAll<HTMLButtonElement>('[data-type-btn]')];
   const langButtons = [...document.querySelectorAll<HTMLButtonElement>('[data-lang-btn]')];
+  const langSelect = document.querySelector<HTMLSelectElement>('[data-lang-select]');
   const sortButtons = [...document.querySelectorAll<HTMLButtonElement>('[data-sort-opt]')];
   const defaults = { q: '', type: 'all', lang: 'all', sort: 'default' };
   const state: Record<string, string> = { ...defaults };
@@ -131,7 +142,8 @@ if (grid) {
 
   if (searchInput) searchInput.value = state.q = params.get('q') ?? '';
   if (typeButtons.some((b) => b.dataset.typeBtn === params.get('type'))) state.type = params.get('type')!;
-  if (langButtons.some((b) => b.dataset.langBtn === params.get('lang'))) state.lang = params.get('lang')!;
+  const pLang = params.get('lang');
+  if (pLang && (langButtons.some((b) => b.dataset.langBtn === pLang) || [...(langSelect?.options ?? [])].some((o) => o.value === pLang))) state.lang = pLang;
   if (sortButtons.some((b) => b.dataset.sortOpt === params.get('sort'))) state.sort = params.get('sort')!;
 
   const cmpStr = (a: HTMLElement, b: HTMLElement, key: string) => a.dataset[key]!.localeCompare(b.dataset[key]!);
@@ -141,46 +153,36 @@ if (grid) {
     const query = state.q.trim().toLowerCase();
     const order = state.sort;
     cards.sort((a, b) =>
-      order === 'name' ? cmpStr(a, b, 'name')
-      : order === 'scrapers' ? cmpNum(b, a, 'scrapers')
-      : order === 'recent' ? cmpStr(b, a, 'verified')
-      : cmpNum(a, b, 'status') || cmpNum(a, b, 'order') || cmpStr(a, b, 'name'));
-
+      order === 'name' ? cmpStr(a, b, 'name') : order === 'scrapers' ? cmpNum(b, a, 'scrapers')
+      : order === 'recent' ? cmpStr(b, a, 'verified') : cmpNum(a, b, 'status') || cmpNum(a, b, 'order') || cmpStr(a, b, 'name'));
     let visibleCount = 0;
     for (const card of cards) {
       const { kind, langs, search } = card.dataset;
-      const show = (state.type === 'all' || kind === state.type)
-        && (state.lang === 'all' || (langs ?? '').split(',').includes(state.lang))
-        && (!query || (search ?? '').includes(query));
+      const show = (state.type === 'all' || kind === state.type) && (state.lang === 'all' || (langs ?? '').split(',').includes(state.lang)) && (!query || (search ?? '').includes(query));
       card.hidden = !show;
       if (show) visibleCount++;
       grid!.append(card);
     }
-
     getById('result-count')!.textContent = `DIRECTORY · ${visibleCount}`;
     getById('empty-state')!.hidden = visibleCount > 0;
     typeButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.typeBtn === state.type)));
     langButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.langBtn === state.lang)));
+    if (langSelect && langSelect.value !== state.lang) langSelect.value = state.lang;
     sortButtons.forEach((b) => b.setAttribute('aria-checked', String(b.dataset.sortOpt === order)));
     getById('sort-label')!.textContent = sortButtons.find((b) => b.dataset.sortOpt === order)?.dataset.sortText ?? 'Featured';
-
     const next = new URLSearchParams();
-    for (const [k, defVal] of Object.entries(defaults)) {
-      const val = state[k].trim();
-      if (val && val !== defVal) next.set(k, val);
-    }
+    for (const [k, defVal] of Object.entries(defaults)) { const val = state[k].trim(); if (val && val !== defVal) next.set(k, val); }
     history.replaceState(null, '', next.size ? `?${next}` : location.pathname);
   }
-
   const prefersReduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const apply = (animate = false) => {
     const startVt = (document as Document & { startViewTransition?: (cb: () => void) => unknown }).startViewTransition;
     if (animate && !prefersReduced && startVt) startVt.call(document, renderDirectory);
     else renderDirectory();
   };
-
   typeButtons.forEach((b) => { b.onclick = () => { state.type = b.dataset.typeBtn!; apply(true); }; });
   langButtons.forEach((b) => { b.onclick = () => { state.lang = b.dataset.langBtn!; apply(true); }; });
+  langSelect?.addEventListener('change', () => { state.lang = langSelect.value; apply(true); });
   sortButtons.forEach((b) => { b.onclick = () => { state.sort = b.dataset.sortOpt!; setSortOpen(false); apply(true); }; });
   if (searchInput) searchInput.oninput = () => { state.q = searchInput.value; apply(false); };
   getById('reset-filters')!.onclick = () => { Object.assign(state, defaults); if (searchInput) searchInput.value = ''; apply(true); };

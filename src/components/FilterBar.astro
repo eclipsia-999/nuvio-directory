@@ -1,21 +1,34 @@
 ---
+import Icons from './Icons.astro';
 import type { LanguageBucket } from '../lib/catalog';
 
 interface Props { languages: LanguageBucket[]; }
 const { languages } = Astro.props;
-const chip = 'filter-chip min-h-[44px] shrink-0 cursor-pointer rounded-full border border-transparent px-4 text-[13px] font-medium whitespace-nowrap text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)] sm:h-8 sm:min-h-0 sm:px-3.5';
+const chip = 'filter-chip min-h-[44px] shrink-0 cursor-pointer rounded-full border border-transparent px-3.5 text-[13px] font-medium whitespace-nowrap text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)] md:h-8 md:min-h-0 md:px-3.5';
 const kinds = [['all', 'All'], ['plugin', 'Plugins'], ['addon', 'Add-ons']];
 ---
 
 <section aria-label="Filter directory" class="mx-auto max-w-6xl px-4 pb-6 sm:px-6">
-  <div class="chip-scroll mx-auto flex w-fit max-w-full items-center gap-1 overflow-x-auto pr-10 sm:pr-0">
-    <div role="group" aria-label="Entry type" class="flex shrink-0 items-center gap-1">
+  <div class="mx-auto flex max-w-full flex-wrap items-center justify-center gap-2 md:flex-nowrap md:gap-1">
+    <div role="group" aria-label="Entry type" class="inline-flex shrink-0 items-center gap-0.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1 md:gap-1 md:border-0 md:bg-transparent md:p-0">
       {kinds.map(([val, label]) => (
-        <button type="button" data-type-btn={val} aria-pressed={val === 'all' ? 'true' : 'false'} class={`${chip} sm:px-3.5`}>{label}</button>
+        <button type="button" data-type-btn={val} aria-pressed={val === 'all' ? 'true' : 'false'} class={chip}>{label}</button>
       ))}
     </div>
-    <span class="mx-1.5 h-4 w-px shrink-0 bg-[var(--border-strong)]" aria-hidden="true"></span>
-    <div role="group" aria-label="Language filter" class="flex shrink-0 items-center gap-1">
+
+    <div class="relative inline-flex shrink-0 items-center md:hidden">
+      <label for="lang-select" class="sr-only">Filter by language</label>
+      <select id="lang-select" data-lang-select class="lang-select h-[54px] max-w-[190px] cursor-pointer rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] pl-4 pr-9 text-[13px] font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)]">
+        <option value="all">All Languages</option>
+        {languages.map((lang) => (
+          <option value={lang.slug}>{lang.label} ({lang.entries.length})</option>
+        ))}
+      </select>
+      <Icons name="chevron-right" size={13} class="pointer-events-none absolute right-3.5 rotate-90 text-[var(--text-tertiary)]" />
+    </div>
+
+    <span class="mx-1.5 hidden h-4 w-px shrink-0 bg-[var(--border-strong)] md:block" aria-hidden="true"></span>
+    <div role="group" aria-label="Language filter" class="chip-scroll hidden min-w-0 items-center gap-1 overflow-x-auto md:flex">
       <button type="button" data-lang-btn="all" aria-pressed="true" class={chip}>All Languages</button>
       {languages.map((lang) => (
         <button type="button" data-lang-btn={lang.slug} aria-pressed="false" class={chip}>
