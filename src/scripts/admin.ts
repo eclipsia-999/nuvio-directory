@@ -116,9 +116,12 @@ if (loginForm) {
   toggleBtn.onclick = () => {
     const show = tokenInput.type === 'password';
     tokenInput.type = show ? 'text' : 'password';
-    toggleBtn.textContent = show ? 'Hide' : 'Show';
     toggleBtn.setAttribute('aria-pressed', String(show));
     toggleBtn.setAttribute('aria-label', show ? 'Hide token' : 'Show token');
+    const eyeShow = toggleBtn.querySelector<HTMLElement>('[data-eye-show]');
+    const eyeHide = toggleBtn.querySelector<HTMLElement>('[data-eye-hide]');
+    if (eyeShow) eyeShow.hidden = show;
+    if (eyeHide) eyeHide.hidden = !show;
   };
   loginForm.onsubmit = async (ev) => {
     ev.preventDefault();

@@ -5,8 +5,8 @@
     z-index: 30;
     height: var(--adm-topbar-h);
     background: var(--adm-topbar-bg);
-    -webkit-backdrop-filter: blur(16px) saturate(150%);
-    backdrop-filter: blur(16px) saturate(150%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    backdrop-filter: blur(18px) saturate(160%);
     border-bottom: 1px solid var(--adm-hairline);
   }
   .adm-sidebar {
@@ -15,7 +15,61 @@
     background: var(--adm-surface);
   }
   .adm-main {
-    padding: 18px var(--adm-space-page) calc(32px + env(safe-area-inset-bottom));
+    padding: 18px 16px calc(36px + env(safe-area-inset-bottom));
+  }
+  .adm-surface {
+    background: var(--adm-surface);
+    border: 1px solid var(--adm-border);
+    border-radius: 16px;
+    box-shadow: 0 1px 0 var(--adm-sheen) inset, var(--adm-card-shadow);
+  }
+  .adm-ambient {
+    background-image:
+      radial-gradient(60% 48% at 18% 0%, var(--adm-glow-a), transparent 70%),
+      radial-gradient(50% 42% at 85% 4%, var(--adm-glow-b), transparent 70%);
+  }
+  .adm-login-bg {
+    background-image:
+      radial-gradient(46% 38% at 50% 24%, var(--adm-glow-b), transparent 72%),
+      radial-gradient(42% 32% at 50% 18%, var(--adm-glow-a), transparent 70%);
+  }
+  .adm-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border-radius: 9999px;
+    border: 1px solid var(--adm-border);
+    background: var(--adm-elevated);
+    padding: 2px 9px;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.45;
+    white-space: nowrap;
+    color: var(--adm-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .adm-pill-surface {
+    background: var(--adm-surface);
+  }
+  .adm-pill-ok {
+    border-color: var(--adm-ok-border);
+    background: var(--adm-ok-tint);
+    color: var(--adm-ok);
+  }
+  .adm-pill-warn {
+    border-color: var(--adm-warn-border);
+    background: var(--adm-warn-tint);
+    color: var(--adm-warn);
+  }
+  .adm-pill-off {
+    border-color: var(--adm-off-border);
+    background: var(--adm-off-tint);
+    color: var(--adm-off);
+  }
+  .adm-pill-accent {
+    border-color: var(--adm-accent-border);
+    background: var(--adm-accent-tint);
+    color: var(--adm-accent);
   }
   .adm-nav-link {
     display: flex;
@@ -25,7 +79,7 @@
     justify-content: space-between;
     gap: 8px;
     padding: 0 12px;
-    border-radius: 8px;
+    border-radius: 12px;
     color: var(--adm-muted);
     font-size: 14px;
     font-weight: 500;
@@ -54,27 +108,32 @@
   }
   .adm-drawer::backdrop {
     background: var(--adm-backdrop);
-    -webkit-backdrop-filter: blur(4px);
-    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(5px);
+    backdrop-filter: blur(5px);
     transition: opacity 200ms ease, display 200ms allow-discrete, overlay 200ms allow-discrete;
   }
   .adm-drawer:modal {
     overscroll-behavior: contain;
   }
   .adm-drawer-sheet {
-    inline-size: min(280px, 82vw);
+    inline-size: min(300px, 84vw);
     block-size: 100dvh;
-    background: var(--adm-surface);
-    border-inline-end: 1px solid var(--adm-hairline);
-    padding: 10px 10px calc(12px + env(safe-area-inset-bottom));
+    background: var(--adm-glass);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    backdrop-filter: blur(20px) saturate(160%);
+    border-inline-end: 1px solid var(--adm-border-strong);
+    padding: 12px 12px calc(14px + env(safe-area-inset-bottom));
     overflow-y: auto;
+    box-shadow: var(--adm-shadow);
     transition: transform 240ms var(--adm-ease), opacity 180ms ease;
   }
   .adm-notice {
-    border-left: 2px solid var(--adm-warn);
-    padding: 6px 0 6px 12px;
+    border-left: 2.5px solid var(--adm-warn);
+    border-radius: 0 10px 10px 0;
+    background: var(--adm-warn-tint);
+    padding: 8px 12px;
     font-size: 13px;
-    color: var(--adm-muted);
+    color: var(--adm-text);
   }
 }
 
@@ -90,18 +149,19 @@
 
 @media (min-width: 768px) {
   .adm-main {
-    padding: 24px 24px 40px;
+    padding: 24px 28px 44px;
   }
 }
 
 @media (min-width: 1024px) {
   .adm-main {
-    padding: 28px 36px 48px;
+    padding: 28px 36px 52px;
   }
   .adm-nav-link {
-    min-height: 36px;
-    padding: 0 10px;
-    font-size: 13px;
+    min-height: 38px;
+    padding: 0 11px;
+    font-size: 13.5px;
+    border-radius: 10px;
   }
 }
 

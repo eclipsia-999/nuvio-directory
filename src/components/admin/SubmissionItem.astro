@@ -16,22 +16,26 @@ const safeEndpoint = endpoint && isSafePublicHttpsUrl(endpoint) ? endpoint : '';
 const safeRepo = p.openSource && p.repoUrl && isSafePublicHttpsUrl(p.repoUrl) ? p.repoUrl : '';
 const langRefs = resolveLanguages(p.languages ?? []);
 const dups = s.status === 'pending' ? findSubmissionDuplicates(s, entries) : [];
-const typeLabel = `${s.mode === 'update' ? 'Update' : 'New'} · ${s.kind === 'plugin' ? 'Plugin' : 'Add-on'}`;
+const m = Math.max(0, Math.floor((Date.now() - new Date(s.createdAt).getTime()) / 60000));
+const age = m < 1 ? 'now' : m < 60 ? `${m}m ago` : m < 1440 ? `${Math.floor(m / 60)}h ago` : s.createdAt.slice(0, 10);
 ---
 
-<article class="border-b border-[var(--adm-hairline)] py-5" data-submission-id={s.id}>
-  <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+<article class="adm-surface p-4 sm:p-5" data-submission-id={s.id}>
+  <div class="flex flex-wrap items-start justify-between gap-2">
     <div class="min-w-0">
-      <h2 class="text-[16px] font-semibold tracking-[-0.015em] text-[var(--adm-text)]">{s.name}</h2>
-      <p class="mt-0.5 text-[12.5px] text-[var(--adm-muted)]">
-        {typeLabel} · <span class="font-mono text-[11.5px] tabular-nums">{formatRequestId(s.id)}</span> · {p.author || 'Unknown'}
-      </p>
+      <h2 class="text-[16.5px] font-semibold tracking-[-0.015em] text-[var(--adm-text)]">{s.name}</h2>
+      <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
+        <span class="adm-pill font-mono text-[10.5px]">{formatRequestId(s.id)}</span>
+        <span class={`adm-pill ${s.mode === 'update' ? 'adm-pill-warn' : 'adm-pill-accent'}`}>{s.mode === 'update' ? 'Update' : 'New'}</span>
+        <span class="adm-pill">{s.kind === 'plugin' ? 'Plugin' : 'Add-on'}</span>
+        <span class="text-[12px] text-[var(--adm-muted)]">by {p.author || 'Unknown'}</span>
+      </div>
     </div>
-    <span class="shrink-0 font-mono text-[11.5px] tabular-nums text-[var(--adm-subtle)]">{s.createdAt.slice(0, 10)}</span>
+    <span class="shrink-0 font-mono text-[11.5px] tabular-nums text-[var(--adm-subtle)]">{age}</span>
   </div>
 
   {dups.length > 0 && (
-    <div class="mt-3 space-y-1">
+    <div class="mt-3 space-y-1.5">
       {dups.map((d) => (
         <p class="adm-sub-dup">Matches existing: {d.name} ({d.visibility === 'live' ? d.status : d.visibility})</p>
       ))}
@@ -39,9 +43,9 @@ const typeLabel = `${s.mode === 'update' ? 'Update' : 'New'} · ${s.kind === 'pl
   )}
 
   <p class="mt-3 text-[13.5px] leading-relaxed text-[var(--adm-muted)]">{p.description}</p>
-  {p.notes && <p class="mt-2 border-l-2 border-[var(--adm-hairline)] pl-3 text-[12.5px] text-[var(--adm-subtle)]">{p.notes}</p>}
+  {p.notes && <p class="mt-2 border-l-2 border-[var(--adm-border-strong)] pl-3 text-[12.5px] text-[var(--adm-subtle)]">{p.notes}</p>}
 
-  <dl class="adm-dl mt-3.5">
+  <dl class="adm-dl mt-4 border-t border-[var(--adm-hairline)] pt-3.5">
     <dt class="text-[var(--adm-subtle)]">Source</dt>
     <dd class="font-mono text-[12px] text-[var(--adm-text)]">
       {safeEndpoint ? <a href={safeEndpoint} target="_blank" rel="noopener noreferrer" class="adm-link">{safeEndpoint}</a> : (endpoint || '—')}
@@ -76,22 +80,24 @@ const typeLabel = `${s.mode === 'update' ? 'Update' : 'New'} · ${s.kind === 'pl
   </dl>
 
   {s.status === 'pending' && (
-    <div class="mt-4 space-y-2.5">
-      <div class="flex items-center gap-2">
-        <label for={`sub-note-${s.id}`} class="sr-only">Review note</label>
-        <input id={`sub-note-${s.id}`} data-sub-note type="text" maxlength="500" placeholder="Review note (optional)" class="adm-input min-w-0 flex-1" />
-        <button type="button" data-sub-probe data-kind={s.kind} data-url={endpoint ?? ''} data-cfg={String(Boolean(p.requiresConfig))} class="adm-btn shrink-0">
-          <Icons name="refresh" size={13} /><span>Test</span>
+    <div class="mt-4 space-y-2.5 border-t border-[var(--adm-hairline)] pt-4">
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" data-sub-probe data-kind={s.kind} data-url={endpoint ?? ''} data-cfg={String(Boolean(p.requiresConfig))} class="adm-btn adm-btn-sm shrink-0">
+          <Icons name="refresh" size={13} /><span>Test Manifest</span>
         </button>
+        <p data-probe-msg class="adm-probe-chip empty:hidden"></p>
       </div>
-      <p data-probe-msg class="adm-probe-chip empty:hidden"></p>
+      <div>
+        <label for={`sub-note-${s.id}`} class="sr-only">Review note</label>
+        <input id={`sub-note-${s.id}`} data-sub-note type="text" maxlength="500" placeholder="Review note (optional, sent to Discord)" class="adm-input" />
+      </div>
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
-        <button type="button" data-sub-review="approve_live" data-id={s.id} class="adm-btn adm-btn-primary h-10 w-full sm:h-[34px] sm:w-auto">
+        <button type="button" data-sub-review="approve_live" data-id={s.id} class="adm-btn adm-btn-primary h-10 w-full sm:h-9 sm:w-auto">
           <Icons name="check" size={14} /><span>Approve &amp; Publish</span>
         </button>
         <div class="grid grid-cols-2 gap-2 sm:flex">
-          <button type="button" data-sub-review="approve_hold" data-id={s.id} class="adm-btn h-10 sm:h-[34px]">Hold</button>
-          <button type="button" data-sub-review="reject" data-id={s.id} class="adm-btn adm-btn-danger h-10 sm:h-[34px]">Reject</button>
+          <button type="button" data-sub-review="approve_hold" data-id={s.id} class="adm-btn h-10 sm:h-9">Hold</button>
+          <button type="button" data-sub-review="reject" data-id={s.id} class="adm-btn adm-btn-danger h-10 sm:h-9">Reject</button>
         </div>
       </div>
     </div>

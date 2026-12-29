@@ -1,6 +1,5 @@
 ---
 import Icons from '../Icons.astro';
-import PageHeader from './PageHeader.astro';
 import type { AdminEntry } from '../../lib/catalog';
 import type { AnalyticsSummary } from '../../lib/analytics';
 import type { AuditLogRow } from '../../lib/db';
@@ -22,113 +21,140 @@ const offlineCount = entries.filter((e) => e.status === 'offline').length;
 const activity = analytics ? analytics.totals.views + analytics.totals.copies + analytics.totals.configures : 0;
 
 const kpis = [
-  { label: 'Live entries', value: liveCount, sub: `${entries.length} total` },
-  { label: 'Paused / held', value: hiddenCount, sub: `${offlineCount} offline` },
-  { label: 'Pending review', value: pending.length, sub: pending.length ? 'In queue' : 'Clear' },
-  { label: '7-day activity', value: activity, sub: analytics ? `${analytics.totals.copies + analytics.totals.configures} actions` : 'No DB' },
+  { label: 'Live entries', value: liveCount, sub: `${entries.length} total`, dot: 'adm-dot-live' },
+  { label: 'Paused / held', value: hiddenCount, sub: `${offlineCount} offline`, dot: offlineCount > 0 ? 'adm-dot-off' : 'adm-dot-muted' },
+  { label: 'Pending review', value: pending.length, sub: pending.length ? 'In queue' : 'All clear', dot: pending.length ? 'adm-dot-accent' : 'adm-dot-muted' },
+  { label: '7-day activity', value: activity, sub: analytics ? `${analytics.totals.copies + analytics.totals.configures} actions` : 'No DB', dot: 'adm-dot-muted' },
 ] as const;
 
-const attention = [
-  pending.length > 0 ? { text: `${pending.length} pending submission${pending.length === 1 ? '' : 's'}`, href: `/${portal}/submissions/` } : null,
-  offlineCount > 0 ? { text: `${offlineCount} offline ${offlineCount === 1 ? 'entry' : 'entries'}`, href: `/${portal}/entries/` } : null,
-].filter((x): x is { text: string; href: string } => x !== null);
+const actions = [
+  { label: 'Entries', sub: 'Manage catalog', href: `/${portal}/entries/`, icon: 'list' },
+  { label: 'Review Queue', sub: `${pending.length} pending`, href: `/${portal}/submissions/`, icon: 'inbox' },
+  { label: 'Announcements', sub: 'Site banner', href: `/${portal}/announcements/`, icon: 'megaphone' },
+  { label: 'System', sub: 'Sync & backup', href: `/${portal}/system/`, icon: 'settings' },
+] as const;
 
-const LABELS: Record<string, [string, string]> = {
-  login: ['Signed in', 'adm-dot-live'],
-  logout: ['Signed out', 'adm-dot-muted'],
-  entry_create: ['Added entry', 'adm-dot-live'],
-  entry_update: ['Updated entry', 'adm-dot-live'],
-  entry_live: ['Published', 'adm-dot-live'],
-  entry_paused: ['Paused', 'adm-dot-warn'],
-  entry_held: ['Held', 'adm-dot-warn'],
-  entry_remove: ['Removed', 'adm-dot-off'],
-  sync_all: ['Synced manifests', 'adm-dot-live'],
-  submission_approve_live: ['Approved live', 'adm-dot-live'],
-  submission_approve_hold: ['Approved hold', 'adm-dot-warn'],
-  submission_reject: ['Rejected', 'adm-dot-off'],
-  'entries.reorder': ['Reordered entries', 'adm-dot-muted'],
-  announcement_save: ['Saved banner', 'adm-dot-live'],
-  announcement_delete: ['Deleted banner', 'adm-dot-warn'],
-  settings_save: ['Updated settings', 'adm-dot-live'],
-  revoke_all_sessions: ['Revoked sessions', 'adm-dot-off'],
-  export_backup: ['Exported backup', 'adm-dot-muted'],
-  'webhook.test': ['Tested webhook', 'adm-dot-muted'],
+const META: Record<string, [string, string, 'grid' | 'list' | 'inbox' | 'settings' | 'megaphone' | 'lock' | 'refresh']> = {
+  login: ['Signed in', 'adm-dot-live', 'lock'],
+  logout: ['Signed out', 'adm-dot-muted', 'lock'],
+  entry_create: ['Added entry', 'adm-dot-live', 'list'],
+  entry_update: ['Updated entry', 'adm-dot-live', 'list'],
+  entry_live: ['Published', 'adm-dot-live', 'list'],
+  entry_paused: ['Paused', 'adm-dot-warn', 'list'],
+  entry_held: ['Held', 'adm-dot-warn', 'lock'],
+  entry_remove: ['Removed', 'adm-dot-off', 'list'],
+  sync_all: ['Synced manifests', 'adm-dot-live', 'refresh'],
+  submission_approve_live: ['Approved live', 'adm-dot-live', 'inbox'],
+  submission_approve_hold: ['Approved hold', 'adm-dot-warn', 'inbox'],
+  submission_reject: ['Rejected', 'adm-dot-off', 'inbox'],
+  'entries.reorder': ['Reordered list', 'adm-dot-muted', 'list'],
+  announcement_save: ['Saved banner', 'adm-dot-live', 'megaphone'],
+  announcement_delete: ['Deleted banner', 'adm-dot-warn', 'megaphone'],
+  settings_save: ['Updated settings', 'adm-dot-live', 'settings'],
+  revoke_all_sessions: ['Revoked sessions', 'adm-dot-off', 'lock'],
+  export_backup: ['Exported backup', 'adm-dot-muted', 'settings'],
+  'webhook.test': ['Tested webhook', 'adm-dot-muted', 'refresh'],
 };
 
 const formatRel = (iso: string) => {
-  const diffMin = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 60000));
-  if (diffMin < 1) return 'now';
-  if (diffMin < 60) return `${diffMin}m`;
-  const h = Math.floor(diffMin / 60);
-  if (h < 24) return `${h}h`;
-  return `${Math.floor(h / 24)}d`;
+  const m = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 60000));
+  if (m < 1) return 'now';
+  if (m < 60) return `${m}m`;
+  const h = Math.floor(m / 60);
+  return h < 24 ? `${h}h` : `${Math.floor(h / 24)}d`;
 };
 ---
 
-<div>
-  <PageHeader title="Overview" />
+<div class="space-y-5">
+  <header class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-[23px] font-bold tracking-[-0.025em] text-[var(--adm-text)]">Overview</h1>
+      <p class="mt-0.5 text-[13.5px] text-[var(--adm-muted)]">Catalog health, review queue, and recent changes.</p>
+    </div>
+    <span class={`adm-pill adm-pill-surface py-1 ${offlineCount > 0 ? 'adm-pill-warn' : 'adm-pill-ok'}`}>
+      <span class={`adm-dot ${offlineCount > 0 ? 'adm-dot-warn' : 'adm-dot-live'}`} aria-hidden="true"></span>
+      <span>{offlineCount > 0 ? `${offlineCount} offline` : 'All healthy'}</span>
+    </span>
+  </header>
 
   {!dbReady && (
-    <p class="adm-notice mb-4"><code>DATABASE_URL</code> is not set. Showing read-only data from <code>data/catalog.json</code>.</p>
+    <p class="adm-notice"><code>DATABASE_URL</code> is not set. Showing read-only data from <code>data/catalog.json</code>.</p>
   )}
 
   <section class="adm-kpi-grid" aria-label="Key metrics">
     {kpis.map((k) => (
-      <div class="adm-kpi-cell">
-        <span class="text-[12px] font-medium text-[var(--adm-muted)]">{k.label}</span>
-        <span class="adm-kpi-value font-mono">{k.value}</span>
-        <span class="text-[11.5px] tabular-nums text-[var(--adm-subtle)]">{k.sub}</span>
+      <div class="adm-kpi-tile">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[12px] font-medium text-[var(--adm-muted)]">{k.label}</span>
+          <span class={`adm-dot ${k.dot}`} aria-hidden="true"></span>
+        </div>
+        <p class="adm-kpi-value mt-2.5 font-mono">{k.value}</p>
+        <p class="mt-1.5 text-[11.5px] tabular-nums text-[var(--adm-subtle)]">{k.sub}</p>
       </div>
     ))}
   </section>
 
-  {attention.length > 0 && (
-    <div class="mt-4">
-      {attention.map((item) => (
-        <a href={item.href} class="adm-attention hover:text-[var(--adm-warn)]">
-          <span>{item.text}</span>
-          <Icons name="chevron-right" size={16} class="shrink-0 text-[var(--adm-subtle)]" />
+  {(pending.length > 0 || offlineCount > 0) && (
+    <div class="space-y-2">
+      {pending.length > 0 && (
+        <a href={`/${portal}/submissions/`} class="adm-attention">
+          <span class="flex items-center gap-2.5"><span class="adm-dot adm-dot-accent" aria-hidden="true"></span><span>{pending.length} pending submission{pending.length === 1 ? '' : 's'} to review</span></span>
+          <Icons name="chevron-right" size={16} class="shrink-0 text-[var(--adm-accent)]" />
         </a>
-      ))}
+      )}
+      {offlineCount > 0 && (
+        <a href={`/${portal}/entries/`} class="adm-attention border-[var(--adm-warn-border)] bg-[var(--adm-warn-tint)]">
+          <span class="flex items-center gap-2.5"><span class="adm-dot adm-dot-warn" aria-hidden="true"></span><span>{offlineCount} offline {offlineCount === 1 ? 'entry' : 'entries'} need attention</span></span>
+          <Icons name="chevron-right" size={16} class="shrink-0 text-[var(--adm-warn)]" />
+        </a>
+      )}
     </div>
   )}
 
-  <div class="mt-4 grid grid-cols-2 gap-2" aria-label="Quick actions">
-    <a href={`/${portal}/entries/`} class="adm-quick-link">
-      <span>Entries</span>
-      <Icons name="chevron-right" size={15} class="text-[var(--adm-subtle)]" />
-    </a>
-    <a href={`/${portal}/submissions/`} class="adm-quick-link">
-      <span>Submissions</span>
-      <Icons name="chevron-right" size={15} class="text-[var(--adm-subtle)]" />
-    </a>
-  </div>
+  <section aria-label="Quick actions">
+    <p class="micro-label mb-2.5 px-0.5">Quick actions</p>
+    <div class="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+      {actions.map((a) => (
+        <a href={a.href} class="adm-quick-link">
+          <div class="flex min-w-0 items-center gap-2.5">
+            <span class="adm-icon-badge"><Icons name={a.icon} size={15} /></span>
+            <div class="min-w-0">
+              <p class="truncate text-[13px] font-semibold text-[var(--adm-text)]">{a.label}</p>
+              <p class="truncate text-[11px] text-[var(--adm-subtle)]">{a.sub}</p>
+            </div>
+          </div>
+          <Icons name="chevron-right" size={14} class="hidden shrink-0 text-[var(--adm-subtle)] sm:inline" />
+        </a>
+      ))}
+    </div>
+  </section>
 
-  <section class="mt-7" aria-label="Recent activity">
-    <div class="adm-section-head">
-      <h2 class="adm-section-title">Recent activity</h2>
+  <section aria-label="Recent activity">
+    <div class="mb-2.5 flex items-center justify-between px-0.5">
+      <h2 class="micro-label">Recent activity</h2>
       <a href={`/${portal}/system/`} class="text-[12.5px] font-medium text-[var(--adm-muted)] hover:text-[var(--adm-text)]">Audit log →</a>
     </div>
-    <ul class="m-0 list-none p-0">
+    <ul class="adm-surface m-0 list-none overflow-hidden p-0">
       {logs.slice(0, 8).map((l) => {
-        const [label, dot] = LABELS[l.action] ?? [l.action.replace(/_/g, ' '), 'adm-dot-muted'];
+        const [label, dot, icon] = META[l.action] ?? [l.action.replace(/_/g, ' '), 'adm-dot-muted', 'settings'];
         return (
           <li class="adm-row">
-            <div class="flex min-w-0 flex-1 items-start gap-2.5">
-              <span class={`adm-dot mt-[7px] ${dot}`} aria-hidden="true"></span>
-              <p class="min-w-0 flex-1 break-words text-[13.5px] leading-snug text-[var(--adm-text)]">
-                <span class="font-medium">{label}</span>
-                <span class="mx-1 text-[var(--adm-subtle)]">·</span>
-                <span class="font-mono text-[12px] text-[var(--adm-muted)] [overflow-wrap:anywhere]">{l.target}</span>
-                {l.detail && <span class="block text-[12px] text-[var(--adm-subtle)] [overflow-wrap:anywhere]">{l.detail}</span>}
-              </p>
+            <div class="flex min-w-0 flex-1 items-center gap-3">
+              <span class="adm-icon-badge"><Icons name={icon} size={14} /></span>
+              <div class="min-w-0 flex-1">
+                <p class="flex items-center gap-1.5 text-[13.5px] font-medium text-[var(--adm-text)]">
+                  <span class={`adm-dot ${dot}`} aria-hidden="true"></span>
+                  <span class="truncate">{label}</span>
+                </p>
+                <p class="truncate font-mono text-[11.5px] text-[var(--adm-subtle)] [overflow-wrap:anywhere]">{l.target}{l.detail ? ` · ${l.detail}` : ''}</p>
+              </div>
             </div>
             <span class="shrink-0 font-mono text-[11.5px] tabular-nums text-[var(--adm-subtle)]">{formatRel(l.createdAt)}</span>
           </li>
         );
       })}
       {logs.length === 0 && (
-        <li class="border-b border-[var(--adm-hairline)] py-8 text-center text-[13px] text-[var(--adm-subtle)]">No actions logged yet.</li>
+        <li class="py-10 text-center text-[13px] text-[var(--adm-subtle)]">No actions logged yet.</li>
       )}
     </ul>
   </section>

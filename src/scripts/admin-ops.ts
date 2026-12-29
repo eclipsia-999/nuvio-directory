@@ -32,7 +32,7 @@ export function initOpsUi(portal: string, apiPost: ApiPost, setBusy: SetBusy, to
     const syncPv = () => {
       if (!pv) return;
       const tone = fVal(annForm, 'tone') || 'info';
-      pv.className = `banner-bar rounded-lg border border-[var(--adm-border)] px-3.5 py-2 text-center${tone === 'update' ? ' banner-update' : tone === 'warning' ? ' banner-warning' : ''}`;
+      pv.className = `banner-bar rounded-xl border border-[var(--adm-border)] px-3.5 py-2.5 text-center${tone === 'update' ? ' banner-update' : tone === 'warning' ? ' banner-warning' : ''}`;
       pv.textContent = fVal(annForm, 'message') || 'Banner preview appears here as you type.';
     };
     annForm.addEventListener('input', syncPv);

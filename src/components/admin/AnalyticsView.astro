@@ -18,7 +18,7 @@ const addonPct = split.addon > 0 ? 100 - pluginPct : 0;
 const daily = summary?.daily ?? [];
 const maxDaily = Math.max(1, ...daily.map((d) => d.views + d.copies));
 const chartW = 640;
-const chartH = 128;
+const chartH = 132;
 const slotW = daily.length ? chartW / daily.length : 40;
 const barW = range === 30 ? Math.max(6, Math.floor(slotW * 0.56)) : Math.min(34, Math.max(14, Math.floor(slotW * 0.42)));
 const stepLabel = range === 30 ? 5 : 1;
@@ -33,36 +33,42 @@ const kpis = [
 ] as const;
 ---
 
-<div>
+<div class="space-y-5">
   <PageHeader title="Analytics" subtitle="Privacy-first counts with zero personal tracking.">
-    <nav aria-label="Time range" class="adm-tabs shrink-0 gap-4 border-b-0">
+    <nav aria-label="Time range" class="adm-seg shrink-0">
       {([7, 30] as const).map((d) => (
-        <a href={`/${portal}/analytics/?range=${d}`} aria-current={range === d ? 'page' : undefined} class="adm-tab min-h-[34px] text-[13px]">{d}d</a>
+        <a href={`/${portal}/analytics/?range=${d}`} aria-current={range === d ? 'page' : undefined} class="adm-seg-btn">{d}d</a>
       ))}
     </nav>
   </PageHeader>
 
   {!dbReady && (
-    <p class="adm-notice mb-4">Connect <code>DATABASE_URL</code> to record analytics.</p>
+    <p class="adm-notice">Connect <code>DATABASE_URL</code> to record analytics.</p>
   )}
 
   <section class="adm-kpi-grid" aria-label="Summary statistics">
     {kpis.map((k) => (
-      <div class="adm-kpi-cell">
+      <div class="adm-kpi-tile">
         <span class="text-[12px] font-medium text-[var(--adm-muted)]">{k.label}</span>
-        <span class="adm-kpi-value font-mono">{k.value}</span>
-        <span class="text-[11.5px] tabular-nums text-[var(--adm-subtle)]">{k.sub}</span>
+        <p class="adm-kpi-value mt-2 font-mono">{k.value}</p>
+        <p class="mt-1 text-[11.5px] tabular-nums text-[var(--adm-subtle)]">{k.sub}</p>
       </div>
     ))}
   </section>
 
-  <section class="mt-7" aria-label="Daily activity">
-    <div class="adm-section-head">
-      <h2 class="adm-section-title">Daily activity ({range}d)</h2>
+  <section class="adm-surface p-4 sm:p-5" aria-label="Daily activity">
+    <div class="flex items-center justify-between gap-2">
+      <h2 class="text-[14.5px] font-semibold text-[var(--adm-text)]">Daily activity ({range}d)</h2>
       <span class="text-[11.5px] text-[var(--adm-subtle)]">Views + actions</span>
     </div>
     {daily.length > 0 ? (
-      <svg viewBox={`0 0 ${chartW} ${chartH + 22}`} class="mt-3 h-40 w-full" role="img" aria-label="Daily activity bar chart">
+      <svg viewBox={`0 0 ${chartW} ${chartH + 22}`} class="mt-4 h-44 w-full" role="img" aria-label="Daily activity bar chart">
+        <defs>
+          <linearGradient id="nuvio-bar-grad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#6366f1" stop-opacity="0.9" />
+            <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.38" />
+          </linearGradient>
+        </defs>
         {[0, 0.5, 1].map((f) => {
           const y = Math.round(chartH - f * (chartH - 10));
           return <line x1="0" y1={y} x2={chartW} y2={y} stroke="var(--adm-hairline)" stroke-width="1" />;
@@ -74,7 +80,7 @@ const kpis = [
           const showLabel = i % stepLabel === 0 || i === daily.length - 1;
           return (
             <g>
-              <rect x={cx - barW / 2} y={chartH - h} width={barW} height={h} rx="2" fill={total > 0 ? 'var(--adm-bar-fill)' : 'var(--adm-bar-track)'}>
+              <rect x={cx - barW / 2} y={chartH - h} width={barW} height={h} rx="4" fill={total > 0 ? 'url(#nuvio-bar-grad)' : 'var(--adm-bar-track)'}>
                 <title>{d.day}: {d.views} views, {d.copies} actions</title>
               </rect>
               {showLabel && <text x={cx} y={chartH + 16} text-anchor="middle" font-size="10.5" fill="var(--adm-subtle)">{d.day.slice(5)}</text>}
@@ -83,13 +89,13 @@ const kpis = [
         })}
       </svg>
     ) : (
-      <p class="border-b border-[var(--adm-hairline)] py-8 text-center text-[13px] text-[var(--adm-subtle)]">No activity recorded yet.</p>
+      <p class="py-10 text-center text-[13px] text-[var(--adm-subtle)]">No activity recorded yet.</p>
     )}
   </section>
 
-  <div class="mt-7 grid grid-cols-1 gap-7 lg:grid-cols-2 lg:gap-10">
-    <section aria-label="Countries">
-      <div class="adm-section-head"><h2 class="adm-section-title">Countries</h2></div>
+  <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+    <section class="adm-surface overflow-hidden" aria-label="Countries">
+      <div class="border-b border-[var(--adm-hairline)] px-4 py-3"><h2 class="text-[14px] font-semibold text-[var(--adm-text)]">Countries</h2></div>
       <ul class="m-0 list-none p-0">
         {(summary?.countries ?? []).map((c) => (
           <li class="adm-bar-row">
@@ -97,38 +103,38 @@ const kpis = [
               <span class="min-w-0 truncate font-medium text-[var(--adm-text)]">
                 <span class="mr-1.5 font-mono text-[11px] text-[var(--adm-subtle)]">{c.code}</span>{c.name}
               </span>
-              <span class="shrink-0 font-mono text-[12px] tabular-nums text-[var(--adm-muted)]">{c.views + c.copies} · {c.share}%</span>
+              <span class="shrink-0 whitespace-nowrap font-mono text-[12px] tabular-nums text-[var(--adm-muted)]">{c.views + c.copies} · {c.share}%</span>
             </div>
             <progress class="adm-bar" max="100" value={Math.min(100, c.share)}></progress>
           </li>
         ))}
         {(!summary || summary.countries.length === 0) && (
-          <li class="border-b border-[var(--adm-hairline)] py-6 text-[13px] text-[var(--adm-subtle)]">No country data yet.</li>
+          <li class="px-4 py-8 text-center text-[13px] text-[var(--adm-subtle)]">No country data yet.</li>
         )}
       </ul>
     </section>
 
-    <section aria-label="Top entries">
-      <div class="adm-section-head"><h2 class="adm-section-title">Top entries</h2></div>
+    <section class="adm-surface overflow-hidden" aria-label="Top entries">
+      <div class="border-b border-[var(--adm-hairline)] px-4 py-3"><h2 class="text-[14px] font-semibold text-[var(--adm-text)]">Top entries</h2></div>
       <ul class="m-0 list-none p-0">
         {topEntries.map((e) => (
           <li class="adm-bar-row">
             <div class="flex items-baseline justify-between gap-3 text-[13px]">
               <span class="min-w-0 truncate font-medium text-[var(--adm-text)]">{e.name}</span>
-              <span class="shrink-0 font-mono text-[12px] tabular-nums text-[var(--adm-muted)]">{e.total} · {Math.round((e.total / topMax) * 100)}%</span>
+              <span class="shrink-0 whitespace-nowrap font-mono text-[12px] tabular-nums text-[var(--adm-muted)]">{e.total} · {Math.round((e.total / topMax) * 100)}%</span>
             </div>
             <progress class="adm-bar" max={topMax} value={e.total}></progress>
           </li>
         ))}
         {topEntries.length === 0 && (
-          <li class="border-b border-[var(--adm-hairline)] py-6 text-[13px] text-[var(--adm-subtle)]">No entry events yet.</li>
+          <li class="px-4 py-8 text-center text-[13px] text-[var(--adm-subtle)]">No entry events yet.</li>
         )}
       </ul>
     </section>
   </div>
 
-  <section class="mt-7" aria-label="Copy split">
-    <div class="adm-section-head"><h2 class="adm-section-title">Type split</h2></div>
+  <section class="adm-surface overflow-hidden" aria-label="Type split">
+    <div class="border-b border-[var(--adm-hairline)] px-4 py-3"><h2 class="text-[14px] font-semibold text-[var(--adm-text)]">Type split</h2></div>
     <ul class="m-0 list-none p-0">
       <li class="adm-bar-row">
         <div class="flex items-baseline justify-between gap-3 text-[13px]">

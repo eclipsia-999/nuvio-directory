@@ -12,10 +12,10 @@ const { items, dbReady } = Astro.props;
 const labelCls = 'mb-1 block text-[12.5px] font-medium text-[var(--adm-muted)]';
 ---
 
-<div>
-  <PageHeader title="Announcements" subtitle="Publish a dismissible banner on the public site." />
+<div class="space-y-5">
+  <PageHeader title="Announcements" subtitle="Publish a dismissible banner across the public site." />
 
-  <form id="announcement-form" class="space-y-3.5 border-b border-[var(--adm-hairline)] pb-6">
+  <form id="announcement-form" class="adm-surface space-y-4 p-4 sm:p-5">
     <input type="hidden" name="id" />
     <div>
       <label for="ann-message" class={labelCls}>Message</label>
@@ -43,38 +43,39 @@ const labelCls = 'mb-1 block text-[12.5px] font-medium text-[var(--adm-muted)]';
       <ToggleRow name="active" label="Show on public site" />
       <ToggleRow name="dismissible" label="Allow dismiss" checked />
     </div>
-    <div id="ann-preview" class="banner-bar rounded-lg border border-[var(--adm-border)] px-3.5 py-2 text-center">Banner preview appears here as you type.</div>
+    <div id="ann-preview" class="banner-bar rounded-xl border border-[var(--adm-border)] px-3.5 py-2.5 text-center">Banner preview appears here as you type.</div>
     <div class="flex items-center justify-end gap-2 pt-1">
       <button type="reset" class="adm-btn">Clear</button>
-      <button type="submit" disabled={!dbReady} class="adm-btn adm-btn-primary">Save</button>
+      <button type="submit" disabled={!dbReady} class="adm-btn adm-btn-primary">Save Banner</button>
     </div>
   </form>
 
-  <section class="mt-6" aria-label="Saved announcements">
-    <div class="adm-section-head">
-      <h2 class="adm-section-title">Saved banners</h2>
-      <span class="font-mono text-[12px] tabular-nums text-[var(--adm-subtle)]">{items.length}</span>
+  <section aria-label="Saved announcements">
+    <div class="mb-2.5 flex items-center justify-between px-0.5">
+      <h2 class="micro-label">Saved banners</h2>
+      <span class="font-mono text-[11.5px] tabular-nums text-[var(--adm-subtle)]">{items.length}</span>
     </div>
     {items.length === 0 ? (
-      <p class="border-b border-[var(--adm-hairline)] py-8 text-center text-[13px] text-[var(--adm-subtle)]">
+      <div class="adm-surface py-10 text-center text-[13px] text-[var(--adm-subtle)]">
         {dbReady ? 'No announcements created yet.' : 'Connect DATABASE_URL to manage banners.'}
-      </p>
+      </div>
     ) : (
-      <ul class="m-0 list-none p-0">
+      <ul class="adm-surface m-0 list-none overflow-hidden p-0">
         {items.map((a) => (
-          <li class="border-b border-[var(--adm-hairline)] py-3.5">
-            <div class="flex items-center gap-2 text-[12px] text-[var(--adm-muted)]">
-              <span class={`adm-dot ${a.active ? 'adm-dot-live' : 'adm-dot-muted'}`} aria-hidden="true"></span>
-              <span>{a.active ? 'Active' : 'Inactive'}</span>
-              <span class="text-[var(--adm-subtle)]">·</span>
-              <span class="capitalize">{a.tone}</span>
+          <li class="border-b border-[var(--adm-hairline)] p-4 last:border-b-0">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class={`adm-pill ${a.active ? 'adm-pill-ok' : ''}`}>
+                <span class={`adm-dot ${a.active ? 'adm-dot-live' : 'adm-dot-muted'}`} aria-hidden="true"></span>
+                <span>{a.active ? 'Active' : 'Inactive'}</span>
+              </span>
+              <span class={`adm-pill capitalize ${a.tone === 'warning' ? 'adm-pill-warn' : a.tone === 'update' ? 'adm-pill-ok' : ''}`}>{a.tone}</span>
             </div>
-            <p class="mt-1.5 line-clamp-2 text-[13.5px] font-medium text-[var(--adm-text)]">{a.message}</p>
+            <p class="mt-2 line-clamp-2 text-[14px] font-medium text-[var(--adm-text)]">{a.message}</p>
             {a.linkUrl && <p class="mt-0.5 truncate font-mono text-[11.5px] text-[var(--adm-subtle)]">{a.linkLabel || 'Link'} · {a.linkUrl}</p>}
-            <div class="mt-2 flex items-center gap-4 whitespace-nowrap">
-              <button type="button" disabled={!dbReady} class="adm-inline-btn" data-ann-edit={JSON.stringify(a)}>Edit</button>
-              <button type="button" disabled={!dbReady} class="adm-inline-btn" data-ann-toggle={JSON.stringify({ ...a, active: !a.active })}>{a.active ? 'Deactivate' : 'Activate'}</button>
-              <button type="button" disabled={!dbReady} class="adm-inline-btn text-[var(--adm-off)]" data-ann-delete={String(a.id)}>Delete</button>
+            <div class="mt-3 flex items-center gap-2 whitespace-nowrap">
+              <button type="button" disabled={!dbReady} class="adm-btn adm-btn-sm" data-ann-edit={JSON.stringify(a)}>Edit</button>
+              <button type="button" disabled={!dbReady} class="adm-btn adm-btn-sm" data-ann-toggle={JSON.stringify({ ...a, active: !a.active })}>{a.active ? 'Deactivate' : 'Activate'}</button>
+              <button type="button" disabled={!dbReady} class="adm-btn adm-btn-sm adm-btn-danger ml-auto" data-ann-delete={String(a.id)}>Delete</button>
             </div>
           </li>
         ))}

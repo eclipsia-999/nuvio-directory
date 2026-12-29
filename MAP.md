@@ -1,6 +1,6 @@
 # Codebase Map
 
-Technical reference for `nuvio-directory` v1.3.1.
+Technical reference for `nuvio-directory` v1.4.0.
 
 ## System Overview
 
@@ -154,12 +154,13 @@ src/
     submit.ts                          Public /submit live preview, validation checklist, submission POST, receipt copy
 
   styles/
-    admin-forms.css                    Buttons, inputs, bottom-sheet dialogs, and action sheet items
-    admin-list.css                     Underline tabs, search field, mobile/desktop entry rows, and drag states
+    admin-forms.css                    Pill buttons, rounded inputs, and focus states
+    admin-list.css                     Segmented toggles, pill tabs, search bar, entry rows, and drag states
     admin-motion.css                   Centered button spinners, semantic toasts, probe chips, and dialog exit transitions
-    admin-shell.css                    Sticky top bar, slide-over drawer, sidebar, and nav links
-    admin-tokens.css                   Semantic light/dark admin tokens, status colors, and spacing variables
-    admin-views.css                    KPI grid, attention rows, progress bars, metadata dl, and inline actions
+    admin-sheets.css                   Frosted mobile bottom sheets, centered modals, and action sheet items
+    admin-shell.css                    Frosted top bar, elevated surface primitive, pills, drawer, and sidebar
+    admin-tokens.css                   Semantic light/dark admin tokens, brand glows, glass, and status colors
+    admin-views.css                    KPI tiles, attention strips, quick links, gradient bars, and metadata dl
     global.css                         Design tokens, dark/light theme rules, cards, popovers, dropdowns, transitions
 
 tests/

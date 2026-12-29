@@ -4,6 +4,23 @@ All notable changes to the Nuvio Community Directory are documented in this file
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.4.0] - 2026-12-29
+
+### Changed
+- Unified the Admin Console with Nuvio's visual DNA: elevated `16px` rounded surfaces with soft translucent borders and subtle inner sheen (strictly 1 bordered layer), ambient radial brand washes on Login and Overview, frosted glass chrome, matching pill primary/secondary CTAs, rounded pill search inputs, and Nuvio's gradient bar fill on Analytics.
+- Upgraded Admin branding across the sticky `56px` mobile header, frosted slide-over drawer, desktop sidebar, and Admin Login with the official Nuvio icon mark and sleek `Console` pill matching the public `Live index` indicator.
+- Upgraded Overview with a health status pill, balanced `2×2` elevated KPI tiles, subtle accent/amber Action Needed strips, a `2×2` Quick Actions grid, and a grouped Recent Activity surface with category icon badges.
+- Upgraded Entries to one elevated list surface with `38px` rounded-`[10px]` icon tiles, glowing status dots, bounded scrollable pill filter tabs, public-matched pill search bar, and a frosted bottom Entry Action Sheet.
+- Upgraded Submissions to individual elevated cards with mode/type pills, hairline metadata, pill **Test Manifest** + inline status chip, and thumb-friendly **Approve & Publish** + paired **Hold**/**Reject** actions.
+- Upgraded Announcements, System, and Entry Modal to cohesive elevated surfaces, frosted bottom sheets (`rounded-t-[20px]` mobile / `rounded-2xl` desktop), icon-backed tools rows, and a distinct muted-red Danger Zone.
+- Split dialog/sheet styles from `src/styles/admin-forms.css` into `src/styles/admin-sheets.css` so every file stays well within the line limit.
+
+### Added
+- Accessible `eye` and `eye-off` stroke icons in `Icons.astro` for the Admin Login token visibility toggle.
+
+### Fixed
+- Retained and verified `v1.3.1` fixes for the scrolled public hamburger menu, dead-center `[aria-busy="true"]::before` button spinners, `pageshow` bfcache resets, double-tap protection, and semantic bottom toast feedback with probe latency.
+
 ## [1.3.1] - 2026-12-29
 
 ### Fixed

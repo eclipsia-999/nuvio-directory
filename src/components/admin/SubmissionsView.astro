@@ -21,44 +21,44 @@ const tabs = [
 ] as const;
 ---
 
-<div>
+<div class="space-y-4">
   <PageHeader title="Submissions" count={items.length} subtitle="Verify endpoints and review community requests." />
 
   {!dbReady && (
-    <p class="adm-notice mb-4">Connect <code>DATABASE_URL</code> to receive and review <code>/submit</code> entries.</p>
+    <p class="adm-notice">Connect <code>DATABASE_URL</code> to receive and review <code>/submit</code> entries.</p>
   )}
 
-  <nav aria-label="Submission status" class="adm-tabs">
+  <nav aria-label="Submission status" class="adm-tabs w-fit">
     {tabs.map(([id, label]) => (
       <a href={`/${portal}/submissions/?status=${id}`} aria-current={tab === id ? 'page' : undefined} class="adm-tab">{label}</a>
     ))}
   </nav>
 
-  <section aria-label={`${tab} submissions`}>
+  <section class="space-y-3.5" aria-label={`${tab} submissions`}>
     {items.map((s) => (
       <SubmissionItem submission={s} entries={entries} />
     ))}
 
     {items.length === 0 && (
-      <p class="border-b border-[var(--adm-hairline)] py-12 text-center text-[13px] text-[var(--adm-subtle)]">
+      <div class="adm-surface py-12 text-center text-[13px] text-[var(--adm-subtle)]">
         No {tab} submissions right now.
-      </p>
+      </div>
     )}
   </section>
 
   <dialog id="reject-dialog" closedby="any" class="adm-sheet adm-sheet-sm" aria-labelledby="reject-title">
     <form id="reject-form" class="space-y-4 p-5 pb-[calc(20px+env(safe-area-inset-bottom))] sm:pb-5">
       <div class="flex items-center justify-between">
-        <h2 id="reject-title" class="text-[15.5px] font-semibold">Reject Submission</h2>
-        <button type="button" data-close-dialog="reject-dialog" class="adm-btn-icon -mr-2" aria-label="Close"><Icons name="x" size={16} /></button>
+        <h2 id="reject-title" class="text-[16px] font-semibold">Reject Submission</h2>
+        <button type="button" data-close-dialog="reject-dialog" class="adm-btn-icon -mr-1" aria-label="Close"><Icons name="x" size={17} /></button>
       </div>
       <div>
         <label for="reject-note" class="mb-1.5 block text-[12.5px] font-medium text-[var(--adm-muted)]">Review note (optional)</label>
         <textarea id="reject-note" rows="3" class="adm-input"></textarea>
       </div>
       <div class="flex justify-end gap-2">
-        <button type="button" data-close-dialog="reject-dialog" class="adm-btn h-10 sm:h-[34px]">Cancel</button>
-        <button type="submit" class="adm-btn adm-btn-danger h-10 sm:h-[34px]">Reject</button>
+        <button type="button" data-close-dialog="reject-dialog" class="adm-btn h-10 sm:h-9">Cancel</button>
+        <button type="submit" class="adm-btn adm-btn-danger h-10 sm:h-9">Reject</button>
       </div>
     </form>
   </dialog>

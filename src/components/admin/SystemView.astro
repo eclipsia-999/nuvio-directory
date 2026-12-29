@@ -1,4 +1,5 @@
 ---
+import Icons from '../Icons.astro';
 import PageHeader from './PageHeader.astro';
 import ToggleRow from './ToggleRow.astro';
 import type { SiteSettings } from '../../lib/announcements';
@@ -25,18 +26,18 @@ const statusRows = [
 ] as const;
 ---
 
-<div>
+<div class="space-y-5">
   <PageHeader title="System" subtitle="Status, maintenance tools, site controls, and audit log." />
 
-  <div id="sync-result" role="status" aria-live="polite" hidden class="adm-notice mb-4"></div>
+  <div id="sync-result" role="status" aria-live="polite" hidden class="adm-notice"></div>
 
   <section aria-label="Status">
-    <div class="adm-section-head"><h2 class="adm-section-title">Status</h2></div>
-    <ul class="m-0 list-none p-0">
+    <h2 class="micro-label mb-2.5 px-0.5">Status</h2>
+    <ul class="adm-surface m-0 list-none overflow-hidden p-0">
       {statusRows.map(([label, ok, value]) => (
         <li class="adm-row">
           <span class="text-[13.5px] font-medium text-[var(--adm-text)]">{label}</span>
-          <span class="flex min-w-0 items-center gap-2 text-[12.5px] text-[var(--adm-muted)]">
+          <span class={`adm-pill max-w-[60%] ${ok ? 'adm-pill-ok' : 'adm-pill-warn'}`}>
             <span class={`adm-dot ${ok ? 'adm-dot-live' : 'adm-dot-warn'}`} aria-hidden="true"></span>
             <span class="truncate">{value}</span>
           </span>
@@ -45,38 +46,47 @@ const statusRows = [
     </ul>
   </section>
 
-  <section class="mt-7" aria-label="Tools">
-    <div class="adm-section-head"><h2 class="adm-section-title">Tools</h2></div>
-    <ul class="m-0 list-none p-0">
+  <section aria-label="Tools">
+    <h2 class="micro-label mb-2.5 px-0.5">Tools</h2>
+    <ul class="adm-surface m-0 list-none overflow-hidden p-0">
       {webhookConfigured && (
         <li class="adm-row">
-          <div class="min-w-0 pr-2">
-            <p class="text-[13.5px] font-medium text-[var(--adm-text)]">Test Webhook</p>
-            <p class="text-[12px] text-[var(--adm-subtle)]">Send a test ping to Discord.</p>
+          <div class="flex min-w-0 items-center gap-3 pr-2">
+            <span class="adm-icon-badge"><Icons name="discord" size={15} /></span>
+            <div class="min-w-0">
+              <p class="text-[13.5px] font-medium text-[var(--adm-text)]">Test Webhook</p>
+              <p class="truncate text-[12px] text-[var(--adm-subtle)]">Send a test ping to Discord.</p>
+            </div>
           </div>
-          <button type="button" id="test-webhook-btn" disabled={!dbReady} class="adm-btn shrink-0">Test</button>
+          <button type="button" id="test-webhook-btn" disabled={!dbReady} class="adm-btn adm-btn-sm shrink-0">Test</button>
         </li>
       )}
       <li class="adm-row">
-        <div class="min-w-0 pr-2">
-          <p class="text-[13.5px] font-medium text-[var(--adm-text)]">Sync All Manifests</p>
-          <p class="text-[12px] text-[var(--adm-subtle)]">Re-probe all {entryCount} catalog endpoints.</p>
+        <div class="flex min-w-0 items-center gap-3 pr-2">
+          <span class="adm-icon-badge"><Icons name="refresh" size={15} /></span>
+          <div class="min-w-0">
+            <p class="text-[13.5px] font-medium text-[var(--adm-text)]">Sync All Manifests</p>
+            <p class="truncate text-[12px] text-[var(--adm-subtle)]">Re-probe all {entryCount} catalog endpoints.</p>
+          </div>
         </div>
-        <button type="button" id="sync-all-btn" disabled={!dbReady} class="adm-btn adm-btn-primary shrink-0">Sync All</button>
+        <button type="button" id="sync-all-btn" disabled={!dbReady} class="adm-btn adm-btn-sm adm-btn-primary shrink-0">Sync All</button>
       </li>
       <li class="adm-row">
-        <div class="min-w-0 pr-2">
-          <p class="text-[13.5px] font-medium text-[var(--adm-text)]">Export Backup</p>
-          <p class="text-[12px] text-[var(--adm-subtle)]">Download catalog entries as JSON.</p>
+        <div class="flex min-w-0 items-center gap-3 pr-2">
+          <span class="adm-icon-badge"><Icons name="download" size={15} /></span>
+          <div class="min-w-0">
+            <p class="text-[13.5px] font-medium text-[var(--adm-text)]">Export Backup</p>
+            <p class="truncate text-[12px] text-[var(--adm-subtle)]">Download catalog entries as JSON.</p>
+          </div>
         </div>
-        <a href={`/${portal}/api/export/`} class="adm-btn shrink-0">Export</a>
+        <a href={`/${portal}/api/export/`} class="adm-btn adm-btn-sm shrink-0">Export</a>
       </li>
     </ul>
   </section>
 
-  <section class="mt-7" aria-label="Site controls">
-    <div class="adm-section-head"><h2 class="adm-section-title">Site controls</h2></div>
-    <form id="settings-form" class="mt-1 space-y-3.5 border-b border-[var(--adm-hairline)] pb-6">
+  <section aria-label="Site controls">
+    <h2 class="micro-label mb-2.5 px-0.5">Site controls</h2>
+    <form id="settings-form" class="adm-surface space-y-3.5 p-4 sm:p-5">
       <ToggleRow name="submissions_open" label="Open public submissions" hint="Allow new requests at /submit." checked={settings.submissions_open} />
       <div class="grid grid-cols-1 gap-3 pt-1 sm:grid-cols-2">
         <div><label for="s-discord" class={labelCls}>Discord URL</label><input id="s-discord" name="discord_url" type="url" value={settings.discord_url} required class="adm-input font-mono" /></div>
@@ -91,23 +101,25 @@ const statusRows = [
     </form>
   </section>
 
-  <section class="mt-7" aria-label="Danger zone">
-    <div class="adm-section-head"><h2 class="adm-section-title text-[var(--adm-off)]">Danger zone</h2></div>
-    <div class="adm-row">
-      <div class="min-w-0 pr-2">
-        <p class="text-[13.5px] font-medium text-[var(--adm-text)]">Revoke All Sessions</p>
-        <p class="text-[12px] tabular-nums text-[var(--adm-subtle)]">{activeSessions} active {activeSessions === 1 ? 'session' : 'sessions'}. Signs out all devices.</p>
+  <section aria-label="Danger zone">
+    <h2 class="micro-label mb-2.5 px-0.5 text-[var(--adm-off)]">Danger zone</h2>
+    <div class="adm-surface adm-danger-surface">
+      <div class="adm-row">
+        <div class="min-w-0 pr-2">
+          <p class="text-[13.5px] font-medium text-[var(--adm-text)]">Revoke All Sessions</p>
+          <p class="text-[12px] tabular-nums text-[var(--adm-subtle)]">{activeSessions} active {activeSessions === 1 ? 'session' : 'sessions'}. Signs out all devices.</p>
+        </div>
+        <button type="button" id="revoke-sessions-btn" disabled={!dbReady} class="adm-btn adm-btn-sm adm-btn-danger shrink-0">Revoke</button>
       </div>
-      <button type="button" id="revoke-sessions-btn" disabled={!dbReady} class="adm-btn adm-btn-danger shrink-0">Revoke</button>
     </div>
   </section>
 
-  <section class="mt-7" aria-label="Audit log">
-    <div class="adm-section-head">
-      <h2 class="adm-section-title">Audit log</h2>
+  <section aria-label="Audit log">
+    <div class="mb-2.5 flex items-center justify-between px-0.5">
+      <h2 class="micro-label">Audit log</h2>
       <span class="font-mono text-[11.5px] tabular-nums text-[var(--adm-subtle)]">last {logs.length}</span>
     </div>
-    <ul class="m-0 list-none p-0">
+    <ul class="adm-surface m-0 list-none overflow-hidden p-0">
       {logs.map((l) => (
         <li class="adm-row items-start">
           <div class="min-w-0 flex-1 text-[13px] leading-snug">
@@ -120,7 +132,7 @@ const statusRows = [
         </li>
       ))}
       {logs.length === 0 && (
-        <li class="border-b border-[var(--adm-hairline)] py-8 text-center text-[13px] text-[var(--adm-subtle)]">No audit events recorded yet.</li>
+        <li class="py-10 text-center text-[13px] text-[var(--adm-subtle)]">No audit events recorded yet.</li>
       )}
     </ul>
   </section>

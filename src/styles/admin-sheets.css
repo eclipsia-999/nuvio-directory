@@ -1,0 +1,88 @@
+@layer components {
+  dialog.adm-sheet {
+    position: fixed;
+    inset: auto 0 0 0;
+    width: 100%;
+    max-width: none;
+    max-height: 92dvh;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-top: 1px solid var(--adm-border-strong);
+    border-radius: 20px 20px 0 0;
+    background: var(--adm-glass);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    backdrop-filter: blur(22px) saturate(160%);
+    color: var(--adm-text);
+    box-shadow: 0 -16px 48px rgba(0, 0, 0, 0.42);
+    overflow: hidden;
+    transition: transform 240ms var(--adm-ease), opacity 180ms ease, display 220ms allow-discrete, overlay 220ms allow-discrete;
+  }
+  dialog.adm-sheet:modal {
+    overscroll-behavior: contain;
+  }
+  dialog.adm-sheet::backdrop {
+    background: var(--adm-backdrop);
+    -webkit-backdrop-filter: blur(5px);
+    backdrop-filter: blur(5px);
+  }
+  .adm-sheet-body {
+    max-height: calc(92dvh - 134px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .adm-action-item {
+    display: flex;
+    min-height: 48px;
+    width: 100%;
+    align-items: center;
+    gap: 12px;
+    padding: 0 12px;
+    border-radius: 12px;
+    color: var(--adm-text);
+    font-size: 14.5px;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 140ms var(--adm-ease);
+  }
+  .adm-action-item:hover:not(:disabled) {
+    background: var(--adm-row-hover);
+  }
+}
+
+@starting-style {
+  dialog.adm-sheet[open] {
+    transform: translateY(100%);
+    opacity: 0.6;
+  }
+  dialog.adm-sheet[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+@media (min-width: 640px) {
+  dialog.adm-sheet {
+    inset: 0;
+    margin: auto;
+    width: min(calc(100vw - 32px), 580px);
+    max-height: min(calc(100dvh - 48px), 780px);
+    border: 1px solid var(--adm-border-strong);
+    border-radius: 18px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.48);
+  }
+  dialog.adm-sheet-sm {
+    width: min(calc(100vw - 32px), 400px);
+  }
+  .adm-sheet-body {
+    max-height: calc(min(100dvh - 48px, 780px) - 126px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.adm-sheet,
+  dialog.adm-sheet::backdrop,
+  .adm-action-item {
+    transition: none;
+  }
+}

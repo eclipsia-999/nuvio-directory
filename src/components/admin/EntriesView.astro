@@ -29,40 +29,40 @@ const tabs = [
 const canReorder = dbReady && entries.length >= 2;
 ---
 
-<div>
+<div class="space-y-3.5">
   <PageHeader title="Entries" count={entries.length}>
     <button type="button" id="add-entry-btn" disabled={!dbReady} class="adm-btn adm-btn-primary shrink-0">
-      <Icons name="plus" size={14} /><span>New</span>
+      <Icons name="plus" size={14} /><span>Add</span>
     </button>
   </PageHeader>
 
   {!dbReady && (
-    <p class="adm-notice mb-4">Connect <code>DATABASE_URL</code> to create, edit, pause, hold, or remove entries.</p>
+    <p class="adm-notice">Connect <code>DATABASE_URL</code> to create, edit, pause, hold, or remove entries.</p>
   )}
 
-  <div class="adm-toolbar flex flex-col gap-2.5">
-    <div role="tablist" aria-label="Filter entries" class="adm-tabs adm-tabs-flush">
+  <div class="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
+    <div role="tablist" aria-label="Filter entries" class="adm-tabs">
       {tabs.map(([id, label]) => (
         <button type="button" role="tab" data-entry-filter={id} aria-selected={id === 'all' ? 'true' : 'false'} class="adm-tab">
           <span>{label}</span>
-          <span class="font-mono text-[12px] font-normal tabular-nums text-[var(--adm-subtle)]">{counts[id]}</span>
+          <span class="font-mono text-[11px] font-normal tabular-nums text-[var(--adm-subtle)]">{counts[id]}</span>
         </button>
       ))}
     </div>
 
-    <search class="relative mb-2 flex w-full items-center lg:mb-1.5 lg:w-[260px] lg:shrink-0">
-      <Icons name="search" size={15} class="pointer-events-none absolute left-3 text-[var(--adm-subtle)]" />
+    <search class="relative flex w-full items-center lg:w-[270px] lg:shrink-0">
+      <Icons name="search" size={15} class="pointer-events-none absolute left-3.5 text-[var(--adm-subtle)]" />
       <label for="admin-entry-search" class="sr-only">Search entries</label>
       <input id="admin-entry-search" type="search" placeholder="Search entries..." autocomplete="off" class="adm-search-input" />
-      <kbd aria-hidden="true" class="pointer-events-none absolute right-2.5 hidden rounded bg-[var(--adm-elevated)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--adm-subtle)] md:inline-block">/</kbd>
+      <kbd aria-hidden="true" class="pointer-events-none absolute right-3 hidden rounded-full bg-[var(--adm-elevated)] px-2 py-0.5 font-mono text-[10px] text-[var(--adm-subtle)] md:inline-block">/</kbd>
     </search>
   </div>
 
-  <p id="reorder-hint" hidden class="pt-2 text-[12px] text-[var(--adm-subtle)]">Clear filters to reorder entries.</p>
+  <p id="reorder-hint" hidden class="px-1 text-[12px] text-[var(--adm-subtle)]">Clear filters to reorder entries.</p>
   <p id="reorder-status" role="status" aria-live="polite" class="sr-only"></p>
 
-  <section class="mt-1" aria-label="Directory entries">
-    <div class="adm-entry-head-bar border-b border-[var(--adm-hairline)] py-2 text-[11px] font-medium uppercase tracking-[0.06em] text-[var(--adm-subtle)]">
+  <section class="adm-surface overflow-hidden" aria-label="Directory entries">
+    <div class="adm-entry-head-bar border-b border-[var(--adm-hairline)] bg-[var(--adm-sunken)] py-2.5 text-[11px] font-medium uppercase tracking-[0.06em] text-[var(--adm-subtle)]">
       <span></span>
       <span>Entry</span>
       <span>Type</span>
@@ -71,12 +71,12 @@ const canReorder = dbReady && entries.length >= 2;
       <span class="text-right">Actions</span>
     </div>
 
-    <ul id="admin-entries-body" data-db-ready={String(dbReady)} class="m-0 list-none border-t border-[var(--adm-hairline)] p-0 lg:border-t-0">
+    <ul id="admin-entries-body" data-db-ready={String(dbReady)} class="m-0 list-none p-0">
       {entries.map((e) => (
         <EntryRow entry={e} dbReady={dbReady} canReorder={canReorder} />
       ))}
       {entries.length === 0 && (
-        <li class="border-b border-[var(--adm-hairline)] py-10 text-center text-[13px] text-[var(--adm-subtle)]">No entries in the catalog yet.</li>
+        <li class="py-12 text-center text-[13px] text-[var(--adm-subtle)]">No entries in the catalog yet.</li>
       )}
     </ul>
   </section>

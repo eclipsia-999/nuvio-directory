@@ -14,14 +14,10 @@ const targetUrl = e.requiresConfig ? (e.configureUrl ?? '') : (e.manifestUrl ?? 
 const countText = e.kind === 'plugin' ? `${e.scrapers.length} ${e.scrapers.length === 1 ? 'scraper' : 'scrapers'}` : `v${e.version}`;
 const typeShort = e.kind === 'plugin' ? 'Plugin' : 'Add-on';
 const visDot = e.visibility === 'live' ? 'adm-dot-live' : e.visibility === 'held' ? 'adm-dot-warn' : 'adm-dot-muted';
-const statusDot = e.status === 'offline' ? 'adm-dot-off' : e.visibility === 'live' ? 'adm-dot-live' : e.visibility === 'held' ? 'adm-dot-warn' : 'adm-dot-muted';
+const statusDot = e.status === 'offline' ? 'adm-dot-off' : visDot;
 const visLabel = e.visibility === 'live' ? 'Live' : e.visibility === 'held' ? 'Held' : 'Paused';
-const sheetMeta = [
-  typeShort,
-  e.status === 'offline' ? 'Offline' : visLabel,
-  e.author,
-  e.kind === 'plugin' ? countText : `v${e.version}`,
-].join(' · ');
+const statusPill = e.status === 'offline' ? 'adm-pill-off' : e.visibility === 'live' ? 'adm-pill-ok' : e.visibility === 'held' ? 'adm-pill-warn' : '';
+const sheetMeta = [typeShort, e.status === 'offline' ? 'Offline' : visLabel, e.author, countText].join(' · ');
 const payload = JSON.stringify(e);
 ---
 
@@ -51,12 +47,12 @@ const payload = JSON.stringify(e);
     <Icons name="grip" size={16} />
   </button>
 
-  <div class="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 text-left">
+  <div class="flex min-w-0 flex-1 cursor-pointer items-center gap-3 text-left">
     <span class="adm-entry-avatar inline-flex shrink-0">
       <EntryAvatar src={e.iconUrl} name={e.name} size="sm" />
     </span>
     <div class="min-w-0 flex-1">
-      <p class="truncate text-[14px] font-medium leading-tight text-[var(--adm-text)]">{e.name}</p>
+      <p class="truncate text-[14.5px] font-semibold leading-tight tracking-[-0.01em] text-[var(--adm-text)]">{e.name}</p>
       <p class="mt-0.5 flex min-w-0 items-center gap-1.5 truncate text-[12px] leading-snug tabular-nums text-[var(--adm-muted)]">
         <span class={`adm-dot adm-mobile-only-inline ${statusDot}`} aria-hidden="true"></span>
         <span class="truncate">{e.author}</span>
@@ -78,12 +74,12 @@ const payload = JSON.stringify(e);
     </div>
   </div>
 
-  <div class="adm-col-desktop items-center text-[12.5px] text-[var(--adm-muted)]">{typeShort}</div>
+  <div class="adm-col-desktop items-center"><span class="adm-pill text-[11px]">{typeShort}</span></div>
 
-  <div class="adm-col-desktop items-center gap-1.5 text-[12.5px] whitespace-nowrap">
-    <span class={`adm-dot ${e.status === 'offline' ? 'adm-dot-off' : visDot}`} aria-hidden="true"></span>
-    <span class={e.status === 'offline' ? 'text-[var(--adm-off)]' : e.visibility === 'held' ? 'text-[var(--adm-warn)]' : 'text-[var(--adm-muted)]'}>
-      {e.status === 'offline' ? 'Offline' : visLabel}
+  <div class="adm-col-desktop items-center">
+    <span class={`adm-pill text-[11px] ${statusPill}`}>
+      <span class={`adm-dot ${statusDot}`} aria-hidden="true"></span>
+      <span>{e.status === 'offline' ? 'Offline' : visLabel}</span>
     </span>
   </div>
 
@@ -99,7 +95,7 @@ const payload = JSON.stringify(e);
     <button type="button" data-row-action="delete" disabled={!dbReady} title="Delete" aria-label={`Delete ${e.name}`} class="adm-btn-icon adm-btn-icon-danger h-8 w-8"><Icons name="trash" size={14} /></button>
   </div>
 
-  <button type="button" data-row-menu aria-label={`Actions for ${e.name}`} class="adm-btn-icon lg:hidden">
+  <button type="button" data-row-menu aria-label={`Actions for ${e.name}`} class="adm-btn-icon h-9 w-9 lg:hidden">
     <Icons name="more" size={18} />
   </button>
 </li>

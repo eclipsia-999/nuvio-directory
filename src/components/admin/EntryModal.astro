@@ -5,15 +5,15 @@ import ToggleRow from './ToggleRow.astro';
 
 const labelCls = 'mb-1 block text-[12.5px] font-medium text-[var(--adm-muted)]';
 const helpCls = 'mt-1 text-[12px] text-[var(--adm-subtle)]';
-const legendCls = 'mb-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--adm-subtle)]';
+const legendCls = 'micro-label mb-3 text-[10.5px]';
 ---
 
 <dialog id="entry-modal" closedby="any" class="adm-sheet" aria-labelledby="entry-modal-title">
-  <form id="entry-form" class="flex max-h-[92dvh] flex-col sm:max-h-[min(calc(100dvh-48px),760px)]">
-    <div class="mx-auto mt-2 h-1 w-9 rounded-full bg-[var(--adm-border-strong)] sm:hidden" aria-hidden="true"></div>
-    <div class="flex shrink-0 items-center justify-between gap-2 border-b border-[var(--adm-hairline)] px-4 py-2.5 sm:px-5">
+  <form id="entry-form" class="flex max-h-[92dvh] flex-col sm:max-h-[min(calc(100dvh-48px),780px)]">
+    <div class="mx-auto mt-2.5 h-1 w-9 rounded-full bg-[var(--adm-border-strong)] sm:hidden" aria-hidden="true"></div>
+    <div class="flex shrink-0 items-center justify-between gap-2 border-b border-[var(--adm-hairline)] px-4 py-3 sm:px-5">
       <h2 id="entry-modal-title" class="truncate text-[16px] font-semibold tracking-[-0.015em]">New Entry</h2>
-      <button type="button" data-close-dialog="entry-modal" class="adm-btn-icon -mr-2" aria-label="Close">
+      <button type="button" data-close-dialog="entry-modal" class="adm-btn-icon -mr-1" aria-label="Close">
         <Icons name="x" size={18} />
       </button>
     </div>
@@ -31,7 +31,7 @@ const legendCls = 'mb-3 text-[11px] font-semibold uppercase tracking-[0.08em] te
       </div>
 
       <div class="border-b border-[var(--adm-hairline)] py-4">
-        <p class={legendCls}>Setup &amp; links</p>
+        <p class={legendCls}>Source &amp; links</p>
         <div class="mb-3">
           <ToggleRow id="e-req-config" label="Configuration required" hint="Users visit a setup page first to create their link." />
           <ToggleRow id="e-oss" label="Open source" hint="Links the public source repo and license." />
@@ -43,7 +43,7 @@ const legendCls = 'mb-3 text-[11px] font-semibold uppercase tracking-[0.08em] te
               <label for="e-manifest" class={labelCls}>Manifest URL *</label>
               <input id="e-manifest" type="url" class="adm-input font-mono" placeholder="https://example.com/manifest.json" />
             </div>
-            <button type="button" id="e-probe-btn" class="adm-btn h-[42px] shrink-0 md:h-[38px]"><Icons name="refresh" size={14} /><span>Probe</span></button>
+            <button type="button" id="e-probe-btn" class="adm-btn h-[44px] shrink-0 md:h-[40px]"><Icons name="refresh" size={14} /><span>Probe</span></button>
           </div>
           <p class={helpCls}>Direct https:// manifest JSON link.</p>
         </div>
@@ -54,7 +54,7 @@ const legendCls = 'mb-3 text-[11px] font-semibold uppercase tracking-[0.08em] te
               <label for="e-configure" class={labelCls}>Configuration URL *</label>
               <input id="e-configure" type="url" class="adm-input font-mono" placeholder="https://config.example.com" />
             </div>
-            <button type="button" id="e-probe-cfg-btn" class="adm-btn h-[42px] shrink-0 md:h-[38px]"><Icons name="refresh" size={14} /><span>Probe</span></button>
+            <button type="button" id="e-probe-cfg-btn" class="adm-btn h-[44px] shrink-0 md:h-[40px]"><Icons name="refresh" size={14} /><span>Probe</span></button>
           </div>
           <p class={helpCls}>Setup page (https://) where users generate their link.</p>
           <div><label for="e-config-note" class={labelCls}>Config note</label><input id="e-config-note" class="adm-input" placeholder="Generates personal manifest on site" /></div>
@@ -76,7 +76,7 @@ const legendCls = 'mb-3 text-[11px] font-semibold uppercase tracking-[0.08em] te
       </div>
 
       <div class="space-y-3 py-4">
-        <p class={legendCls}>Options &amp; notes</p>
+        <p class={legendCls}>Options</p>
         <div>
           <label for="e-visibility" class={labelCls}>Visibility</label>
           <select id="e-visibility" class="adm-input">
@@ -89,13 +89,13 @@ const legendCls = 'mb-3 text-[11px] font-semibold uppercase tracking-[0.08em] te
           <label for="e-admin-note" class={labelCls}>Internal note (private)</label>
           <textarea id="e-admin-note" rows="2" class="adm-input"></textarea>
         </div>
-        <div id="e-error" role="alert" hidden class="border-l-2 border-[var(--adm-off)] pl-3 text-[12.5px] font-medium text-[var(--adm-off)]"></div>
+        <div id="e-error" role="alert" hidden class="rounded-xl border border-[var(--adm-off-border)] bg-[var(--adm-off-tint)] px-3 py-2 text-[12.5px] font-medium text-[var(--adm-off)]"></div>
       </div>
     </div>
 
     <div class="flex shrink-0 items-center justify-end gap-2 border-t border-[var(--adm-hairline)] px-4 pb-[calc(12px+env(safe-area-inset-bottom))] pt-3 sm:px-5 sm:pb-3">
-      <button type="button" data-close-dialog="entry-modal" class="adm-btn h-10 sm:h-[34px]">Cancel</button>
-      <button type="submit" id="e-save-btn" class="adm-btn adm-btn-primary h-10 flex-1 sm:h-[34px] sm:flex-none">Save Entry</button>
+      <button type="button" data-close-dialog="entry-modal" class="adm-btn h-10 sm:h-9">Cancel</button>
+      <button type="submit" id="e-save-btn" class="adm-btn adm-btn-primary h-10 flex-1 sm:h-9 sm:flex-none">Save Entry</button>
     </div>
   </form>
 </dialog>
@@ -103,17 +103,17 @@ const legendCls = 'mb-3 text-[11px] font-semibold uppercase tracking-[0.08em] te
 <dialog id="hold-dialog" closedby="any" class="adm-sheet adm-sheet-sm" aria-labelledby="hold-title">
   <form id="hold-form" class="space-y-4 p-5 pb-[calc(20px+env(safe-area-inset-bottom))] sm:pb-5">
     <div class="flex items-center justify-between">
-      <h2 id="hold-title" class="text-[15.5px] font-semibold">Hold Entry</h2>
-      <button type="button" data-close-dialog="hold-dialog" class="adm-btn-icon -mr-2" aria-label="Close"><Icons name="x" size={16} /></button>
+      <h2 id="hold-title" class="text-[16px] font-semibold">Hold Entry</h2>
+      <button type="button" data-close-dialog="hold-dialog" class="adm-btn-icon -mr-1" aria-label="Close"><Icons name="x" size={17} /></button>
     </div>
-    <p class="text-[13px] text-[var(--adm-muted)]">Hides <strong id="hold-target" class="text-[var(--adm-text)]"></strong> from the public directory until released.</p>
+    <p class="text-[13.5px] text-[var(--adm-muted)]">Hides <strong id="hold-target" class="text-[var(--adm-text)]"></strong> from the public directory until released.</p>
     <div>
       <label for="hold-note" class={labelCls}>Internal note (optional)</label>
       <textarea id="hold-note" rows="2" class="adm-input"></textarea>
     </div>
     <div class="flex justify-end gap-2">
-      <button type="button" data-close-dialog="hold-dialog" class="adm-btn h-10 sm:h-[34px]">Cancel</button>
-      <button type="submit" class="adm-btn adm-btn-primary h-10 sm:h-[34px]">Place on Hold</button>
+      <button type="button" data-close-dialog="hold-dialog" class="adm-btn h-10 sm:h-9">Cancel</button>
+      <button type="submit" class="adm-btn adm-btn-primary h-10 sm:h-9">Place on Hold</button>
     </div>
   </form>
 </dialog>
@@ -121,13 +121,13 @@ const legendCls = 'mb-3 text-[11px] font-semibold uppercase tracking-[0.08em] te
 <dialog id="delete-dialog" closedby="any" class="adm-sheet adm-sheet-sm" aria-labelledby="delete-title">
   <form id="delete-form" class="space-y-4 p-5 pb-[calc(20px+env(safe-area-inset-bottom))] sm:pb-5">
     <div class="flex items-center justify-between">
-      <h2 id="delete-title" class="text-[15.5px] font-semibold">Delete Entry</h2>
-      <button type="button" data-close-dialog="delete-dialog" class="adm-btn-icon -mr-2" aria-label="Close"><Icons name="x" size={16} /></button>
+      <h2 id="delete-title" class="text-[16px] font-semibold">Delete Entry</h2>
+      <button type="button" data-close-dialog="delete-dialog" class="adm-btn-icon -mr-1" aria-label="Close"><Icons name="x" size={17} /></button>
     </div>
-    <p class="text-[13px] text-[var(--adm-muted)]">Permanently delete <strong id="delete-target" class="text-[var(--adm-text)]"></strong>? Recorded in the audit log.</p>
+    <p class="text-[13.5px] text-[var(--adm-muted)]">Permanently delete <strong id="delete-target" class="text-[var(--adm-text)]"></strong>? Recorded in the audit log.</p>
     <div class="flex justify-end gap-2">
-      <button type="button" data-close-dialog="delete-dialog" autofocus class="adm-btn h-10 sm:h-[34px]">Cancel</button>
-      <button type="submit" class="adm-btn adm-btn-danger h-10 sm:h-[34px]">Delete</button>
+      <button type="button" data-close-dialog="delete-dialog" autofocus class="adm-btn h-10 sm:h-9">Cancel</button>
+      <button type="submit" class="adm-btn adm-btn-danger h-10 sm:h-9">Delete</button>
     </div>
   </form>
 </dialog>
