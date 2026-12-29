@@ -8,6 +8,7 @@ import {
 import { AnnouncementSchema, deleteAnnouncement, saveAnnouncement, saveSiteSettings, SiteSettingsSchema } from '../../../lib/announcements';
 import { VisibilitySchema } from '../../../lib/catalog';
 import { checkRateLimit, clearRateLimit, hasDatabase, logAudit, recordRateHit } from '../../../lib/db';
+import { getDiscordWebhookUrl, sendTestWebhook } from '../../../lib/discord';
 import { listAdminEntries, syncAllEntries } from '../../../lib/entries-db';
 import { probeEndpoint } from '../../../lib/probe';
 
@@ -138,6 +139,19 @@ export const POST: APIRoute = async ({ params, request }) => {
       await revokeAllDbSessions();
       await logAudit('revoke_all_sessions', 'admin_sessions');
       return jsonResponse({ ok: true }, 200, { 'Set-Cookie': buildSessionCookie('', 0, request.url) });
+    }
+    if (action === 'test-webhook') {
+      if (!getDiscordWebhookUrl()) {
+        return jsonResponse({ ok: false, message: 'DISCORD_WEBHOOK_URL is not configured.', error: 'DISCORD_WEBHOOK_URL is not configured.' }, 400);
+      }
+      const res = await sendTestWebhook();
+      await logAudit('webhook.test', res.ok ? (res.mode ?? 'ok') : 'failed', res.ok ? 'Connected' : res.error);
+      if (res.ok) {
+        const message = res.mode === 'forum' ? 'Connected! Test thread created in your forum channel.' : 'Connected! Test message posted to Discord.';
+        return jsonResponse({ ok: true, mode: res.mode, message }, 200);
+      }
+      const status = res.error?.includes('invalid') || res.error?.includes('not set') ? 400 : 502;
+      return jsonResponse({ ok: false, message: res.error, error: res.error }, status);
     }
   } catch (err) {
     const msg = err instanceof z.ZodError ? err.issues[0]?.message : (err instanceof Error ? err.message : 'Request failed.');

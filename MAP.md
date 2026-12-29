@@ -1,6 +1,6 @@
 # Codebase Map
 
-Technical reference for `nuvio-directory` v1.0.0.
+Technical reference for `nuvio-directory` v1.1.0.
 
 ## System Overview
 
@@ -36,7 +36,7 @@ src/middleware.ts
 ## Repository Map
 
 ```text
-.env.example                           Environment variable template (DATABASE_URL, ADMIN_PATH, ADMIN_TOKEN, SITE_URL)
+.env.example                           Environment variable template (DATABASE_URL, ADMIN_PATH, ADMIN_TOKEN, SITE_URL, DISCORD_WEBHOOK_URL)
 .gitignore                             Ignored build, env, and local artifacts
 CHANGELOG.md                           Release history from 0.1.0 to 1.0.0
 HANDOVER.md                            Non-technical owner guide
@@ -96,6 +96,7 @@ src/
     announcements.ts                   Announcement banners, site settings, and safe public Chrome loader
     catalog.ts                         Schemas, taxonomy alias resolution, sorting, live filtering, DB/JSON loader
     db.ts                              Lazy Neon client, single-flight schema init/seed, rate limits, audit log helpers
+    discord.ts                         Hardened Discord webhook delivery with forum auto-threading and embed sanitization
     entries-db.ts                      Entries table mapping, CRUD, live catalog query, and concurrent syncAllEntries
     manifest.ts                        Pure parsers for JS plugin manifests and Stremio-style HTTP add-on manifests
     probe.ts                           SSRF-safe HTTPS fetcher (DNS IP check, manual redirects, 5s/512 KB) + LKG merger
@@ -149,7 +150,7 @@ tests/
 Tables created idempotently in `src/lib/db.ts`:
 
 - `entries` (`slug` PK, index `idx_entries_vis_order` on `(visibility, sort_order)`)
-- `submissions` (`id` BIGSERIAL PK, index `idx_submissions_status_created` on `(status, created_at DESC)`)
+- `submissions` (`id` BIGSERIAL PK, `discord_thread_id` nullable TEXT, index `idx_submissions_status_created` on `(status, created_at DESC)`)
 - `analytics_daily` (PK `(day, event, slug)`)
 - `analytics_country_daily` (PK `(day, country, event)`)
 - `auth_rate_limits` (`key_hash` PK, index `idx_auth_rate_limits_reset` on `(reset_at)`)

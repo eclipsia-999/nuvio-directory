@@ -74,6 +74,18 @@ Vercel adds `DATABASE_URL` automatically. You do not need to run SQL or copy any
 - **JSON Backup:** On **System**, click **Export Backup** to download `nuvio-catalog-backup.json` to your computer.
 - **Official links & `/submit` toggle:** On **System**, under **Site Controls**, edit the Discord, website, Play Store, or GitHub release links, or turn off **Accept new public `/submit` entries** to pause submissions. Click **Save Settings**.
 
+### Optional: Discord `#submissions` Notifications
+
+You can get Discord alerts when someone submits a listing or when an admin approves, holds, or rejects it. Because notifications include the submitter's contact handle, send them to a **staff or developer-only** channel.
+
+1. In Discord, open **Channel Settings → Integrations → Webhooks**, create a webhook, and copy its URL.
+   - **Forum Channel (recommended):** The site automatically detects forum channels, opens a separate review thread for each new submission, and posts the Approve, Hold, or Reject update back into that same thread.
+   - **Regular Text Channel:** Works out of the box with no extra setup. To send alerts to one existing thread instead, append `?thread_id=<thread-id>` to the URL.
+2. In Vercel, go to **Settings → Environment Variables**, add `DISCORD_WEBHOOK_URL` with that webhook URL, and redeploy.
+3. Open **System** in the Admin Console. It will show **Discord Webhook: Configured**. Click **Test Webhook** to send a test message (or create a test forum thread) and confirm it arrives.
+
+The webhook URL itself is never shown inside the Admin Console or included in backups.
+
 ## Security and Password Rotation
 
 - Click **Sign Out** in the sidebar when finished on a shared computer.

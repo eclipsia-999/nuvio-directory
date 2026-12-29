@@ -105,6 +105,19 @@ export function initOpsUi(portal: string, apiPost: ApiPost, setBusy: SetBusy, to
     };
   }
 
+  const testHookBtn = doc.getElementById('test-webhook-btn') as HTMLButtonElement | null;
+  if (testHookBtn) {
+    testHookBtn.onclick = async () => {
+      const label = testHookBtn.textContent ?? 'Test Webhook';
+      setBusy(testHookBtn, true);
+      testHookBtn.textContent = 'Testing...';
+      const res = await apiPost('test-webhook');
+      toast(res.data?.message || res.data?.error || (res.ok ? 'Webhook connected' : 'Webhook test failed'), !res.ok);
+      setBusy(testHookBtn, false);
+      testHookBtn.textContent = label;
+    };
+  }
+
   doc.getElementById('revoke-sessions-btn')?.addEventListener('click', async (ev) => {
     const btn = ev.currentTarget as HTMLButtonElement;
     setBusy(btn, true);

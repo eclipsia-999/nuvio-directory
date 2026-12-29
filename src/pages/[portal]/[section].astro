@@ -11,6 +11,7 @@ import { getAnalyticsSummary } from '../../lib/analytics';
 import { DEFAULT_SITE_SETTINGS, getSiteSettings, listAnnouncements, type AnnouncementRow, type SiteSettings } from '../../lib/announcements';
 import { getEntries, type AdminEntry } from '../../lib/catalog';
 import { hasDatabase, listAuditLogs, type AuditLogRow } from '../../lib/db';
+import { getDiscordWebhookUrl } from '../../lib/discord';
 import { listAdminEntries } from '../../lib/entries-db';
 import { countPendingSubmissions, listSubmissions, type SubmissionRecord } from '../../lib/submissions';
 import { siteBase } from '../../lib/site';
@@ -88,6 +89,6 @@ const titles: Record<Section, string> = { entries: 'Entries', submissions: 'Subm
   ) : active === 'analytics' ? (
     <AnalyticsView portal={auth.portal} summary={analytics} range={range} dbReady={dbReady} />
   ) : (
-    <SystemView portal={auth.portal} logs={logs} dbReady={dbReady} entryCount={entries.length} siteUrl={siteBase(Astro.site)} settings={settings} activeSessions={activeSessions} />
+    <SystemView portal={auth.portal} logs={logs} dbReady={dbReady} entryCount={entries.length} siteUrl={siteBase(Astro.site)} settings={settings} activeSessions={activeSessions} webhookConfigured={Boolean(getDiscordWebhookUrl())} />
   )}
 </AdminLayout>

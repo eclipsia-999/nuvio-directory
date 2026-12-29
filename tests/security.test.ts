@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   ADMIN_COOKIE_NAME,
   authorizeAdminPortal,
@@ -17,6 +17,14 @@ import {
 import { AnnouncementSchema, SiteSettingsSchema } from '../src/lib/announcements.ts';
 import { AnalyticsPayloadSchema, countryName, extractCountry, isBotUserAgent } from '../src/lib/analytics.ts';
 import { filterLiveEntries, stripAdminFields, type AdminEntry } from '../src/lib/catalog.ts';
+import {
+  cleanText,
+  notifyNewSubmission,
+  notifySubmissionDecision,
+  parseDiscordWebhookUrl,
+  safeLink,
+  sendTestWebhook,
+} from '../src/lib/discord.ts';
 import { isPrivateIp } from '../src/lib/probe.ts';
 import { getIndexablePaths } from '../src/lib/seo.ts';
 import { formatRequestId, isHoneypotTripped, normalizeEndpoint, SubmissionInputSchema } from '../src/lib/submissions.ts';
@@ -178,5 +186,133 @@ describe('Visibility lifecycle, submissions SSRF & analytics guards', () => {
     expect(extractCountry(new Headers({ 'x-vercel-ip-country': 'us' }))).toBe('US');
     expect(countryName('US')).toBe('United States');
     expect(isBotUserAgent('Chrome-Lighthouse')).toBe(true);
+  });
+});
+
+describe('Discord webhook validation, forum auto-threading & embed safety', () => {
+  const VALID_HOOK = 'https://discord.com/api/webhooks/123456789012345678/abcdefghijklmnopqrstuvwxyz0123456789';
+  const prevHook = process.env.DISCORD_WEBHOOK_URL;
+  const prevAdminPath = process.env.ADMIN_PATH;
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    if (prevHook !== undefined) process.env.DISCORD_WEBHOOK_URL = prevHook;
+    else delete process.env.DISCORD_WEBHOOK_URL;
+    if (prevAdminPath !== undefined) process.env.ADMIN_PATH = prevAdminPath;
+    else delete process.env.ADMIN_PATH;
+  });
+
+  it('validates allowed Discord hosts, paths, credentials, and thread_id params', () => {
+    expect(parseDiscordWebhookUrl(VALID_HOOK)).toEqual({ baseUrl: VALID_HOOK, defaultThreadId: null });
+    expect(parseDiscordWebhookUrl(VALID_HOOK.replace('discord.com', 'ptb.discord.com'))).not.toBeNull();
+    expect(parseDiscordWebhookUrl(VALID_HOOK.replace('discord.com', 'canary.discord.com'))).not.toBeNull();
+    expect(parseDiscordWebhookUrl(VALID_HOOK.replace('discord.com', 'discordapp.com'))).not.toBeNull();
+    expect(parseDiscordWebhookUrl(`${VALID_HOOK}/?thread_id=123456789012345678`)).toEqual({
+      baseUrl: VALID_HOOK,
+      defaultThreadId: '123456789012345678',
+    });
+    expect(parseDiscordWebhookUrl(VALID_HOOK.replace('https:', 'http:'))).toBeNull();
+    expect(parseDiscordWebhookUrl(VALID_HOOK.replace('discord.com', 'discord.com.evil.com'))).toBeNull();
+    expect(parseDiscordWebhookUrl('https://discord.com/api/other/123456789012345678/abcdefghijklmnopqrstuvwxyz0123456789')).toBeNull();
+    expect(parseDiscordWebhookUrl('https://discord.com/api/webhooks/12345/abcdefghijklmnopqrstuvwxyz0123456789')).toBeNull();
+    expect(parseDiscordWebhookUrl(VALID_HOOK.replace('https://', 'https://user:pass@'))).toBeNull();
+    expect(parseDiscordWebhookUrl(`${VALID_HOOK}?wait=true`)).toBeNull();
+    expect(parseDiscordWebhookUrl(`${VALID_HOOK}?thread_id=abc`)).toBeNull();
+    expect(safeLink('Open', 'https://example.com/a')).toBe('[Open](https://example.com/a)');
+    expect(safeLink('Open', 'http://example.com/a')).toBe('None');
+    expect(safeLink('Open', 'https://example.com/a)evil')).toBe('None');
+    expect(cleanText('hi\x00there @everyone [x](y)', 100)).toContain('@\u200beveryone');
+    expect(cleanText('[x](y)', 100)).toBe('\\[x\\](y)');
+  });
+
+  it('auto-detects forum channels, persists threadId, and replies to the same thread', async () => {
+    process.env.DISCORD_WEBHOOK_URL = VALID_HOOK;
+    process.env.ADMIN_PATH = 'secret-portal-99';
+    const calls: Array<{ url: string; body: Record<string, any> }> = [];
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+      const url = String(input);
+      const body = JSON.parse(String(init?.body ?? '{}'));
+      calls.push({ url, body });
+      if (calls.length === 1) return new Response(JSON.stringify({ code: 220001, message: 'Webhooks posted to forum channels must have a thread_name or thread_id' }), { status: 400 });
+      if (calls.length === 2) return new Response(JSON.stringify({ channel_id: '123456789012345678' }), { status: 200 });
+      return new Response(null, { status: 204 });
+    });
+
+    const created = await notifyNewSubmission({
+      mode: 'update',
+      targetSlug: 'sample-pack',
+      kind: 'addon',
+      name: 'Sample Pack',
+      author: 'Dev User',
+      contactHandle: '@devuser',
+      description: 'Example update description @everyone',
+      languages: ['en'],
+      requiresConfig: true,
+      configureUrl: 'https://config.example.com/setup',
+      openSource: true,
+      repoUrl: 'https://github.com/example/sample-pack',
+      license: 'MIT',
+    });
+    expect(created.threadId).toBe('123456789012345678');
+    expect(calls).toHaveLength(2);
+    expect(calls[1]!.url).toBe(`${VALID_HOOK}?wait=true`);
+    expect(calls[1]!.body.thread_name).toContain('[Update] Sample Pack');
+    expect(calls[1]!.body.allowed_mentions).toEqual({ parse: [] });
+    const newJson = JSON.stringify(calls[1]!.body);
+    expect(newJson).toContain('config.example.com/setup');
+    expect(newJson).toContain('sample-pack');
+    expect(newJson).not.toContain('undefined');
+    expect(newJson).not.toContain('secret-portal-99');
+
+    const replied = await notifySubmissionDecision({
+      outcome: 'approved_live',
+      kind: 'addon',
+      name: 'Sample Pack',
+      slug: 'sample-pack',
+      openSource: true,
+      repoUrl: 'https://github.com/example/sample-pack',
+      license: 'MIT',
+      reviewNote: 'Looks good',
+      threadId: created.threadId,
+    });
+    expect(replied).toBe(true);
+    expect(calls[2]!.url).toBe(`${VALID_HOOK}?thread_id=123456789012345678`);
+    expect(JSON.stringify(calls[2]!.body)).toContain('https://nuvio-plugin-library.vercel.app/addons/sample-pack/');
+    expect(JSON.stringify(calls[2]!.body)).not.toContain('secret-portal-99');
+  });
+
+  it('omits live URL on hold and isolates fetch failures cleanly', async () => {
+    process.env.DISCORD_WEBHOOK_URL = VALID_HOOK;
+    const bodies: string[] = [];
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (_input, init) => {
+      bodies.push(String(init?.body ?? ''));
+      return new Response(null, { status: 204 });
+    });
+    await notifySubmissionDecision({
+      outcome: 'approved_held',
+      kind: 'plugin',
+      name: 'Held Pack',
+      slug: 'held-pack',
+      reviewNote: 'Pending follow-up',
+    });
+    expect(bodies[0]).not.toContain('https://nuvio-plugin-library.vercel.app/plugins/held-pack/');
+    expect(bodies[0]).toContain('Saved hidden until released');
+
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(new Response('', { status: 500 }));
+    await expect(notifyNewSubmission({
+      mode: 'new',
+      kind: 'plugin',
+      name: 'Err Pack',
+      author: 'Dev',
+      contactHandle: '@dev',
+      description: 'Test error isolation',
+      languages: ['en'],
+      manifestUrl: 'https://example.com/manifest.json',
+    })).resolves.toEqual({ threadId: null });
+
+    vi.spyOn(globalThis, 'fetch').mockRejectedValueOnce(new Error('network down'));
+    const failedTest = await sendTestWebhook();
+    expect(failedTest.ok).toBe(false);
+    expect(failedTest.error).toBe('Failed to reach Discord webhook.');
   });
 });

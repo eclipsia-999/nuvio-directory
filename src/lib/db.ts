@@ -31,7 +31,7 @@ async function initSchemaAndSeed(sql: SqlClient): Promise<void> {
     sql`CREATE TABLE IF NOT EXISTS submissions (
       id BIGSERIAL PRIMARY KEY, mode TEXT NOT NULL, target_slug TEXT, kind TEXT NOT NULL, name TEXT NOT NULL,
       contact_handle TEXT NOT NULL, payload JSONB NOT NULL, status TEXT NOT NULL DEFAULT 'pending',
-      review_note TEXT, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), reviewed_at TIMESTAMPTZ
+      review_note TEXT, discord_thread_id TEXT, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), reviewed_at TIMESTAMPTZ
     )`,
     sql`CREATE TABLE IF NOT EXISTS analytics_daily (
       day DATE NOT NULL, event TEXT NOT NULL, slug TEXT NOT NULL DEFAULT '', count INT NOT NULL DEFAULT 0,
@@ -65,6 +65,7 @@ async function initSchemaAndSeed(sql: SqlClient): Promise<void> {
   ]);
 
   await Promise.all([
+    sql`ALTER TABLE submissions ADD COLUMN IF NOT EXISTS discord_thread_id TEXT`,
     sql`CREATE INDEX IF NOT EXISTS idx_entries_vis_order ON entries (visibility, sort_order)`,
     sql`CREATE INDEX IF NOT EXISTS idx_submissions_status_created ON submissions (status, created_at DESC)`,
     sql`CREATE INDEX IF NOT EXISTS idx_admin_sessions_expires ON admin_sessions (expires_at)`,

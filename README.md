@@ -36,9 +36,10 @@ npm run sync  # Probe catalog endpoints from the CLI (pass --dry-run to preview)
 | `ADMIN_PATH` | For admin console | Secret URL slug (at least 8 chars, URL-safe, not a reserved path). |
 | `ADMIN_TOKEN` | For admin console | Secret login token (at least 8 chars; 16+ recommended) used to derive session versions. |
 | `SITE_URL` | Optional | Public origin override (default: `https://nuvio-plugin-library.vercel.app`). |
+| `DISCORD_WEBHOOK_URL` | Optional | Discord webhook URL for submission and review notifications (supports forum auto-threading). |
 
 ## Documentation
 
 - [HANDOVER.md](./HANDOVER.md) — plain-English setup and day-to-day owner guide.
 - [MAP.md](./MAP.md) — architecture, request flow, exact file map, and data model.
-- [CHANGELOG.md](./CHANGELOG.md) — version history from `0.1.0` to `1.0.0`.
+- [CHANGELOG.md](./CHANGELOG.md) — version history from `0.1.0` to `1.1.0`.

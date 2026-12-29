@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { getTaxonomy, resolveLanguages, stripAdminFields, VisibilitySchema, type AdminEntry, type Visibility } from './catalog.ts';
 import { logAudit } from './db.ts';
+import { notifySubmissionDecision } from './discord.ts';
 import { deleteEntry, getAdminEntry, setEntryVisibility, upsertEntry } from './entries-db.ts';
 import { mergeWithLkg, probeEndpoint } from './probe.ts';
 import { getSubmission, slugify, updateSubmissionStatus } from './submissions.ts';
@@ -112,8 +113,18 @@ export async function reviewSubmissionAction(
   if (sub.status !== 'pending') return { ok: false, status: 409, error: 'Submission already reviewed.' };
 
   if (decision === 'reject') {
-    await updateSubmissionStatus(id, 'rejected', reviewNote);
+    const updated = await updateSubmissionStatus(id, 'rejected', reviewNote);
+    if (!updated) return { ok: false, status: 409, error: 'Submission already reviewed.' };
     await logAudit('submission_reject', `#${id}:${sub.name}`, reviewNote);
+    await notifySubmissionDecision({
+      outcome: 'rejected',
+      kind: sub.kind,
+      name: sub.name,
+      author: sub.payload.author,
+      contactHandle: sub.contactHandle,
+      reviewNote,
+      threadId: sub.discordThreadId,
+    });
     return { ok: true, status: 200 };
   }
 
@@ -143,7 +154,19 @@ export async function reviewSubmissionAction(
     contentTypes: p.contentTypes ?? existing?.contentTypes ?? [],
     accessModel: p.accessModel ?? existing?.accessModel ?? [],
   });
-  await updateSubmissionStatus(id, 'approved', reviewNote);
+  const updated = await updateSubmissionStatus(id, 'approved', reviewNote);
+  if (!updated) return { ok: false, status: 409, error: 'Submission already reviewed.' };
   await logAudit(decision === 'approve_live' ? 'submission_approve_live' : 'submission_approve_hold', targetSlug, `#${id} ${sub.name}`);
+  await notifySubmissionDecision({
+    outcome: decision === 'approve_live' ? 'approved_live' : 'approved_held',
+    kind: sub.kind,
+    name: sub.name,
+    slug: targetSlug,
+    openSource: Boolean(p.openSource),
+    repoUrl: p.repoUrl || null,
+    license: p.license || null,
+    reviewNote,
+    threadId: sub.discordThreadId,
+  });
   return { ok: true, status: 200, slug: targetSlug };
 }

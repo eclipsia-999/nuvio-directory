@@ -4,6 +4,19 @@ All notable changes to the Nuvio Community Directory are documented in this file
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - 2026-12-29
+
+### Added
+- Optional Discord webhook notifications (`DISCORD_WEBHOOK_URL`) for new `/submit` entries and Admin approve, hold, and reject decisions.
+- Automatic Forum channel detection that creates one review thread per submission, stores `discord_thread_id` in Postgres, and posts review decisions back into that thread.
+- Standard text channel support and existing thread targeting via `?thread_id=`.
+- Admin System status indicator (`Discord Webhook: Configured / Not set`) and **Test Webhook** action logged as `webhook.test` in `audit_logs`.
+
+### Security
+- Strict webhook URL validation restricting hosts to Discord domains, valid numeric IDs and tokens, HTTPS-only, no credentials, and optional numeric `thread_id` only.
+- Payload sanitization stripping control and zero-width characters, escaping markdown links, enforcing `allowed_mentions: { parse: [] }`, bounding embed sizes, and blocking redirects with a 3-second timeout.
+- Never exposes `DISCORD_WEBHOOK_URL`, `ADMIN_PATH`, `ADMIN_TOKEN`, or `DATABASE_URL` in embeds, HTML, JS, API JSON, or backups.
+
 ## [1.0.0] - 2026-12-29
 
 ### Added

@@ -11,14 +11,16 @@ interface Props {
   siteUrl: string;
   settings: SiteSettings;
   activeSessions: number;
+  webhookConfigured: boolean;
 }
 
-const { portal, logs, dbReady, entryCount, siteUrl, settings, activeSessions } = Astro.props;
+const { portal, logs, dbReady, entryCount, siteUrl, settings, activeSessions, webhookConfigured } = Astro.props;
 const envChecks = [
   ['DATABASE_URL', dbReady, dbReady ? 'Connected' : 'Fallback active'],
   ['ADMIN_PATH', true, 'Validated secret route'],
   ['ADMIN_TOKEN', true, 'HMAC session binding'],
   ['SITE_URL', Boolean(siteUrl), siteUrl],
+  ['Discord Webhook', webhookConfigured, webhookConfigured ? 'Configured' : 'Not set'],
 ] as const;
 ---
 
@@ -29,6 +31,7 @@ const envChecks = [
       <p class="mt-0.5 text-[13px] text-[var(--text-secondary)]">Site controls, manifest sync, backups, sessions, and audit history.</p>
     </div>
     <div class="flex flex-wrap gap-2">
+      {webhookConfigured && <button type="button" id="test-webhook-btn" disabled={!dbReady} class="adm-btn"><span>Test Webhook</span></button>}
       <a href={`/${portal}/api/export/`} class="adm-btn"><Icons name="download" size={14} /><span>Export Backup</span></a>
       <button type="button" id="sync-all-btn" disabled={!dbReady} class="adm-btn adm-btn-primary"><Icons name="refresh" size={14} /><span>Sync All Manifests</span></button>
     </div>
@@ -36,7 +39,7 @@ const envChecks = [
 
   <div id="sync-result" role="status" aria-live="polite" hidden class="adm-card px-4 py-3 text-[13px] text-[var(--text-primary)]"></div>
 
-  <section class="grid grid-cols-2 gap-3.5 lg:grid-cols-4" aria-label="Environment health">
+  <section class="grid grid-cols-2 gap-3.5 md:grid-cols-3 lg:grid-cols-5" aria-label="Environment health">
     {envChecks.map(([label, ok, desc]) => (
       <div class="adm-card p-4">
         <div class="flex items-center justify-between gap-2">

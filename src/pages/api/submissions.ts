@@ -2,11 +2,13 @@ import type { APIRoute } from 'astro';
 import { checkCsrfOrigin, getClientIp, hashRateKey, jsonResponse } from '../../lib/admin-auth';
 import { getSiteSettings } from '../../lib/announcements';
 import { checkRateLimit, hasDatabase, recordRateHit } from '../../lib/db';
+import { notifyNewSubmission } from '../../lib/discord';
 import {
   createSubmission,
   findPendingDuplicate,
   formatRequestId,
   isHoneypotTripped,
+  setSubmissionThreadId,
   SubmissionInputSchema,
 } from '../../lib/submissions';
 
@@ -85,5 +87,22 @@ export const POST: APIRoute = async ({ request }) => {
 
   const id = await createSubmission(parsed.data);
   await Promise.all([recordRateHit(ipKey, SUBMIT_WINDOW_SEC), recordRateHit(handleKey, SUBMIT_WINDOW_SEC)]);
+  const hook = await notifyNewSubmission({
+    mode: parsed.data.mode,
+    targetSlug: parsed.data.targetSlug || null,
+    kind: parsed.data.kind,
+    name: parsed.data.name,
+    author: parsed.data.author,
+    contactHandle: parsed.data.contactHandle,
+    description: parsed.data.description,
+    languages: parsed.data.languages,
+    requiresConfig: parsed.data.requiresConfig,
+    manifestUrl: parsed.data.manifestUrl,
+    configureUrl: parsed.data.configureUrl,
+    openSource: parsed.data.openSource,
+    repoUrl: parsed.data.repoUrl,
+    license: parsed.data.license,
+  });
+  if (hook.threadId) await setSubmissionThreadId(id, hook.threadId).catch(() => undefined);
   return jsonResponse({ ok: true, id, requestId: formatRequestId(id) }, 201);
 };

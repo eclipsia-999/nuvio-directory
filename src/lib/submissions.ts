@@ -61,6 +61,7 @@ export interface SubmissionRecord {
   payload: Omit<SubmissionInput, 'hp' | 'rules'>;
   status: 'pending' | 'approved' | 'rejected';
   reviewNote: string | null;
+  discordThreadId: string | null;
   createdAt: string;
   reviewedAt: string | null;
 }
@@ -110,6 +111,7 @@ function rowToSubmission(r: Record<string, any>): SubmissionRecord {
     payload: (r.payload ?? {}) as SubmissionRecord['payload'],
     status: (r.status === 'approved' || r.status === 'rejected' ? r.status : 'pending'),
     reviewNote: r.review_note ? String(r.review_note) : null,
+    discordThreadId: r.discord_thread_id ? String(r.discord_thread_id) : null,
     createdAt: new Date(r.created_at as string).toISOString(),
     reviewedAt: r.reviewed_at ? new Date(r.reviewed_at as string).toISOString() : null,
   };
@@ -150,6 +152,12 @@ export async function getSubmission(id: number): Promise<SubmissionRecord | null
   return rows[0] ? rowToSubmission(rows[0]) : null;
 }
 
+export async function setSubmissionThreadId(id: number, threadId: string): Promise<void> {
+  if (!Number.isInteger(id) || id <= 0 || !/^\d{17,22}$/.test(threadId)) return;
+  const sql = await ensureSchema();
+  await sql`UPDATE submissions SET discord_thread_id = ${threadId} WHERE id = ${id}`;
+}
+
 export async function updateSubmissionStatus(
   id: number,
   status: 'approved' | 'rejected',
@@ -158,7 +166,7 @@ export async function updateSubmissionStatus(
   const sql = await ensureSchema();
   const rows = await sql`
     UPDATE submissions SET status = ${status}, review_note = ${reviewNote ?? null}, reviewed_at = now()
-    WHERE id = ${id} RETURNING *
+    WHERE id = ${id} AND status = 'pending' RETURNING *
   `;
   return rows[0] ? rowToSubmission(rows[0]) : null;
 }
