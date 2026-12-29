@@ -1,0 +1,99 @@
+---
+import Icons from '../Icons.astro';
+import PageHeader from './PageHeader.astro';
+import type { Developer } from '../../lib/developers';
+
+interface Props { items: Developer[]; slugs: string[]; dbReady: boolean; }
+const { items, slugs, dbReady } = Astro.props;
+const labelCls = 'mb-1 block text-[12.5px] font-medium text-[var(--adm-muted)]';
+---
+
+<div class="space-y-4">
+  <PageHeader title="Developers" count={items.length} subtitle="Create accounts so developers can edit their own listings at /developer/." />
+
+  {!dbReady && (
+    <p class="adm-notice">Connect <code>DATABASE_URL</code> to create and manage developer accounts.</p>
+  )}
+
+  <form id="developer-form" class="adm-surface space-y-3.5 p-4 sm:p-5">
+    <p class="micro-label text-[10.5px]">New account</p>
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div>
+        <label for="dev-username" class={labelCls}>Username *</label>
+        <input id="dev-username" name="username" required minlength="3" maxlength="32" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="e.g. eclipsia" class="adm-input" />
+      </div>
+      <div>
+        <label for="dev-slugs" class={labelCls}>Owned entry slugs</label>
+        <input id="dev-slugs" name="slugs" list="entry-slugs" autocomplete="off" spellcheck="false" placeholder="eclipsia, another-pack" class="adm-input font-mono" />
+      </div>
+    </div>
+    <datalist id="entry-slugs">{slugs.map((s) => <option value={s} />)}</datalist>
+    <div class="flex justify-end">
+      <button type="submit" id="dev-create-btn" disabled={!dbReady} class="adm-btn adm-btn-primary h-10 w-full sm:h-9 sm:w-auto">
+        <Icons name="plus" size={14} /><span>Create account</span>
+      </button>
+    </div>
+  </form>
+
+  <section id="developer-secret" class="adm-surface space-y-3 p-4 sm:p-5" hidden>
+    <div class="flex items-start justify-between gap-3">
+      <div>
+        <p class="micro-label text-[10.5px]">One-time credentials</p>
+        <p class="mt-1 text-[13px] text-[var(--adm-muted)]">Share these with the developer now. The password is only shown once.</p>
+      </div>
+    </div>
+    <code id="developer-secret-value" class="block select-all break-all rounded-xl border border-[var(--adm-border)] bg-[var(--adm-sunken)] px-3.5 py-2.5 font-mono text-[12.5px] text-[var(--adm-text)]"></code>
+    <div class="flex flex-wrap items-center justify-end gap-2">
+      <button type="button" id="dev-secret-copy" class="adm-btn adm-btn-sm"><Icons name="copy" size={13} /><span>Copy</span></button>
+      <button type="button" data-dev-done class="adm-btn adm-btn-primary adm-btn-sm">Done</button>
+    </div>
+  </section>
+
+  {items.length === 0 ? (
+    <div class="adm-surface py-12 text-center text-[13px] text-[var(--adm-subtle)]">
+      {dbReady ? 'No developer accounts yet.' : 'Connect DATABASE_URL to manage accounts.'}
+    </div>
+  ) : (
+    <ul class="adm-surface m-0 list-none divide-y divide-[var(--adm-hairline)] overflow-hidden p-0">
+      {items.map((d) => (
+        <li class="space-y-3 p-4 sm:p-5" data-dev-id={d.id} data-dev-name={d.username}>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex min-w-0 items-center gap-2">
+              <span class={`adm-dot ${d.disabled ? 'adm-dot-muted' : 'adm-dot-live'}`} aria-hidden="true"></span>
+              <p class="truncate text-[14.5px] font-semibold text-[var(--adm-text)]">{d.username}</p>
+              <span class={`adm-pill text-[11px] ${d.disabled ? '' : 'adm-pill-ok'}`}>{d.disabled ? 'Disabled' : 'Active'}</span>
+            </div>
+            <span class="font-mono text-[11.5px] tabular-nums text-[var(--adm-subtle)]">
+              {d.slugs.length} {d.slugs.length === 1 ? 'entry' : 'entries'}
+            </span>
+          </div>
+          <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <input aria-label={`Entries owned by ${d.username}`} list="entry-slugs" value={d.slugs.join(', ')} placeholder="Comma-separated slugs" class="adm-input font-mono sm:flex-1" />
+            <button type="button" data-dev-op="slugs" class="adm-btn h-10 shrink-0 sm:h-9">Save slugs</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" data-dev-op="reset" class="adm-btn adm-btn-sm"><Icons name="refresh" size={13} /><span>Reset password</span></button>
+            <button type="button" data-dev-op={d.disabled ? 'enable' : 'disable'} class="adm-btn adm-btn-sm">{d.disabled ? 'Enable' : 'Disable'}</button>
+            <button type="button" data-dev-op="delete" class="adm-btn adm-btn-sm adm-btn-danger"><Icons name="trash" size={13} /><span>Delete</span></button>
+          </div>
+        </li>
+      ))}
+    </ul>
+  )}
+
+  <dialog id="dev-confirm-dialog" closedby="any" class="adm-sheet adm-sheet-sm" aria-labelledby="dev-confirm-title">
+    <form id="dev-confirm-form" class="space-y-4 p-5 pb-[calc(20px+env(safe-area-inset-bottom))] sm:pb-5">
+      <div class="flex items-center justify-between gap-2">
+        <h2 id="dev-confirm-title" class="text-[16px] font-semibold">Confirm Action</h2>
+        <button type="button" data-close-dialog="dev-confirm-dialog" class="adm-btn-icon -mr-1" aria-label="Close">
+          <Icons name="x" size={17} />
+        </button>
+      </div>
+      <p id="dev-confirm-desc" class="text-[13.5px] leading-relaxed text-[var(--adm-muted)]"></p>
+      <div class="flex justify-end gap-2">
+        <button type="button" data-close-dialog="dev-confirm-dialog" autofocus class="adm-btn h-10 sm:h-9">Cancel</button>
+        <button type="submit" id="dev-confirm-submit" class="adm-btn adm-btn-danger h-10 sm:h-9">Confirm</button>
+      </div>
+    </form>
+  </dialog>
+</div>

@@ -4,6 +4,23 @@ All notable changes to the Nuvio Community Directory are documented in this file
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.7.0] - 2026-12-29
+
+### Added
+- Added Developer Accounts & Portal (`/developer/`), adapted from PR #1 by `eclipsia-999`: admins create accounts and assign entry slugs under Admin → **Developers** (with one-time credentials copy and confirmation `<dialog>` sheets for password reset and deletion).
+- Text edits (`description`, `notes`, `languages`, `configNote`) apply immediately without overwriting `v1.6.0` repo-health columns; link changes (`manifestUrl`, `configureUrl`, `repoUrl`, `websiteUrl`, `iconUrl`) go through the existing review queue.
+- Added `developers` and `developer_sessions` tables (with indexes on `developer_id` and `expires_at`) and shared audit log metadata (`developer_*`).
+
+### Security
+- Passwords hashed with `scrypt` + random 16-byte salt and verified with `timingSafeEqual` (including dummy hash check on unknown usernames).
+- Session tokens stored SHA-256 hashed in `developer_sessions` (`HttpOnly`, `SameSite=Lax`, `Secure`, 12h TTL) and revoked on disable, password reset, self password change, or delete.
+- Public `/api/submissions` rejects contact handles starting with `dev:`, `developer` is reserved from `ADMIN_PATH`, and rate-limit keys for developer link submissions use `hashRateKey(...)`.
+
+### Fixed
+- Preserved `openSource` flag on developer edits and review approvals instead of forcing `openSource = true` whenever a `repoUrl` is set.
+- Logged developer usernames (instead of numeric IDs) in audit logs, replaced native `confirm()` dialogs with themed `<dialog>` sheets, removed `!important` from `/developer/`, and removed raw `console.error` output in `/api/developer/[action]`.
+- Dropped unrelated separator churn and preserved the existing homepage credit line.
+
 ## [1.6.0] - 2026-12-29
 
 ### Added

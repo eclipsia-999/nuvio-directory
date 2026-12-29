@@ -1,6 +1,6 @@
 # Codebase Map
 
-Technical reference for `nuvio-directory` v1.6.0.
+Technical reference for `nuvio-directory` v1.7.0.
 
 ## System Overview
 
@@ -80,6 +80,7 @@ src/
       AdminLogin.astro                 Calm centered token login form with show/hide toggle
       AnalyticsView.astro              7d/30d SVG chart, KPI grid, countries, top entries, and type split
       AnnouncementsView.astro          Flat banner composer, live preview, and hairline banner list
+      DevelopersView.astro             Developer account creation, slug assignment, one-time password reveal, confirm sheet
       EntriesView.astro                Underline tabs, search bar, reorderable entry list, and sheets
       EntryActionSheet.astro           Native bottom action sheet for mobile row lifecycle and reorder controls
       EntryModal.astro                 Bottom-sheet/dialog entry editor plus hold and delete confirmation sheets
@@ -104,6 +105,8 @@ src/
     announcements.ts                   Announcement banners, site settings, and safe public Chrome loader
     catalog.ts                         Schemas, taxonomy alias resolution, sorting, live filtering, DB/JSON loader
     db.ts                              Lazy Neon client, single-flight schema init/seed, rate limits, audit log helpers
+    developer-edits.ts                 Ownership checks, immediate text edits, and queued link changes
+    developers.ts                      Developer accounts, scrypt password hashing, and hashed DB sessions
     discord.ts                         Hardened Discord webhook delivery with forum auto-threading and embed sanitization
     duplicates.ts                      Normalized URL matching and duplicate/clone detection for submission review
     entries-db.ts                      Entries table mapping, CRUD, live catalog query, and concurrent syncAllEntries
@@ -119,6 +122,7 @@ src/
 
   pages/
     404.astro                          Custom 404 page
+    developer.astro                    Developer sign-in and listing edit portal (SSR, no-store, noindex)
     guide.astro                        Build comparison, setup steps, and FAQPage/HowTo JSON-LD
     index.astro                        Main directory homepage (SSR, edge-cached)
     robots.txt.ts                      Prerendered robots.txt pointing to sitemap.xml
@@ -128,6 +132,8 @@ src/
       index.astro                      HTTP add-on hub (SSR, edge-cached)
       [slug].astro                     HTTP add-on detail page
     api/
+      developer/
+        [action].ts                    POST /api/developer/{login,logout,save,password} (CSRF, rate limits, 16 KB cap)
       submissions.ts                   POST /api/submissions handler (CSRF, 16 KB cap, honeypot, cooldown, dedupe)
       t.ts                             POST /api/t silent analytics beacon (cached slugs, IP cap, bot skip, 204)
     languages/
@@ -142,6 +148,7 @@ src/
 
   scripts/
     admin.ts                           Admin bootstrap (theme, drawer, dialog exit fallback, GET prefetch, login/logout)
+    admin-developers.ts                Developer account creation, slug updates, confirm sheet, and credential copy
     admin-entries.ts                   Entries filtering, search, row/action-sheet controls, hold/delete dialogs
     admin-entry-form.ts                Entry modal state, manifest/setup probing, language chips, and save handler
     admin-ops.ts                       Sync all, announcement editor/preview, site settings, webhook test, revoke sessions
@@ -150,6 +157,7 @@ src/
     admin-reorder.ts                   Pointer Events drag-and-drop, keyboard reordering, auto-scroll, optimistic save
     admin-reorder-dom.ts               DOM move helper (moveBefore/before fallback), drop-target finder, FLIP animation
     client.ts                          Shared client helpers (HTTPS check re-export and clipboard copy)
+    developer.ts                       Developer portal sign-in, listing edit, and password change handlers
     directory.ts                       Public theme toggle, image fallback, beacon, banner dismiss, filters/sort/shortcuts
     lang-input.ts                      Reusable custom language chip controller for /submit and Admin entry modal
     mobile-nav.ts                      Top-level public mobile navigation panel anchored beneath visible sticky header
@@ -181,6 +189,8 @@ Tables created idempotently in `src/lib/db.ts`:
 - `auth_rate_limits` (`key_hash` PK, index `idx_auth_rate_limits_reset` on `(reset_at)`)
 - `audit_logs` (`id` BIGSERIAL PK, index `idx_audit_logs_created` on `(created_at DESC)`)
 - `admin_sessions` (`token_hash` PK, index `idx_admin_sessions_expires` on `(expires_at)`)
+- `developers` (`id` BIGSERIAL PK, unique `username`, scrypt `password_hash`, `slugs` JSONB, `disabled` BOOLEAN)
+- `developer_sessions` (`token_hash` PK, indexes `idx_developer_sessions_dev` on `(developer_id)` and `idx_developer_sessions_expires` on `(expires_at)`)
 - `announcements` (`id` BIGSERIAL PK, `tone` CHECK in `'info' | 'update' | 'warning'`)
 - `site_settings` (`key` PK)
 

@@ -12,6 +12,10 @@ Live site: https://nuvio-plugin-library.vercel.app
 - Private admin console mounted behind `ADMIN_PATH` with drag-and-drop entry reordering, duplicate review badges, submissions, banners, country analytics, backups, manifest sync, and session revocation.
 - Strict CSP (`script-src 'self'`, `style-src 'self'`), CSRF origin checks, SSRF-guarded manifest probing, and automatic fallback to `data/catalog.json` when no database is configured.
 
+## Developer Accounts
+
+In the admin console open **Developers**, create a username and assign the entry slugs they own. Share the one-time password so they can sign in at `/developer/`. Description, notes, languages, and setup note update immediately; link changes go to **Submissions** for approval.
+
 ## Quick Start
 
 ```bash
@@ -42,4 +46,4 @@ npm run sync  # Probe catalog endpoints from the CLI (pass --dry-run to preview)
 
 - [HANDOVER.md](./HANDOVER.md) — plain-English setup and day-to-day owner guide.
 - [MAP.md](./MAP.md) — architecture, request flow, exact file map, and data model.
-- [CHANGELOG.md](./CHANGELOG.md) — version history from `0.1.0` to `1.2.0`.
+- [CHANGELOG.md](./CHANGELOG.md) — version history from `0.1.0` to `1.7.0`.
