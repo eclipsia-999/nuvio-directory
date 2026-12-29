@@ -1,0 +1,10 @@
+---
+import Layout from '../layouts/Layout.astro';
+import NotFound from '../components/NotFound.astro';
+
+export const prerender = true;
+---
+
+<Layout title="Page Not Found — nuvio Directory" description="The requested page could not be found in the Nuvio Community Directory." noindex={true} is404={true}>
+  <NotFound />
+</Layout>

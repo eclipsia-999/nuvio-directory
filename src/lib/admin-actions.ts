@@ -1,0 +1,149 @@
+import { z } from 'zod';
+import { getTaxonomy, resolveLanguages, stripAdminFields, VisibilitySchema, type AdminEntry, type Visibility } from './catalog.ts';
+import { logAudit } from './db.ts';
+import { deleteEntry, getAdminEntry, setEntryVisibility, upsertEntry } from './entries-db.ts';
+import { mergeWithLkg, probeEndpoint } from './probe.ts';
+import { getSubmission, slugify, updateSubmissionStatus } from './submissions.ts';
+import { isSafePublicHttpsUrl } from './url.ts';
+
+const safeOptUrl = z.string().trim().optional().default('').refine(
+  (u) => !u || isSafePublicHttpsUrl(u),
+  'URL must be a valid public https:// address.',
+);
+
+const AdminEntryPayloadSchema = z.object({
+  slug: z.string().trim().toLowerCase().regex(/^[a-z0-9-]+$/, 'Slug may only contain lowercase letters, numbers, and hyphens.'),
+  kind: z.enum(['plugin', 'addon']),
+  name: z.string().trim().min(1).max(80),
+  author: z.string().trim().min(1).max(80),
+  description: z.string().trim().max(300).optional().default(''),
+  notes: z.string().trim().max(1000).optional().default(''),
+  languages: z.array(z.string().trim().min(1)).min(1),
+  requiresConfig: z.boolean().optional().default(false),
+  manifestUrl: safeOptUrl,
+  configureUrl: safeOptUrl,
+  configNote: z.string().trim().max(160).optional().default(''),
+  openSource: z.boolean().optional().default(false),
+  repoUrl: safeOptUrl,
+  license: z.string().trim().max(40).optional().default(''),
+  websiteUrl: safeOptUrl,
+  iconUrl: safeOptUrl,
+  addonId: z.string().trim().max(120).optional().default(''),
+  version: z.string().trim().max(40).optional().default(''),
+  types: z.array(z.string().trim().min(1)).optional().default([]),
+  resources: z.array(z.string().trim().min(1)).optional().default([]),
+  scrapers: z.array(z.object({ name: z.string().min(1), icon: safeOptUrl.optional() })).optional().default([]),
+  visibility: VisibilitySchema.default('live'),
+  adminNote: z.string().trim().max(500).optional().default(''),
+  order: z.number().int().min(0).max(9999).default(100),
+  status: z.enum(['verified', 'stale', 'offline']).optional(),
+}).superRefine((v, ctx) => {
+  if (v.requiresConfig && !v.configureUrl) ctx.addIssue({ code: 'custom', message: 'Configuration URL required.' });
+  else if (!v.requiresConfig && !v.manifestUrl) ctx.addIssue({ code: 'custom', message: 'Manifest URL required.' });
+});
+
+export async function saveAdminEntry(raw: unknown): Promise<AdminEntry> {
+  const data = AdminEntryPayloadSchema.parse(raw);
+  const existing = await getAdminEntry(data.slug);
+  const nowIso = new Date().toISOString();
+  const langs = resolveLanguages(data.languages, getTaxonomy()).map((l) => l.slug);
+  const base = {
+    slug: data.slug,
+    name: data.name,
+    author: data.author,
+    description: data.description || undefined,
+    notes: data.notes || undefined,
+    languages: langs.length ? langs : ['multi'],
+    contentTypes: existing?.contentTypes ?? [],
+    accessModel: existing?.accessModel ?? [],
+    order: data.order,
+    status: data.status ?? existing?.status ?? 'verified',
+    visibility: data.visibility,
+    adminNote: data.adminNote || undefined,
+    lastVerifiedAt: existing?.lastVerifiedAt ?? nowIso,
+    requiresConfig: data.requiresConfig || undefined,
+    manifestUrl: data.requiresConfig ? undefined : (data.manifestUrl || undefined),
+    configureUrl: data.requiresConfig ? (data.configureUrl || undefined) : undefined,
+    configNote: data.requiresConfig ? (data.configNote || undefined) : undefined,
+    openSource: data.openSource || undefined,
+    repoUrl: data.repoUrl || undefined,
+    license: data.license || undefined,
+    iconUrl: data.iconUrl || undefined,
+  };
+  const entry: AdminEntry = data.kind === 'plugin'
+    ? {
+        ...base,
+        kind: 'plugin',
+        scrapers: data.scrapers.map((s) => (s.icon ? { name: s.name, icon: s.icon } : { name: s.name })),
+      }
+    : {
+        ...base,
+        kind: 'addon',
+        addonId: data.addonId || (existing?.kind === 'addon' ? existing.addonId : `addon.${data.slug}`),
+        version: data.version || (existing?.kind === 'addon' ? existing.version : '0.0.0'),
+        types: data.types.length ? data.types : (existing?.kind === 'addon' ? existing.types : []),
+        resources: data.resources.length ? data.resources : (existing?.kind === 'addon' ? existing.resources : []),
+        websiteUrl: data.websiteUrl || undefined,
+      };
+  const saved = await upsertEntry(entry);
+  await logAudit(existing ? 'entry_update' : 'entry_create', saved.slug, `${saved.kind} (${saved.visibility})`);
+  return saved;
+}
+
+export async function changeEntryVisibility(slug: string, visibility: Visibility, adminNote?: string): Promise<AdminEntry | null> {
+  const updated = await setEntryVisibility(slug, visibility, adminNote);
+  if (updated) await logAudit(`entry_${visibility}`, slug, adminNote || undefined);
+  return updated;
+}
+
+export async function removeEntry(slug: string): Promise<boolean> {
+  const ok = await deleteEntry(slug);
+  if (ok) await logAudit('entry_remove', slug);
+  return ok;
+}
+
+export async function reviewSubmissionAction(
+  id: number,
+  decision: 'approve_live' | 'approve_hold' | 'reject',
+  reviewNote?: string,
+): Promise<{ ok: boolean; status: number; error?: string; slug?: string }> {
+  const sub = await getSubmission(id);
+  if (!sub) return { ok: false, status: 404, error: 'Submission not found.' };
+  if (sub.status !== 'pending') return { ok: false, status: 409, error: 'Submission already reviewed.' };
+
+  if (decision === 'reject') {
+    await updateSubmissionStatus(id, 'rejected', reviewNote);
+    await logAudit('submission_reject', `#${id}:${sub.name}`, reviewNote);
+    return { ok: true, status: 200 };
+  }
+
+  const p = sub.payload;
+  const targetSlug = sub.mode === 'update' && sub.targetSlug ? sub.targetSlug : slugify(sub.name);
+  const existing = await getAdminEntry(targetSlug);
+  const probeUrl = p.requiresConfig ? p.configureUrl : p.manifestUrl;
+  const probe = probeUrl
+    ? await probeEndpoint(sub.kind, probeUrl, Boolean(p.requiresConfig))
+    : { ok: false, parsed: null, configReachable: false };
+  const merged = mergeWithLkg(existing ? stripAdminFields(existing) : undefined, {
+    kind: sub.kind, slug: targetSlug, name: sub.name, author: p.author || 'Community',
+    languages: p.languages?.length ? p.languages : ['multi'],
+    manifestUrl: p.requiresConfig ? undefined : (p.manifestUrl || undefined),
+    requiresConfig: Boolean(p.requiresConfig),
+    configureUrl: p.requiresConfig ? (p.configureUrl || undefined) : undefined,
+    configNote: p.requiresConfig ? (p.configNote || undefined) : undefined,
+    openSource: Boolean(p.openSource), repoUrl: p.repoUrl || undefined, license: p.license || undefined,
+    description: p.description || undefined, iconUrl: p.iconUrl || undefined, websiteUrl: p.websiteUrl || undefined,
+  }, probe.parsed, new Date().toISOString(), probe.configReachable);
+  const visibility: Visibility = decision === 'approve_live' ? 'live' : 'held';
+  await upsertEntry({
+    ...merged,
+    visibility,
+    adminNote: visibility === 'held' ? (reviewNote || 'Approved from submission queue on hold.') : undefined,
+    notes: p.notes || existing?.notes,
+    contentTypes: p.contentTypes ?? existing?.contentTypes ?? [],
+    accessModel: p.accessModel ?? existing?.accessModel ?? [],
+  });
+  await updateSubmissionStatus(id, 'approved', reviewNote);
+  await logAudit(decision === 'approve_live' ? 'submission_approve_live' : 'submission_approve_hold', targetSlug, `#${id} ${sub.name}`);
+  return { ok: true, status: 200, slug: targetSlug };
+}

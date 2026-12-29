@@ -1,0 +1,27 @@
+{
+  "name": "nuvio-directory",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "test": "vitest run",
+    "sync": "node --experimental-strip-types scripts/sync.ts"
+  },
+  "dependencies": {
+    "@astrojs/vercel": "^8.2.11",
+    "@fontsource-variable/inter": "^6.0.1",
+    "@fontsource-variable/jetbrains-mono": "^6.0.1",
+    "@neondatabase/serverless": "^1.2.2",
+    "@tailwindcss/vite": "^4.1.0",
+    "astro": "^5.7.0",
+    "tailwindcss": "^4.1.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "vitest": "^3.1.0"
+  }
+}

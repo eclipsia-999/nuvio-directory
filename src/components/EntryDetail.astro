@@ -1,0 +1,180 @@
+---
+import CopyButton from './CopyButton.astro';
+import EntryAvatar from './EntryAvatar.astro';
+import EntryCard from './EntryCard.astro';
+import EntrySidebar from './EntrySidebar.astro';
+import Icons from './Icons.astro';
+import { entryStatusMeta, entrySummary, getRelatedEntries, getTaxonomy, resolveLanguage, type CatalogEntry } from '../lib/catalog';
+
+interface Props { entry: CatalogEntry; pool?: CatalogEntry[]; }
+
+const { entry, pool } = Astro.props;
+const isPlugin = entry.kind === 'plugin';
+const taxonomy = getTaxonomy();
+const langRefs = entry.languages.map((slug) => resolveLanguage(slug, taxonomy));
+const status = entryStatusMeta(entry.status);
+const related = getRelatedEntries(entry, 3, pool);
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).replace(/_/g, ' ');
+const cleanName = (s: string) => s.trim().replace(/\.+$/, '');
+const shortDate = new Date(entry.lastVerifiedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+const linkUrl = entry.requiresConfig ? entry.configureUrl : entry.manifestUrl;
+const shownScrapers = isPlugin ? entry.scrapers.slice(0, 12) : [];
+const extraScrapers = isPlugin ? entry.scrapers.slice(12) : [];
+const steps = isPlugin
+  ? [['Copy Link', 'above or in the sidebar.'], ['Settings → Plugins → Add Provider', ''], ['Save', ', then enable the sources you want.']]
+  : [['Copy Link', 'above or in the sidebar.'], ['Settings → Addons', ''], ['Install', '.']];
+---
+
+<article class="mx-auto max-w-6xl px-4 pt-6 sm:px-6 sm:pt-10" data-detail-slug={entry.slug}>
+  <a href={isPlugin ? '/' : '/addons/'} class="inline-flex min-h-[44px] items-center gap-1 text-[13px] font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] sm:min-h-0">
+    <Icons name="chevron-left" size={15} /><span>{isPlugin ? 'Directory' : 'Add-ons'}</span>
+  </a>
+
+  <div class="mt-4 grid grid-cols-1 items-start gap-7 sm:mt-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-10">
+    <div class="min-w-0 space-y-7">
+      <header class="space-y-4">
+        <div class="flex items-center gap-4">
+          <EntryAvatar src={entry.iconUrl} name={entry.name} size="lg" />
+          <div class="min-w-0 flex-1">
+            <h1 class="truncate text-[24px] font-semibold leading-tight tracking-[-0.03em] text-[var(--text-primary)] sm:text-[32px]">{entry.name}</h1>
+            <p class="mt-1 truncate text-[13.5px] text-[var(--text-secondary)]">{entry.author} · {isPlugin ? 'JS Plugin' : 'HTTP Add-on'}</p>
+          </div>
+        </div>
+
+        <p class="max-w-2xl text-[15px] leading-[1.6] text-[var(--text-secondary)]">{entrySummary(entry)}</p>
+
+        <div class="space-y-3 lg:hidden">
+          {entry.requiresConfig && entry.configureUrl ? (
+            <a href={entry.configureUrl} data-cfg={entry.slug} target="_blank" rel="noopener noreferrer" class="hero-cta-primary inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full bg-[var(--cta-bg)] px-5 text-[14px] font-semibold text-[var(--cta-text)]">
+              <span>Configure</span><Icons name="arrow-up-right" size={14} />
+            </a>
+          ) : entry.manifestUrl && (
+            <div class="w-full [&>span]:w-full [&_button]:h-11 [&_button]:w-full [&_button]:font-semibold"><CopyButton value={entry.manifestUrl} slug={entry.slug} label="Copy Link" ariaLabel={`Copy link for ${entry.name}`} variant="cta" /></div>
+          )}
+
+          <dl class="surface-card grid grid-cols-4 divide-x divide-[var(--divider)] rounded-2xl py-3 text-center">
+            <div class="px-1.5">
+              <dt class="micro-label text-[9.5px]">Status</dt>
+              <dd class={`mt-1 inline-flex items-center justify-center gap-1 text-[12px] font-semibold ${status.text}`}>
+                <span class={`inline-block h-1.5 w-1.5 rounded-full ${status.dot}`} aria-hidden="true"></span><span>{status.label}</span>
+              </dd>
+            </div>
+            <div class="px-1.5">
+              <dt class="micro-label text-[9.5px]">{isPlugin ? 'Sources' : 'Version'}</dt>
+              <dd class="mt-1 font-mono text-[12px] font-semibold tabular-nums text-[var(--text-primary)]">{entry.kind === 'plugin' ? entry.scrapers.length : `v${entry.version}`}</dd>
+            </div>
+            <div class="px-1.5">
+              <dt class="micro-label text-[9.5px]">Language</dt>
+              <dd class="mt-1 truncate text-[12px] font-semibold text-[var(--text-primary)]">{langRefs[0]?.label.replace(' (BR)', '').replace('-language', '') ?? 'Multi'}</dd>
+            </div>
+            <div class="px-1.5">
+              <dt class="micro-label text-[9.5px]">Checked</dt>
+              <dd class="mt-1 font-mono text-[11.5px] font-medium tabular-nums text-[var(--text-primary)]">{shortDate}</dd>
+            </div>
+          </dl>
+
+          {linkUrl && (
+            <details class="surface-card group rounded-2xl px-4">
+              <summary class="flex min-h-[42px] cursor-pointer list-none items-center justify-between gap-2 text-[12.5px] font-medium text-[var(--text-secondary)]">
+                <span>{entry.requiresConfig ? 'View configuration URL' : 'View manifest URL'}</span>
+                <Icons name="chevron-right" size={14} class="transition-transform group-open:rotate-90" />
+              </summary>
+              <div class="space-y-2 pb-3.5">
+                <code class="block select-all break-all rounded-xl bg-[var(--bg-sunken)] px-3 py-2 font-mono text-[11.5px] text-[var(--text-primary)]">{linkUrl}</code>
+                {entry.repoUrl && (
+                  <a href={entry.repoUrl} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-primary)]"><Icons name="github" size={13} /><span>View source repository</span><Icons name="arrow-up-right" size={12} /></a>
+                )}
+              </div>
+            </details>
+          )}
+        </div>
+      </header>
+
+      {isPlugin ? (
+        <section>
+          <div class="mb-2.5 flex items-baseline justify-between px-0.5">
+            <h2 class="micro-label">Sources</h2>
+            <span class="font-mono text-xs tabular-nums text-[var(--text-tertiary)]">{entry.scrapers.length}</span>
+          </div>
+          {entry.scrapers.length > 0 ? (
+            <div class="surface-card overflow-hidden rounded-2xl">
+              <ul class="grid grid-cols-2 gap-x-5 gap-y-3 px-4 py-4 sm:grid-cols-3 sm:px-5 sm:py-5">
+                {shownScrapers.map((s) => (
+                  <li class="flex min-w-0 items-center gap-2 text-[13px] font-medium text-[var(--text-primary)]">
+                    {s.icon && (
+                      <img src={s.icon} alt="" width="16" height="16" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-img-fallback class="h-4 w-4 shrink-0 rounded-[4px] object-cover" />
+                    )}
+                    <span class="truncate">{cleanName(s.name)}</span>
+                  </li>
+                ))}
+              </ul>
+              {extraScrapers.length > 0 && (
+                <details class="group border-t border-[var(--divider)]">
+                  <summary class="flex min-h-[44px] cursor-pointer list-none items-center justify-center gap-1.5 text-[13px] font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]">
+                    <span class="group-open:hidden">Show all {entry.scrapers.length} sources</span>
+                    <span class="hidden group-open:inline">Show fewer</span>
+                    <Icons name="chevron-right" size={14} class="rotate-90 transition-transform group-open:-rotate-90" />
+                  </summary>
+                  <ul class="grid grid-cols-2 gap-x-5 gap-y-3 border-t border-[var(--divider)] px-4 py-4 sm:grid-cols-3 sm:px-5 sm:py-5">
+                    {extraScrapers.map((s) => (
+                      <li class="flex min-w-0 items-center gap-2 text-[13px] font-medium text-[var(--text-primary)]">
+                        {s.icon && (
+                          <img src={s.icon} alt="" width="16" height="16" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-img-fallback class="h-4 w-4 shrink-0 rounded-[4px] object-cover" />
+                        )}
+                        <span class="truncate">{cleanName(s.name)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              )}
+            </div>
+          ) : (
+            <p class="surface-card rounded-2xl p-5 text-[13.5px] text-[var(--text-secondary)]">No working sources responded on the last check.</p>
+          )}
+        </section>
+      ) : (
+        <section>
+          <h2 class="micro-label mb-2.5 px-0.5">Details</h2>
+          <dl class="surface-card divide-y divide-[var(--divider)] rounded-2xl px-4 text-[13.5px]">
+            {[
+              ['Includes', entry.resources.map(cap).join(', ') || 'None', 'font-medium text-[var(--text-primary)]'],
+              ['Supports', entry.types.map(cap).join(', ') || 'None', 'font-medium text-[var(--text-primary)]'],
+              ['Add-on ID', entry.addonId, 'break-all font-mono text-xs text-[var(--text-tertiary)]'],
+            ].map(([label, value, cls]) => (
+              <div class="flex items-center justify-between gap-4 py-3.5">
+                <dt class="text-[var(--text-secondary)]">{label}</dt>
+                <dd class={`text-right ${cls}`}>{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
+
+      <section>
+        <h2 class="micro-label mb-2.5 px-0.5">Install steps</h2>
+        <ol class="surface-card divide-y divide-[var(--divider)] rounded-2xl px-4 sm:grid sm:grid-cols-3 sm:divide-y-0 sm:divide-x sm:px-0">
+          {steps.map(([bold, tail], i) => (
+            <li class="flex items-start gap-3 py-3.5 text-[13px] leading-relaxed text-[var(--text-secondary)] sm:flex-col sm:gap-2 sm:p-4">
+              <span class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--bg-elevated)] font-mono text-[11px] font-medium text-[var(--text-primary)]">{i + 1}</span>
+              <p>
+                {i === 0 ? 'Tap ' : i === 1 ? 'Open ' : isPlugin ? 'Paste, tap ' : 'Paste the link and tap '}
+                <strong class="font-medium text-[var(--text-primary)]">{bold}</strong>{tail ? (tail.startsWith('.') || tail.startsWith(',') ? tail : ` ${tail}`) : i === 1 ? '.' : ''}
+              </p>
+            </li>
+          ))}
+        </ol>
+      </section>
+    </div>
+
+    <EntrySidebar entry={entry} langRefs={langRefs} />
+  </div>
+
+  {related.length > 0 && (
+    <section class="mt-12 border-t border-[var(--divider)] pt-8">
+      <h2 class="micro-label mb-4">More in {langRefs[0]?.label ?? 'Multi-language'}</h2>
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {related.map((item) => <EntryCard entry={item} />)}
+      </div>
+    </section>
+  )}
+</article>

@@ -1,0 +1,154 @@
+{
+  "languages": [
+    {
+      "slug": "multi",
+      "label": "Multi-language",
+      "aliases": [
+        "multi",
+        "multi-language",
+        "multi language",
+        "multilang",
+        "multilingual",
+        "international",
+        "global",
+        "all"
+      ]
+    },
+    {
+      "slug": "en",
+      "label": "English",
+      "aliases": [
+        "en",
+        "eng",
+        "en-us",
+        "en-gb",
+        "english"
+      ]
+    },
+    {
+      "slug": "pt-br",
+      "label": "Portuguese (BR)",
+      "aliases": [
+        "pt-br",
+        "pt_br",
+        "ptbr",
+        "brazilian portuguese",
+        "portuguese (br)",
+        "portuguese br",
+        "br",
+        "portuguese"
+      ]
+    },
+    {
+      "slug": "ar",
+      "label": "Arabic",
+      "aliases": [
+        "ar",
+        "ara",
+        "arabic",
+        "ar-eg",
+        "ar-sa"
+      ]
+    },
+    {
+      "slug": "tr",
+      "label": "Turkish",
+      "aliases": [
+        "tr",
+        "tur",
+        "turkish",
+        "tr-tr",
+        "turkce"
+      ]
+    },
+    {
+      "slug": "hi",
+      "label": "Hindi",
+      "aliases": [
+        "hi",
+        "hin",
+        "hindi",
+        "indian",
+        "hi-in"
+      ]
+    },
+    {
+      "slug": "es",
+      "label": "Spanish",
+      "aliases": [
+        "es",
+        "spa",
+        "spanish",
+        "es-es",
+        "es-mx",
+        "latino",
+        "castellano"
+      ]
+    },
+    {
+      "slug": "fr",
+      "label": "French",
+      "aliases": [
+        "fr",
+        "fra",
+        "french",
+        "fr-fr",
+        "vf",
+        "vostfr"
+      ]
+    },
+    {
+      "slug": "id",
+      "label": "Indonesian",
+      "aliases": [
+        "id",
+        "ind",
+        "indonesian",
+        "bahasa",
+        "id-id"
+      ]
+    },
+    {
+      "slug": "de",
+      "label": "German",
+      "aliases": [
+        "de",
+        "deu",
+        "german",
+        "deutsch",
+        "de-de"
+      ]
+    },
+    {
+      "slug": "pl",
+      "label": "Polish",
+      "aliases": [
+        "pl",
+        "pol",
+        "polish",
+        "pl-pl"
+      ]
+    },
+    {
+      "slug": "it",
+      "label": "Italian",
+      "aliases": [
+        "it",
+        "ita",
+        "italian",
+        "italiano",
+        "it-it"
+      ]
+    },
+    {
+      "slug": "ta",
+      "label": "Tamil",
+      "aliases": [
+        "ta",
+        "tam",
+        "tamil",
+        "ta-in"
+      ]
+    }
+  ]
+}

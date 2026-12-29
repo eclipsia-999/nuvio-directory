@@ -1,0 +1,50 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import EntryCard from '../../components/EntryCard.astro';
+import Icons from '../../components/Icons.astro';
+import NotFound from '../../components/NotFound.astro';
+import { loadPublicChrome } from '../../lib/announcements';
+import { getLanguageBuckets, loadPublicEntries } from '../../lib/catalog';
+import { breadcrumbJsonLd, isIndexableLanguage, itemListJsonLd } from '../../lib/seo';
+import { EDGE_CACHE_CONTROL, siteBase } from '../../lib/site';
+
+export const prerender = false;
+
+const [entries, chrome] = await Promise.all([loadPublicEntries(), loadPublicChrome()]);
+const bucket = getLanguageBuckets(entries).find((b) => b.slug === Astro.params.lang);
+if (!bucket) {
+  Astro.response.status = 404;
+  Astro.response.headers.set('Cache-Control', 'no-store');
+} else {
+  Astro.response.headers.set('CDN-Cache-Control', EDGE_CACHE_CONTROL);
+  Astro.response.headers.set('Cache-Control', 'public, max-age=0, s-maxage=60, stale-while-revalidate=600');
+}
+const site = siteBase(Astro.site);
+const description = bucket ? `${bucket.entries.length} Nuvio community JS plugins and HTTP add-ons tagged ${bucket.label}.` : '';
+---
+
+{bucket ? (
+  <Layout
+    title={`${bucket.label} — nuvio Directory`}
+    description={description}
+    noindex={!isIndexableLanguage(bucket.entries.length)}
+    banner={chrome.banner}
+    settings={chrome.settings}
+    jsonLd={[itemListJsonLd(`${bucket.label} Nuvio entries`, bucket.entries, site), breadcrumbJsonLd([{ name: 'Directory', path: '/' }, { name: bucket.label, path: `/languages/${bucket.slug}/` }], site)]}
+  >
+    <section class="mx-auto max-w-6xl px-4 pb-6 pt-8 sm:px-6 sm:pt-12">
+      <a href="/" class="inline-flex items-center gap-0.5 text-[13px] font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"><Icons name="chevron-left" size={15} /><span>Directory</span></a>
+      <h1 class="mt-4 text-2xl font-semibold tracking-[-0.025em] text-[var(--text-primary)] sm:text-3xl">{bucket.label}</h1>
+      <p class="mt-1.5 font-mono text-xs tabular-nums text-[var(--text-secondary)]">{bucket.entries.length} {bucket.entries.length === 1 ? 'entry' : 'entries'}</p>
+    </section>
+
+    <section class="mx-auto max-w-6xl px-4 sm:px-6">
+      <p class="micro-label mb-3">Entries</p>
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">{bucket.entries.map((entry) => <EntryCard entry={entry} />)}</div>
+    </section>
+  </Layout>
+) : (
+  <Layout title="Page Not Found — nuvio Directory" description="The requested language page could not be found." noindex={true} is404={true} banner={chrome.banner} settings={chrome.settings}>
+    <NotFound />
+  </Layout>
+)}

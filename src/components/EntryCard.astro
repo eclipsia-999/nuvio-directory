@@ -1,0 +1,74 @@
+---
+import CopyButton from './CopyButton.astro';
+import EntryAvatar from './EntryAvatar.astro';
+import Icons from './Icons.astro';
+import { entryPath, entryStatusMeta, entrySummary, getTaxonomy, resolveLanguage, statusRank, type CatalogEntry } from '../lib/catalog';
+
+interface Props { entry: CatalogEntry; }
+
+const { entry } = Astro.props;
+const isPlugin = entry.kind === 'plugin';
+const taxonomy = getTaxonomy();
+const langRefs = entry.languages.map((slug) => resolveLanguage(slug, taxonomy));
+const status = entryStatusMeta(entry.status);
+const summary = entrySummary(entry);
+const searchText = [
+  entry.name, entry.author, summary, entry.openSource ? 'open source' : '', entry.requiresConfig ? 'configure' : '',
+  ...(entry.tags ?? []),
+  ...langRefs.map((l) => l.label),
+  ...(isPlugin ? entry.scrapers.map((s) => s.name) : [...entry.resources, ...entry.types]),
+].join(' ').toLowerCase();
+const icons = isPlugin ? entry.scrapers.filter((s): s is { name: string; icon: string } => Boolean(s.icon)).slice(0, 4) : [];
+const ossCls = 'hidden shrink-0 items-center rounded-full bg-[var(--bg-elevated)] px-2 py-0.5 text-[11px] text-[var(--text-secondary)] sm:inline-flex';
+---
+
+<article
+  class="surface-card surface-card-hover group flex flex-col rounded-2xl p-4 sm:p-5"
+  data-entry data-kind={entry.kind} data-status={String(statusRank(entry.status))} data-name={entry.name.toLowerCase()}
+  data-order={String(entry.order)} data-scrapers={String(isPlugin ? entry.scrapers.length : 0)}
+  data-verified={entry.lastVerifiedAt} data-langs={entry.languages.join(',')} data-search={searchText}
+>
+  <div class="flex items-start justify-between gap-3">
+    <div class="flex min-w-0 flex-1 items-center gap-3">
+      <EntryAvatar src={entry.iconUrl} name={entry.name} size="md" />
+      <div class="min-w-0 flex-1">
+        <h2 class="truncate text-[15px] font-semibold tracking-[-0.015em] text-[var(--text-primary)]"><a href={entryPath(entry)} class="card-link">{entry.name}</a></h2>
+        <p class="mt-0.5 truncate text-[13px] text-[var(--text-secondary)]">{entry.author} · {langRefs[0]?.label ?? 'Multi-language'}</p>
+      </div>
+    </div>
+    <div class="shrink-0 pt-0.5">
+      {entry.requiresConfig && entry.configureUrl ? (
+        <a href={entry.configureUrl} data-cfg={entry.slug} target="_blank" rel="noopener noreferrer" aria-label={`Configure ${entry.name}`} class="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 text-[13px] font-medium whitespace-nowrap text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-control)] sm:h-8 sm:min-h-0">
+          <span>Configure</span><Icons name="arrow-up-right" size={12} />
+        </a>
+      ) : entry.manifestUrl && <CopyButton value={entry.manifestUrl} slug={entry.slug} ariaLabel={`Copy manifest URL for ${entry.name}`} />}
+    </div>
+  </div>
+
+  <p class="mt-3 line-clamp-2 text-[13px] leading-[1.55] text-[var(--text-secondary)]">{summary}</p>
+
+  <div class="mt-auto pt-4">
+    <div class="flex items-center justify-between gap-2 border-t border-[var(--divider)] pt-3 text-xs text-[var(--text-secondary)]">
+      <div class="flex min-w-0 items-center gap-2">
+        <span class={`inline-block h-1.5 w-1.5 shrink-0 rounded-full ${status.dot}`} title={status.label} role="img" aria-label={status.label}></span>
+        {entry.status !== 'verified' && <span class={`shrink-0 text-[11px] font-medium ${status.text}`}>{status.label}</span>}
+        {isPlugin ? (
+          <div class="flex min-w-0 items-center gap-2">
+            {icons.length > 0 && (
+              <div class="scraper-stack flex shrink-0 items-center -space-x-1" aria-hidden="true">
+                {icons.map((s) => <img src={s.icon} alt="" width="18" height="18" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-img-fallback class="h-[18px] w-[18px] rounded-full bg-[var(--bg-elevated)] object-cover ring-2 ring-[var(--bg-surface)]" />)}
+              </div>
+            )}
+            <span class="truncate font-mono tabular-nums">{entry.scrapers.length} {entry.scrapers.length === 1 ? 'scraper' : 'scrapers'}</span>
+          </div>
+        ) : (
+          <div class="flex min-w-0 items-center gap-1.5 font-mono tabular-nums"><Icons name="globe" size={13} class="shrink-0 text-[var(--text-tertiary)]" /><span class="truncate">v{entry.version}</span></div>
+        )}
+        {entry.openSource && (entry.repoUrl ? <a href={entry.repoUrl} target="_blank" rel="noopener noreferrer" class={`${ossCls} transition-colors hover:text-[var(--text-primary)]`}>OSS</a> : <span class={ossCls}>OSS</span>)}
+      </div>
+      <span class="inline-flex shrink-0 items-center gap-0.5 text-xs text-[var(--text-tertiary)] transition-colors group-hover:text-[var(--text-primary)]" aria-hidden="true">
+        <span>{isPlugin ? 'Direct Build' : 'All Platforms'}</span><Icons name="chevron-right" size={13} />
+      </span>
+    </div>
+  </div>
+</article>

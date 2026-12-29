@@ -1,0 +1,93 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import AdminLogin from '../../components/admin/AdminLogin.astro';
+import EntriesView from '../../components/admin/EntriesView.astro';
+import SubmissionsView from '../../components/admin/SubmissionsView.astro';
+import AnnouncementsView from '../../components/admin/AnnouncementsView.astro';
+import AnalyticsView from '../../components/admin/AnalyticsView.astro';
+import SystemView from '../../components/admin/SystemView.astro';
+import { authorizeAdminPortal, countActiveDbSessions, noStoreHeaders, notFoundResponse } from '../../lib/admin-auth';
+import { getAnalyticsSummary } from '../../lib/analytics';
+import { DEFAULT_SITE_SETTINGS, getSiteSettings, listAnnouncements, type AnnouncementRow, type SiteSettings } from '../../lib/announcements';
+import { getEntries, type AdminEntry } from '../../lib/catalog';
+import { hasDatabase, listAuditLogs, type AuditLogRow } from '../../lib/db';
+import { listAdminEntries } from '../../lib/entries-db';
+import { countPendingSubmissions, listSubmissions, type SubmissionRecord } from '../../lib/submissions';
+import { siteBase } from '../../lib/site';
+
+export const prerender = false;
+
+const section = Astro.params.section ?? '';
+const SECTIONS = ['entries', 'submissions', 'announcements', 'analytics', 'system'] as const;
+type Section = (typeof SECTIONS)[number];
+if (!SECTIONS.includes(section as Section)) return notFoundResponse();
+
+const auth = await authorizeAdminPortal(Astro.params.portal, Astro.request);
+if (!auth.ok) return notFoundResponse();
+
+const headers = noStoreHeaders();
+for (const [k, v] of headers.entries()) Astro.response.headers.set(k, v);
+
+const dbReady = hasDatabase();
+const active = section as Section;
+let pendingCount = 0;
+let entries: AdminEntry[] = [];
+let subs: SubmissionRecord[] = [];
+let banners: AnnouncementRow[] = [];
+let subTab = 'pending';
+let analytics = null;
+let range: 7 | 30 = 7;
+let logs: AuditLogRow[] = [];
+let settings: SiteSettings = { ...DEFAULT_SITE_SETTINGS };
+let activeSessions = 0;
+
+if (auth.authenticated) {
+  const pendingPromise = dbReady ? countPendingSubmissions() : Promise.resolve(0);
+  if (active === 'entries') {
+    [pendingCount, entries] = await Promise.all([
+      pendingPromise,
+      dbReady ? listAdminEntries() : Promise.resolve(getEntries().map((e) => ({ ...e, visibility: 'live' as const, contentTypes: [], accessModel: [] }))),
+    ]);
+  } else if (active === 'submissions') {
+    const q = Astro.url.searchParams.get('status') ?? 'pending';
+    subTab = ['pending', 'approved', 'rejected'].includes(q) ? q : 'pending';
+    [pendingCount, subs] = await Promise.all([pendingPromise, dbReady ? listSubmissions(subTab) : Promise.resolve([])]);
+  } else if (active === 'announcements') {
+    [pendingCount, banners] = await Promise.all([pendingPromise, dbReady ? listAnnouncements() : Promise.resolve([])]);
+  } else if (active === 'analytics') {
+    range = Astro.url.searchParams.get('range') === '30' ? 30 : 7;
+    [pendingCount, analytics] = await Promise.all([pendingPromise, dbReady ? getAnalyticsSummary(range) : Promise.resolve(null)]);
+  } else if (active === 'system') {
+    [pendingCount, entries, logs, settings, activeSessions] = await Promise.all([
+      pendingPromise,
+      dbReady ? listAdminEntries() : Promise.resolve(getEntries().map((e) => ({ ...e, visibility: 'live' as const, contentTypes: [], accessModel: [] }))),
+      dbReady ? listAuditLogs(50) : Promise.resolve([]),
+      getSiteSettings(),
+      countActiveDbSessions(),
+    ]);
+  }
+}
+const titles: Record<Section, string> = { entries: 'Entries', submissions: 'Submissions', announcements: 'Announcements', analytics: 'Analytics', system: 'System' };
+---
+
+<AdminLayout
+  title={auth.authenticated ? `${titles[active]} — nuvio Console` : 'Sign In — nuvio Console'}
+  portal={auth.portal}
+  active={active}
+  pendingCount={pendingCount}
+  authenticated={auth.authenticated}
+>
+  {!auth.authenticated ? (
+    <AdminLogin portal={auth.portal} dbConfigured={dbReady} />
+  ) : active === 'entries' ? (
+    <EntriesView entries={entries} dbReady={dbReady} />
+  ) : active === 'submissions' ? (
+    <SubmissionsView portal={auth.portal} items={subs} tab={subTab} dbReady={dbReady} />
+  ) : active === 'announcements' ? (
+    <AnnouncementsView items={banners} dbReady={dbReady} />
+  ) : active === 'analytics' ? (
+    <AnalyticsView portal={auth.portal} summary={analytics} range={range} dbReady={dbReady} />
+  ) : (
+    <SystemView portal={auth.portal} logs={logs} dbReady={dbReady} entryCount={entries.length} siteUrl={siteBase(Astro.site)} settings={settings} activeSessions={activeSessions} />
+  )}
+</AdminLayout>

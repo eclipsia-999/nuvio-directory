@@ -1,0 +1,124 @@
+---
+import EntryAvatar from '../EntryAvatar.astro';
+import Icons from '../Icons.astro';
+import EntryModal from './EntryModal.astro';
+import { entryStatusMeta, type AdminEntry } from '../../lib/catalog';
+
+interface Props { entries: AdminEntry[]; dbReady: boolean; }
+const { entries, dbReady } = Astro.props;
+const counts = {
+  all: entries.length,
+  live: entries.filter((e) => e.visibility === 'live').length,
+  paused: entries.filter((e) => e.visibility === 'paused').length,
+  held: entries.filter((e) => e.visibility === 'held').length,
+  offline: entries.filter((e) => e.status === 'offline').length,
+};
+const tabs = [['all', 'All'], ['live', 'Live'], ['paused', 'Paused'], ['held', 'Held'], ['offline', 'Offline']] as const;
+const visPill = {
+  live: 'adm-pill-ok',
+  paused: 'adm-pill-muted',
+  held: 'adm-pill-warn',
+} as const;
+---
+
+<div class="space-y-5">
+  <header class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+    <div>
+      <div class="flex items-center gap-2.5">
+        <h1 class="text-[22px] font-semibold tracking-[-0.025em] text-[var(--text-primary)]">Entries</h1>
+        <span class="adm-pill adm-pill-muted font-mono tabular-nums">{entries.length}</span>
+      </div>
+      <p class="mt-0.5 text-[13px] text-[var(--text-secondary)]">Add, edit, probe, pause, or hold directory listings.</p>
+    </div>
+    <button type="button" id="add-entry-btn" disabled={!dbReady} class="adm-btn adm-btn-primary">
+      <Icons name="plus" size={15} /><span>Add Entry</span>
+    </button>
+  </header>
+
+  {!dbReady && (
+    <div class="adm-card border-[var(--status-warn)]/35 px-4 py-3 text-[13px] text-[var(--status-warn)]">
+      Connect Neon Postgres (<code>DATABASE_URL</code>) to create, pause, hold, or remove entries.
+    </div>
+  )}
+
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div class="chip-scroll overflow-x-auto pb-0.5 sm:pb-0">
+      <div role="tablist" aria-label="Filter entries" class="adm-seg">
+        {tabs.map(([id, label]) => (
+          <button type="button" role="tab" data-entry-filter={id} aria-selected={id === 'all' ? 'true' : 'false'} class="adm-seg-item">
+            <span>{label}</span>
+            <span class="font-mono text-[10.5px] tabular-nums opacity-65">{counts[id]}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <search class="adm-search-wrap sm:w-72">
+      <Icons name="search" size={14} class="pointer-events-none absolute left-3 text-[var(--text-tertiary)]" />
+      <label for="admin-entry-search" class="sr-only">Search entries</label>
+      <input id="admin-entry-search" type="search" placeholder="Search name, author, or slug..." autocomplete="off" class="adm-input adm-search-input" />
+      <kbd aria-hidden="true" class="pointer-events-none absolute right-2.5 hidden rounded bg-[var(--bg-elevated)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-tertiary)] sm:inline-block">/</kbd>
+    </search>
+  </div>
+
+  <section class="adm-card overflow-hidden">
+    <div class="adm-table-wrap" tabindex="0" role="region" aria-label="Directory entries management table">
+      <table class="adm-table adm-stack text-left text-[13px]">
+        <thead>
+          <tr class="border-b border-[var(--divider)] text-[11px] font-medium uppercase tracking-[0.06em] text-[var(--text-tertiary)]">
+            <th class="px-5 py-2.5">Entry</th>
+            <th class="px-3 py-2.5">Type</th>
+            <th class="px-3 py-2.5">Visibility</th>
+            <th class="px-3 py-2.5">Health</th>
+            <th class="px-3 py-2.5 text-right">Sources</th>
+            <th class="px-5 py-2.5 text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="admin-entries-body" class="divide-y divide-[var(--divider)]">
+          {entries.map((e) => {
+            const st = entryStatusMeta(e.status);
+            const payload = JSON.stringify(e);
+            const targetUrl = e.requiresConfig ? (e.configureUrl ?? '') : (e.manifestUrl ?? '');
+            return (
+              <tr data-row-entry data-slug={e.slug} data-visibility={e.visibility} data-status={e.status} data-search={`${e.name} ${e.author} ${e.slug}`.toLowerCase()}>
+                <th class="px-5 py-3 font-normal">
+                  <div class="flex items-center gap-3">
+                    <EntryAvatar src={e.iconUrl} name={e.name} size="sm" />
+                    <div class="min-w-0">
+                      <p class="truncate font-medium text-[var(--text-primary)]">{e.name}</p>
+                      <p class="truncate text-[12px] text-[var(--text-tertiary)]">{e.author}{e.adminNote ? ` · ${e.adminNote}` : ''}</p>
+                    </div>
+                  </div>
+                </th>
+                <td class="px-3 py-3"><span class="adm-pill adm-pill-muted">{e.kind === 'plugin' ? 'Plugin' : 'Add-on'}</span></td>
+                <td class="px-3 py-3"><span class={`adm-pill capitalize ${visPill[e.visibility]}`}><span class="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true"></span><span>{e.visibility}</span></span></td>
+                <td class="px-3 py-3"><span class={`inline-flex items-center gap-1.5 text-[12px] font-medium ${st.text}`}><span class={`h-1.5 w-1.5 rounded-full ${st.dot}`} aria-hidden="true"></span><span>{st.label}</span></span></td>
+                <td class="px-3 py-3 text-right font-mono text-[12px] tabular-nums text-[var(--text-secondary)]">{e.kind === 'plugin' ? e.scrapers.length : `v${e.version}`}</td>
+                <td class="adm-cell-actions px-5 py-3 text-right">
+                  <div class="flex items-center justify-start gap-1 sm:justify-end">
+                    <button type="button" data-edit-entry={payload} disabled={!dbReady} class="adm-btn adm-btn-sm mr-1"><Icons name="edit" size={12} /><span>Edit</span></button>
+                    <button type="button" data-row-probe data-kind={e.kind} data-url={targetUrl} data-cfg={String(Boolean(e.requiresConfig))} title="Probe manifest" aria-label={`Probe ${e.name}`} class="adm-btn-icon"><Icons name="refresh" size={14} /></button>
+                    {e.visibility === 'live' ? (
+                      <button type="button" data-vis-slug={e.slug} data-vis-next="paused" disabled={!dbReady} title="Pause listing" aria-label={`Pause ${e.name}`} class="adm-btn-icon"><Icons name="pause" size={14} /></button>
+                    ) : (
+                      <button type="button" data-vis-slug={e.slug} data-vis-next="live" disabled={!dbReady} title="Resume listing" aria-label={`Resume ${e.name}`} class="adm-btn-icon text-[var(--status-ok)]"><Icons name="play" size={14} /></button>
+                    )}
+                    {e.visibility !== 'held' && (
+                      <button type="button" data-hold-slug={e.slug} data-hold-name={e.name} disabled={!dbReady} title="Hold with internal note" aria-label={`Hold ${e.name}`} class="adm-btn-icon"><Icons name="lock" size={14} /></button>
+                    )}
+                    <button type="button" data-del-slug={e.slug} data-del-name={e.name} disabled={!dbReady} title="Remove entry" aria-label={`Remove ${e.name}`} class="adm-btn-icon adm-btn-icon-danger"><Icons name="trash" size={14} /></button>
+                  </div>
+                </td>
+              </tr>
+            );
+          })}
+          {entries.length === 0 && (
+            <tr><td colspan="6" class="px-5 py-10 text-center text-[13px] text-[var(--text-tertiary)]">No entries in the catalog yet.</td></tr>
+          )}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <EntryModal />
+</div>

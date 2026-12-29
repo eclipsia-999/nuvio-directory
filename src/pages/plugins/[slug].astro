@@ -1,0 +1,41 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import EntryDetail from '../../components/EntryDetail.astro';
+import NotFound from '../../components/NotFound.astro';
+import { loadPublicChrome } from '../../lib/announcements';
+import { clampMetaDescription, entrySummary, loadPublicEntries } from '../../lib/catalog';
+import { breadcrumbJsonLd, softwareAppJsonLd } from '../../lib/seo';
+import { EDGE_CACHE_CONTROL, siteBase } from '../../lib/site';
+
+export const prerender = false;
+
+const [pool, chrome] = await Promise.all([loadPublicEntries(), loadPublicChrome()]);
+const entry = pool.find((e) => e.kind === 'plugin' && e.slug === Astro.params.slug);
+if (!entry) {
+  Astro.response.status = 404;
+  Astro.response.headers.set('Cache-Control', 'no-store');
+} else {
+  Astro.response.headers.set('CDN-Cache-Control', EDGE_CACHE_CONTROL);
+  Astro.response.headers.set('Cache-Control', 'public, max-age=0, s-maxage=60, stale-while-revalidate=600');
+}
+const site = siteBase(Astro.site);
+---
+
+{entry ? (
+  <Layout
+    title={`${entry.name} — nuvio Directory`}
+    description={clampMetaDescription(entrySummary(entry))}
+    banner={chrome.banner}
+    settings={chrome.settings}
+    jsonLd={[
+      softwareAppJsonLd(entry, site),
+      breadcrumbJsonLd([{ name: 'Directory', path: '/' }, { name: entry.name, path: `/plugins/${entry.slug}/` }], site),
+    ]}
+  >
+    <EntryDetail entry={entry} pool={pool} />
+  </Layout>
+) : (
+  <Layout title="Page Not Found — nuvio Directory" description="The requested plugin could not be found." noindex={true} is404={true} banner={chrome.banner} settings={chrome.settings}>
+    <NotFound />
+  </Layout>
+)}

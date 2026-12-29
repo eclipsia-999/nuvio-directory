@@ -1,0 +1,182 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Icons from '../components/Icons.astro';
+import { loadPublicChrome } from '../lib/announcements';
+import { getTaxonomy } from '../lib/catalog';
+import { hasDatabase } from '../lib/db';
+import { breadcrumbJsonLd } from '../lib/seo';
+import { siteBase } from '../lib/site';
+
+export const prerender = false;
+Astro.response.headers.set('CDN-Cache-Control', 'public, s-maxage=30, stale-while-revalidate=120');
+Astro.response.headers.set('Cache-Control', 'public, max-age=0, s-maxage=30, stale-while-revalidate=120');
+
+const { banner, settings } = await loadPublicChrome();
+const queueClosed = hasDatabase() && !settings.submissions_open;
+const languages = getTaxonomy().languages;
+const description = 'Submit a new Nuvio JS plugin or HTTP add-on, or request an update to an existing listing.';
+const inputCls = 'h-11 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 text-[16px] text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] transition-colors hover:border-[var(--border-strong)] sm:h-10 sm:text-[14px]';
+const focusCls = 'has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--text-primary)]';
+const modeCls = `inline-flex h-8 cursor-pointer items-center rounded-full px-3 text-[12.5px] font-medium whitespace-nowrap text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] has-[:checked]:bg-[var(--bg-elevated)] has-[:checked]:text-[var(--text-primary)] has-[:focus-visible]:outline-offset-1 ${focusCls}`;
+const kindCls = `flex h-10 cursor-pointer items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-[13px] font-medium whitespace-nowrap text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] has-[:checked]:border-[var(--cta-bg)] has-[:checked]:bg-[var(--cta-bg)] has-[:checked]:text-[var(--cta-text)] has-[:focus-visible]:outline-offset-2 ${focusCls}`;
+const chipCls = `inline-flex h-8 cursor-pointer items-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 text-[12.5px] font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] has-[:checked]:border-[var(--cta-bg)] has-[:checked]:bg-[var(--cta-bg)] has-[:checked]:text-[var(--cta-text)] has-[:focus-visible]:outline-offset-2 ${focusCls}`;
+const switchCls = 'flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3';
+const labelCls = 'mb-1.5 block text-[13px] font-medium text-[var(--text-primary)]';
+const hintCls = 'font-normal text-[var(--text-tertiary)]';
+const urlOpts = { type: 'url', inputmode: 'url', autocorrect: 'off', autocapitalize: 'none', spellcheck: 'false' } as const;
+const basicsFields: Array<{ id: string; name: string; label: string; type: 'text' | 'url'; ph: string; hint?: string; max?: number; req?: boolean; raw?: boolean }> = [
+  { id: 'f-name', name: 'name', label: 'Name *', type: 'text', max: 40, req: true, ph: 'e.g. Example Add-on' },
+  { id: 'f-author', name: 'author', label: 'Author *', type: 'text', req: true, ph: 'Creator or team' },
+  { id: 'f-contact', name: 'contact', label: 'Contact *', hint: '(private)', type: 'text', req: true, ph: 'Discord or @github', raw: true },
+  { id: 'f-icon', name: 'iconUrl', label: 'Icon URL', hint: '(optional)', type: 'url', ph: 'https://example.com/icon.png', raw: true },
+];
+const endpointFields = [
+  { wrap: 'manifest-wrap', id: 'f-manifest', name: 'manifestUrl', label: 'Manifest URL *', ph: 'https://example.com/manifest.json' },
+  { wrap: 'site-wrap', id: 'f-site', name: 'websiteUrl', label: 'Website / configure page', hint: '(optional)', ph: 'https://example.com' },
+];
+const chipGroups = [
+  { legend: 'Languages *', hint: '(select one or more)', name: 'languages', items: languages.map((l) => [l.slug, l.label]) },
+  { legend: 'Content types', hint: '(optional)', name: 'contentTypes', items: ['Movies', 'Series', 'Anime', 'Live TV', 'Sports', 'Asian Drama'].map((x) => [x, x]) },
+];
+const readiness = [['chk-id', 'Name & author'], ['chk-contact', 'Private contact handle'], ['chk-meta', 'Summary & language'], ['chk-url', 'Valid HTTPS link'], ['chk-rules', 'Submission rules checked']];
+const licenses = ['MIT', 'GPL-3.0', 'Apache-2.0', 'Other'];
+const accessItems = ['Direct HTTPS', 'Debrid Required', 'Account / API Key'];
+---
+
+<Layout title="Submit a Source — nuvio Directory" description={description} banner={banner} settings={settings} jsonLd={[breadcrumbJsonLd([{ name: 'Directory', path: '/' }, { name: 'Submit', path: '/submit/' }], siteBase(Astro.site))]}>
+  <article class="mx-auto max-w-6xl px-4 pt-7 pb-8 sm:px-6 sm:pt-10">
+    <header class="flex flex-col justify-between gap-4 border-b border-[var(--divider)] pb-5 sm:pb-7 lg:flex-row lg:items-end">
+      <div class="max-w-xl">
+        <a href="/" class="inline-flex items-center gap-1 text-[13px] font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"><Icons name="chevron-left" size={15} /><span>Directory</span></a>
+        <h1 class="mt-3 text-[clamp(1.65rem,3.5vw,2.4rem)] font-bold tracking-[-0.03em] text-[var(--text-primary)] sm:mt-4">Submit a Source</h1>
+        <p class="mt-1.5 text-[14px] leading-relaxed text-[var(--text-secondary)] sm:mt-2 sm:text-[14.5px]">Add a Nuvio JS plugin or HTTP add-on, or send an update for review.</p>
+      </div>
+      <ol class="hidden items-center gap-3 text-xs text-[var(--text-secondary)] sm:flex">
+        {['Fill details', 'Submit to queue', 'Save Request ID'].map((s, i) => (<>{i > 0 && <li class="text-[var(--text-tertiary)]" aria-hidden="true">→</li>}<li class="inline-flex items-center gap-1.5 whitespace-nowrap"><span class="font-mono text-[var(--text-primary)]">0{i + 1}</span><span>{s}</span></li></>))}
+      </ol>
+    </header>
+
+    {queueClosed ? (
+      <section class="surface-card mx-auto mt-10 max-w-xl rounded-2xl p-8 text-center">
+        <p class="micro-label">Queue Paused</p>
+        <h2 class="mt-2 text-[19px] font-semibold text-[var(--text-primary)]">Submissions are temporarily closed</h2>
+        <p class="mt-2 text-[14px] leading-relaxed text-[var(--text-secondary)]">Maintainers have paused new submissions for now. Check Discord for updates or browse the live directory.</p>
+        <div class="mt-6 flex flex-wrap items-center justify-center gap-2.5">
+          <a href={settings.discord_url} target="_blank" rel="noopener noreferrer" class="inline-flex h-10 items-center gap-1.5 rounded-full bg-[var(--cta-bg)] px-5 text-[13.5px] font-medium text-[var(--cta-text)] hover:opacity-90"><Icons name="discord" size={14} /><span>Discord</span></a>
+          <a href="/" class="inline-flex h-10 items-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5 text-[13.5px] font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)]">Browse Directory</a>
+        </div>
+      </section>
+    ) : (
+    <div class="mt-6 grid grid-cols-1 items-start gap-8 sm:mt-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-12">
+      <form id="submit-form" novalidate>
+        <input id="f-hp" name="hp_company" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" class="sr-only" />
+        <section class="space-y-4 pb-7 sm:space-y-5 sm:pb-8">
+          <div class="flex items-center justify-between gap-3">
+            <h2 class="text-[15px] font-semibold tracking-[-0.015em] text-[var(--text-primary)] sm:text-[16px]">Basics</h2>
+            <fieldset><legend class="sr-only">Request mode</legend><div class="inline-flex items-center gap-0.5">{[['new', 'New'], ['update', 'Update']].map(([v, l]) => <label class={modeCls}><input type="radio" name="mode" value={v} checked={v === 'new'} class="sr-only" /><span>{l}</span></label>)}</div></fieldset>
+          </div>
+          <fieldset class="space-y-1.5">
+            <legend class="text-[13px] font-medium text-[var(--text-primary)]">Source type</legend>
+            <div class="grid grid-cols-2 gap-2">{([['plugin', 'puzzle', 'JS Plugin'], ['addon', 'globe', 'HTTP Add-on']] as const).map(([v, icon, l]) => <label class={kindCls}><input type="radio" name="kind" value={v} checked={v === 'plugin'} class="sr-only" /><Icons name={icon} size={15} /><span>{l}</span></label>)}</div>
+            <p class="text-[12px] text-[var(--text-tertiary)]">JS Plugins need direct builds. HTTP Add-ons work on all platforms.</p>
+          </fieldset>
+          <div id="existing-wrap" hidden><label for="f-existing" class={labelCls}>Existing name or slug *</label><input id="f-existing" name="existing" type="text" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="e.g. example-pack or Example Add-on" class={inputCls} /></div>
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {basicsFields.map((f) => <div><label for={f.id} class={labelCls}>{f.label} {f.hint && <span class={hintCls}>{f.hint}</span>}</label><input id={f.id} name={f.name} type={f.type} inputmode={f.type === 'url' ? 'url' : undefined} maxlength={f.max} required={f.req} autocorrect={f.raw ? 'off' : undefined} autocapitalize={f.raw ? 'none' : undefined} spellcheck={f.raw ? 'false' : undefined} placeholder={f.ph} class={inputCls} /></div>)}
+          </div>
+        </section>
+
+        <section class="space-y-5 border-t border-[var(--divider)] py-8">
+          <div><p class="micro-label">Details</p><h2 class="mt-1 text-[16px] font-semibold tracking-[-0.015em] text-[var(--text-primary)]">Description &amp; tags</h2></div>
+          <div><div class="mb-1.5 flex items-center justify-between gap-2"><label for="f-desc" class="text-[13px] font-medium text-[var(--text-primary)]">Short summary *</label><span id="desc-counter" class="font-mono text-[11px] tabular-nums text-[var(--text-tertiary)]">0/160</span></div><input id="f-desc" name="description" type="text" maxlength="160" required placeholder="One sentence explaining what this source provides." class={inputCls} /></div>
+          <div><label for="f-notes" class={labelCls}>Notes <span class={hintCls}>(optional)</span></label><textarea id="f-notes" name="notes" rows="3" placeholder="Setup tips, supported regions, or known limits." class="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-[16px] text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] transition-colors hover:border-[var(--border-strong)] sm:text-[14px]"></textarea></div>
+          {chipGroups.map((g) => <fieldset class="space-y-2.5"><legend class="text-[13px] font-medium text-[var(--text-primary)]">{g.legend} <span class={hintCls}>{g.hint}</span></legend><div class="flex flex-wrap gap-2">{g.items.map(([v, l]) => <label class={chipCls}><input type="checkbox" name={g.name} value={v} data-label={g.name === 'languages' ? l : undefined} class="sr-only" /><span>{l}</span></label>)}</div></fieldset>)}
+        </section>
+
+        <section class="space-y-5 border-t border-[var(--divider)] py-8">
+          <div><p class="micro-label">Endpoints</p><h2 class="mt-1 text-[16px] font-semibold tracking-[-0.015em] text-[var(--text-primary)]">Links &amp; configuration</h2><p class="mt-0.5 text-[13px] text-[var(--text-secondary)]">Use HTTPS links only. Localhost and IP addresses are blocked.</p></div>
+          <label for="f-req-config" class={switchCls}><div><span class="block text-[13.5px] font-medium text-[var(--text-primary)]">Requires configuration</span><span class="block text-[12.5px] text-[var(--text-secondary)]">Enable if users generate a personal manifest on your site.</span></div><input id="f-req-config" name="requiresConfig" type="checkbox" role="switch" class="ui-switch" /></label>
+          {endpointFields.map((f) => <div id={f.wrap}><label for={f.id} class={labelCls}>{f.label} {f.hint && <span class={hintCls}>{f.hint}</span>}</label><input id={f.id} name={f.name} {...urlOpts} placeholder={f.ph} class={inputCls} /></div>)}
+          <div id="config-wrap" hidden class="space-y-4">
+            <div><label for="f-configure" class={labelCls}>Configuration page URL *</label><input id="f-configure" name="configureUrl" {...urlOpts} placeholder="https://config.example.com" class={inputCls} /></div>
+            <div><label for="f-config-note" class={labelCls}>Requirement note <span class={hintCls}>(optional)</span></label><input id="f-config-note" name="configNote" type="text" maxlength="100" placeholder="Generates personal manifest on site" class={inputCls} /></div>
+          </div>
+        </section>
+
+        <section class="space-y-5 border-t border-[var(--divider)] py-8">
+          <div><p class="micro-label">Transparency</p><h2 class="mt-1 text-[16px] font-semibold tracking-[-0.015em] text-[var(--text-primary)]">Source &amp; access</h2></div>
+          <label for="f-open-source" class={switchCls}><div><span class="block text-[13.5px] font-medium text-[var(--text-primary)]">Open source</span><span class="block text-[12.5px] text-[var(--text-secondary)]">Link a public GitHub, GitLab, or Codeberg repository.</span></div><input id="f-open-source" name="openSource" type="checkbox" role="switch" class="ui-switch" /></label>
+          <div id="oss-wrap" hidden class="grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,1fr)_140px]">
+            <div><label for="f-repo" class={labelCls}>Repository URL *</label><input id="f-repo" name="repoUrl" {...urlOpts} placeholder="https://github.com/example/my-addon" class={inputCls} /></div>
+            <div><label for="f-license" class={labelCls}>License</label><select id="f-license" name="license" class={inputCls}><option value="">Optional</option>{licenses.map((lic) => <option value={lic}>{lic}</option>)}</select></div>
+          </div>
+          <fieldset class="space-y-2.5"><legend class="text-[13px] font-medium text-[var(--text-primary)]">Access model <span class={hintCls}>(optional)</span></legend><div class="flex flex-wrap gap-2">{accessItems.map((item) => <label class={chipCls}><input type="checkbox" name="accessModel" value={item} class="sr-only" /><span>{item}</span></label>)}</div></fieldset>
+          <label class="flex cursor-pointer items-start gap-3 pt-1 text-[13.5px] leading-snug text-[var(--text-secondary)]"><input id="f-rules" name="rules" type="checkbox" required class="mt-0.5 h-4 w-4 shrink-0 rounded accent-[var(--cta-bg)]" /><span>I confirm this link uses HTTPS, works as described, and contains no malware or tracking redirects.</span></label>
+        </section>
+
+        <div id="form-error" role="alert" aria-live="polite" hidden class="mb-4 rounded-xl bg-[var(--bg-surface)] px-4 py-3 text-[13px] font-medium text-[var(--status-off)] ring-1 ring-[var(--status-off)]/40"></div>
+        <div id="form-success" role="status" aria-live="polite" hidden class="mb-4 rounded-xl bg-[var(--bg-surface)] px-4 py-3 text-[13px] font-medium text-[var(--status-ok)] ring-1 ring-[var(--status-ok)]/40"></div>
+        <div class="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+          <button id="submit-btn" type="submit" class="inline-flex h-11 w-full cursor-pointer items-center justify-center rounded-full bg-[var(--cta-bg)] px-6 text-[14px] font-medium text-[var(--cta-text)] transition-opacity hover:opacity-90 sm:w-auto">Submit for review</button>
+          <button type="reset" class="inline-flex h-11 w-full cursor-pointer items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5 text-[13.5px] font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] sm:w-auto">Clear form</button>
+        </div>
+      </form>
+
+      <aside class="space-y-5 lg:sticky lg:top-20">
+        <div>
+          <p class="micro-label mb-2.5">Live Preview</p>
+          <article class="surface-card flex flex-col rounded-2xl p-4 sm:p-5">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex min-w-0 flex-1 items-center gap-3">
+                <img id="prev-img" hidden alt="" width="42" height="42" referrerpolicy="no-referrer" class="h-[42px] w-[42px] shrink-0 rounded-[10px] bg-[var(--bg-elevated)] object-cover" />
+                <span id="prev-initials" class="inline-flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-[10px] bg-[var(--bg-elevated)] font-mono text-xs font-semibold text-[var(--text-primary)]">YE</span>
+                <div class="min-w-0 flex-1"><h2 id="prev-name" class="truncate text-[15px] font-semibold tracking-[-0.015em] text-[var(--text-primary)]">Your Extension</h2><p id="prev-meta" class="mt-0.5 truncate text-[13px] text-[var(--text-secondary)]">Author · Select language</p></div>
+              </div>
+              <span id="prev-action" class="inline-flex h-8 shrink-0 items-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 text-xs font-medium text-[var(--text-primary)]">Copy</span>
+            </div>
+            <p id="prev-desc" class="mt-3 line-clamp-2 text-[13px] leading-[1.55] text-[var(--text-secondary)]">Short description preview appears here as you type.</p>
+            <div class="mt-4 flex items-center justify-between gap-2 border-t border-[var(--divider)] pt-3 text-xs text-[var(--text-secondary)]">
+              <div class="flex min-w-0 items-center gap-2"><span class="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--status-warn)]" aria-hidden="true"></span><span id="prev-kind" class="truncate font-mono">JS Plugin</span><span id="prev-oss" hidden class="shrink-0 rounded-full bg-[var(--bg-elevated)] px-2 py-0.5 text-[11px] text-[var(--text-secondary)]">OSS</span></div>
+              <span id="prev-compat" class="shrink-0 text-[var(--text-tertiary)]">Direct Build</span>
+            </div>
+          </article>
+        </div>
+        <section class="surface-card space-y-3 rounded-2xl p-4">
+          <div class="flex items-center justify-between"><p class="micro-label">Readiness</p><span id="ready-count" class="font-mono text-xs tabular-nums text-[var(--text-tertiary)]">0 / 5</span></div>
+          <ul class="space-y-2.5">{readiness.map(([id, label]) => <li id={id} data-done="false" class="flex items-center gap-2.5 text-[13px] text-[var(--text-secondary)] data-[done=true]:text-[var(--text-primary)]"><span class="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-[var(--border-strong)] text-transparent [[data-done=true]_&]:border-[var(--status-ok)] [[data-done=true]_&]:bg-[var(--status-ok-tint)] [[data-done=true]_&]:text-[var(--status-ok)]"><Icons name="check" size={10} /></span><span>{label}</span></li>)}</ul>
+        </section>
+        <section class="surface-card space-y-2.5 rounded-2xl p-4 text-[13px] leading-relaxed text-[var(--text-secondary)]">
+          <p class="micro-label">How review works</p>
+          <p>Submissions enter the maintainer review queue with a private contact handle. One submission is allowed every 6 hours to prevent spam.</p>
+          <p>Maintainers check HTTPS reachability and manifest structure before adding entries to the index. <a href="/guide/#help" class="font-medium text-[var(--text-primary)] hover:opacity-80">Safety tips →</a></p>
+        </section>
+        <section id="output-panel" hidden class="surface-card space-y-4 rounded-2xl p-5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--status-ok)]">
+              <span class="inline-block h-1.5 w-1.5 rounded-full bg-[var(--status-ok)]" aria-hidden="true"></span>
+              <span id="req-status-label">Queued for review</span>
+            </span>
+            <span id="copy-req-status" role="status" class="text-xs font-medium text-[var(--status-ok)]"></span>
+          </div>
+          <div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-sunken)] px-4 py-3 text-center">
+            <p class="micro-label">Request ID</p>
+            <p id="req-id-value" class="mt-1 font-mono text-2xl font-semibold tracking-[0.04em] text-[var(--text-primary)] select-all">NUV-0000</p>
+            <p id="req-summary" class="mt-1 truncate text-xs text-[var(--text-secondary)]"></p>
+          </div>
+          <p class="text-[12.5px] leading-relaxed text-[var(--text-secondary)]">Save this Request ID. You can share it on Discord if maintainers need to check your submission.</p>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="copy-req-btn" class="copy-btn inline-flex h-10 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[var(--cta-bg)] px-4 text-[13px] font-medium text-[var(--cta-text)] transition-opacity hover:opacity-90">
+              <span class="icon-copy inline-flex"><Icons name="copy" size={14} /></span>
+              <span class="icon-check inline-flex"><Icons name="check" size={14} /></span>
+              <span class="label-default">Copy Request ID</span>
+              <span class="label-copied">Copied</span>
+            </button>
+            <a href={settings.discord_url} target="_blank" rel="noopener noreferrer" class="inline-flex h-10 items-center justify-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 text-[13px] font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)]"><Icons name="discord" size={14} /><span>Discord</span></a>
+          </div>
+        </section>
+      </aside>
+    </div>
+    )}
+  </article>
+  <script>import '../scripts/submit.ts';</script>
+</Layout>

@@ -1,0 +1,28 @@
+---
+import type { LanguageBucket } from '../lib/catalog';
+
+interface Props { languages: LanguageBucket[]; }
+const { languages } = Astro.props;
+const chip = 'filter-chip min-h-[44px] shrink-0 cursor-pointer rounded-full border border-transparent px-4 text-[13px] font-medium whitespace-nowrap text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)] sm:h-8 sm:min-h-0 sm:px-3.5';
+const kinds = [['all', 'All'], ['plugin', 'Plugins'], ['addon', 'Add-ons']];
+---
+
+<section aria-label="Filter directory" class="mx-auto max-w-6xl px-4 pb-6 sm:px-6">
+  <div class="chip-scroll mx-auto flex w-fit max-w-full items-center gap-1 overflow-x-auto pr-10 sm:pr-0">
+    <div role="group" aria-label="Entry type" class="flex shrink-0 items-center gap-1">
+      {kinds.map(([val, label]) => (
+        <button type="button" data-type-btn={val} aria-pressed={val === 'all' ? 'true' : 'false'} class={`${chip} sm:px-3.5`}>{label}</button>
+      ))}
+    </div>
+    <span class="mx-1.5 h-4 w-px shrink-0 bg-[var(--border-strong)]" aria-hidden="true"></span>
+    <div role="group" aria-label="Language filter" class="flex shrink-0 items-center gap-1">
+      <button type="button" data-lang-btn="all" aria-pressed="true" class={chip}>All Languages</button>
+      {languages.map((lang) => (
+        <button type="button" data-lang-btn={lang.slug} aria-pressed="false" class={chip}>
+          <span>{lang.label}</span>
+          <span class="ml-1 font-mono text-[11px] tabular-nums text-[var(--text-tertiary)]">{lang.entries.length}</span>
+        </button>
+      ))}
+    </div>
+  </div>
+</section>

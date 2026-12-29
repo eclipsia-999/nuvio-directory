@@ -1,0 +1,40 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import EntryCard from '../../components/EntryCard.astro';
+import Icons from '../../components/Icons.astro';
+import { loadPublicChrome } from '../../lib/announcements';
+import { loadPublicEntries } from '../../lib/catalog';
+import { itemListJsonLd, websiteJsonLd } from '../../lib/seo';
+import { EDGE_CACHE_CONTROL, siteBase } from '../../lib/site';
+
+export const prerender = false;
+Astro.response.headers.set('CDN-Cache-Control', EDGE_CACHE_CONTROL);
+Astro.response.headers.set('Cache-Control', 'public, max-age=0, s-maxage=60, stale-while-revalidate=600');
+
+const [entries, chrome] = await Promise.all([loadPublicEntries(), loadPublicChrome()]);
+const addons = entries.filter((e) => e.kind === 'addon');
+const site = siteBase(Astro.site);
+const description = 'HTTP add-ons that work on Android, TV, iOS, desktop, Linux, and web.';
+---
+
+<Layout title="HTTP Add-ons — nuvio Directory" description={description} banner={chrome.banner} settings={chrome.settings} jsonLd={[websiteJsonLd(site, description), itemListJsonLd('Nuvio HTTP Add-ons', addons, site)]}>
+  <section class="mx-auto max-w-6xl px-4 pb-6 pt-8 sm:px-6 sm:pt-12">
+    <a href="/" class="inline-flex items-center gap-0.5 text-[13px] font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"><Icons name="chevron-left" size={15} /><span>Directory</span></a>
+    <div class="mt-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+      <div>
+        <h1 class="text-2xl font-semibold tracking-[-0.025em] text-[var(--text-primary)] sm:text-3xl">HTTP Add-ons</h1>
+        <p class="mt-1.5 max-w-xl text-[14px] text-[var(--text-secondary)]">Standard <code class="font-mono text-xs text-[var(--text-primary)]">/manifest.json</code> endpoints for catalogs, metadata, and direct HTTPS streams.</p>
+      </div>
+      <span class="inline-flex w-fit items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1 text-xs text-[var(--text-secondary)]"><Icons name="shield-check" size={13} class="text-[var(--status-ok)]" /><span>All Platforms</span></span>
+    </div>
+  </section>
+
+  <section aria-label="HTTP Add-on listings" class="mx-auto max-w-6xl px-4 sm:px-6">
+    <p class="micro-label mb-3">Add-ons</p>
+    {addons.length > 0 ? (
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">{addons.map((entry) => <EntryCard entry={entry} />)}</div>
+    ) : (
+      <div class="surface-card rounded-2xl px-6 py-12 text-center text-[13px] text-[var(--text-secondary)]">No HTTP add-ons are listed right now.</div>
+    )}
+  </section>
+</Layout>

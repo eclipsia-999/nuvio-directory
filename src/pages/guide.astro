@@ -1,0 +1,132 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Icons from '../components/Icons.astro';
+import { loadPublicChrome } from '../lib/announcements';
+import { breadcrumbJsonLd, faqPageJsonLd, howToJsonLd } from '../lib/seo';
+import { EDGE_CACHE_CONTROL, siteBase } from '../lib/site';
+
+export const prerender = false;
+Astro.response.headers.set('CDN-Cache-Control', EDGE_CACHE_CONTROL);
+Astro.response.headers.set('Cache-Control', 'public, max-age=0, s-maxage=60, stale-while-revalidate=600');
+
+const { banner, settings } = await loadPublicChrome();
+const description = 'Choose the right Nuvio build across Android, TV, iOS, Desktop, Linux, and Web, add HTTP add-ons or JS plugins, and fix common setup issues.';
+const builds = [
+  { icon: 'play-store', badge: 'Android & TV', title: 'Google Play', body: ['Automatic updates with simple setup. Supports ', 'HTTP Add-ons', ' only (Play Store rules restrict JS Plugins).'], href: settings.play_store_url, cta: 'Google Play' },
+  { icon: 'github', badge: 'Full Support', ok: true, title: 'Direct Releases', body: ['Official GitHub builds supporting ', 'both HTTP Add-ons and JS Plugins', ' on Android phones, tablets, and TV.'], href: settings.github_releases_url, cta: 'GitHub Releases', primary: true, tv: settings.github_tv_releases_url },
+  { icon: 'laptop', badge: 'Multi-Platform', title: 'iOS, Desktop, Linux & Web', body: ['Check the official site for current web, desktop, Linux, or iOS options. ', 'HTTP Add-ons', ' work everywhere; JS Plugins vary by build.'], href: settings.website_url, cta: 'Visit nuvio.tv' },
+] as const;
+const rows = [
+  ['HTTP Add-ons', ['Supported', true], ['Supported', true], ['Supported', true]],
+  ['JS Plugins', ['Not available', false], ['Supported', true], ['Depends on build', false]],
+  ['Updates', ['Store automatic', false], ['In-app / GitHub', false], ['Per platform', false]],
+] as const;
+const guides = [
+  { icon: 'globe', title: 'HTTP Add-ons', sub: 'All platforms: mobile, TV, desktop, Linux, iOS, and web', steps: ['Tap Copy on any add-on card in Add-ons.', 'Open Nuvio and go to Settings → Addons.', 'Paste the link and tap Install.'] },
+  { icon: 'puzzle', title: 'JS Plugins', sub: 'Direct builds with JS plugin support enabled', steps: ['Tap Copy on any plugin card in the directory.', 'Open Nuvio and go to Settings → Plugins → Add Provider.', 'Paste, tap Save, and enable the sources you want.'] },
+] as const;
+const faqs = [
+  ['I do not see "Plugins" in Nuvio Settings.', 'Store-distributed builds such as Google Play hide the Plugins menu because of store rules. Use a direct build from GitHub Releases (or a platform build that enables JS plugins) if you need them. HTTP Add-ons work everywhere.'],
+  ['Can I use Nuvio on iPhone, macOS, Windows, or Linux?', 'Yes, check nuvio.tv and the official GitHub or Discord for current platform builds and web access. HTTP Add-ons work across all supported devices; JS Plugin support depends on whether that build permits dynamic plugins.'],
+  ['A plugin shows 0 sources or fails to load.', 'Check the status dot on its directory card. Green means it responded on the last check. Yellow or red means the creator link timed out or moved. Try another pack or check back later.'],
+  ['Is it safe to paste any link I find online?', 'Stick to links you trust, especially JS Plugins since they run inside your app. Avoid shortened links, verify the URL starts with https://, and inspect the source repository when available.'],
+  ['Does Nuvio work on Android TV or Fire TV?', 'Yes. Use the Google Play listing for HTTP Add-ons, or install the separate NuvioTV release from GitHub Releases if you also want JS Plugins.'],
+] as const;
+const btnCls = 'inline-flex h-10 items-center justify-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-5 text-[13px] font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-control)]';
+const ext = { target: '_blank', rel: 'noopener noreferrer' } as const;
+---
+
+<Layout
+  title="Install & Setup Guide — nuvio Directory"
+  description={description}
+  banner={banner}
+  settings={settings}
+  jsonLd={[howToJsonLd(), faqPageJsonLd(faqs.map(([question, answer]) => ({ question, answer }))), breadcrumbJsonLd([{ name: 'Directory', path: '/' }, { name: 'Install Guide', path: '/guide/' }], siteBase(Astro.site))]}
+>
+  <article class="mx-auto max-w-6xl space-y-12 px-4 pt-8 sm:space-y-14 sm:px-6 sm:pt-11">
+    <header class="max-w-3xl">
+      <a href="/" class="inline-flex items-center gap-1 text-[13px] font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"><Icons name="chevron-left" size={15} /><span>Directory</span></a>
+      <h1 class="mt-5 text-[clamp(1.8rem,4vw,2.6rem)] font-bold leading-[1.1] tracking-[-0.03em] text-[var(--text-primary)]">Install Nuvio &amp; add sources</h1>
+      <p class="mt-3 text-[15px] leading-relaxed text-[var(--text-secondary)]">Nuvio ships without built-in sources. Pick the right build for your device, then paste a link from the directory.</p>
+      <nav aria-label="Guide sections" class="mt-5 flex flex-wrap gap-2 text-xs font-medium">
+        {[['#choose', '1. Pick your build'], ['#setup', '2. Add a source'], ['#help', '3. Common fixes']].map(([href, label]) => (
+          <a href={href} class="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-1.5 text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]">{label}</a>
+        ))}
+      </nav>
+    </header>
+
+    <section id="choose" aria-labelledby="choose-heading" class="scroll-mt-20">
+      <p class="micro-label">Step 1</p>
+      <h2 id="choose-heading" class="mt-1 text-xl font-semibold tracking-[-0.02em] text-[var(--text-primary)]">Choose the right build for your device</h2>
+      <p class="mt-1.5 max-w-2xl text-[14px] text-[var(--text-secondary)]">All builds support HTTP Add-ons. JS Plugins need a direct build that allows dynamic plugin packs.</p>
+      <div class="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3">
+        {builds.map((b) => (
+          <div class="surface-card flex flex-col rounded-2xl p-5 sm:p-6">
+            <div class="flex items-center justify-between gap-2">
+              {b.icon === 'laptop' ? <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--bg-elevated)] text-[var(--text-primary)]"><Icons name="laptop" size={20} /></span> : <Icons name={b.icon} size={28} />}
+              <span class={`inline-flex items-center gap-1.5 rounded-full bg-[var(--bg-elevated)] px-2.5 py-1 text-[11px] font-medium ${'ok' in b ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`}>
+                {'ok' in b && <span class="inline-block h-1.5 w-1.5 rounded-full bg-[var(--status-ok)]" aria-hidden="true"></span>}<span>{b.badge}</span>
+              </span>
+            </div>
+            <h3 class="mt-4 text-[16px] font-semibold text-[var(--text-primary)]">{b.title}</h3>
+            <p class="mt-1.5 flex-1 text-[13.5px] leading-relaxed text-[var(--text-secondary)]">{b.body[0]}<strong class="font-medium text-[var(--text-primary)]">{b.body[1]}</strong>{b.body[2]}</p>
+            <a href={b.href} {...ext} class={`mt-5 w-full ${'primary' in b ? 'inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-[var(--cta-bg)] text-[13px] font-medium text-[var(--cta-text)] transition-opacity hover:opacity-90' : btnCls}`}>
+              <span>{b.cta}</span><Icons name="arrow-up-right" size={13} />
+            </a>
+            {'tv' in b && <a href={b.tv} {...ext} class="mt-2.5 inline-flex w-fit items-center gap-1 self-center text-xs text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"><span>Android TV release</span><Icons name="arrow-up-right" size={12} /></a>}
+          </div>
+        ))}
+      </div>
+      <div class="surface-card mt-5 overflow-x-auto rounded-2xl">
+        <table class="w-full border-collapse text-left text-[13px]">
+          <thead><tr class="border-b border-[var(--divider)] text-xs font-medium text-[var(--text-tertiary)]"><th class="px-5 py-3.5 whitespace-nowrap">Source Type</th><th class="px-4 py-3.5 whitespace-nowrap">Store Builds</th><th class="px-4 py-3.5 whitespace-nowrap">Direct Builds</th><th class="px-4 py-3.5 whitespace-nowrap">Web / Desktop / Linux / iOS</th></tr></thead>
+          <tbody class="divide-y divide-[var(--divider)] text-[var(--text-secondary)]">
+            {rows.map(([label, ...cols]) => (
+              <tr><td class="px-5 py-3.5 font-medium whitespace-nowrap text-[var(--text-primary)]">{label}</td>{cols.map(([t, ok]) => <td class={`px-4 py-3.5 whitespace-nowrap ${ok ? 'text-[var(--status-ok)]' : ''}`}>{t}</td>)}</tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="setup" aria-labelledby="setup-heading" class="scroll-mt-20 border-t border-[var(--divider)] pt-10">
+      <p class="micro-label">Step 2</p>
+      <h2 id="setup-heading" class="mt-1 text-xl font-semibold tracking-[-0.02em] text-[var(--text-primary)]">Add a source to Nuvio</h2>
+      <div class="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
+        {guides.map((g) => (
+          <div class="surface-card rounded-2xl p-5 sm:p-6">
+            <h3 class="inline-flex items-center gap-2 text-[15px] font-semibold text-[var(--text-primary)]"><Icons name={g.icon} size={16} class="text-[var(--text-secondary)]" />{g.title}</h3>
+            <p class="mt-0.5 text-xs text-[var(--text-tertiary)]">{g.sub}</p>
+            <ol class="mt-4 space-y-3.5 text-[14px] text-[var(--text-secondary)]">
+              {g.steps.map((s, i) => <li class="flex gap-3"><span class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--bg-elevated)] font-mono text-xs font-medium text-[var(--text-primary)]">{i + 1}</span><span>{s}</span></li>)}
+            </ol>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section id="help" aria-labelledby="help-heading" class="scroll-mt-20 border-t border-[var(--divider)] pt-10">
+      <p class="micro-label">Step 3</p>
+      <h2 id="help-heading" class="mt-1 text-xl font-semibold tracking-[-0.02em] text-[var(--text-primary)]">Common questions &amp; quick fixes</h2>
+      <div class="surface-card mt-5 divide-y divide-[var(--divider)] rounded-2xl px-4 sm:px-6">
+        {faqs.map(([q, a]) => (
+          <details class="group py-1">
+            <summary class="flex min-h-[48px] cursor-pointer list-none items-center justify-between gap-4 py-3 text-[14.5px] font-medium text-[var(--text-primary)]"><span>{q}</span><Icons name="chevron-right" size={15} class="shrink-0 text-[var(--text-tertiary)] transition-transform group-open:rotate-90" /></summary>
+            <p class="max-w-3xl pb-4 text-[14px] leading-relaxed text-[var(--text-secondary)]">{a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <section class="surface-card flex flex-col justify-between gap-4 rounded-2xl p-5 sm:flex-row sm:items-center sm:p-6">
+      <div class="flex items-center gap-3.5">
+        <span class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--bg-elevated)] text-[var(--text-primary)]"><Icons name="discord" size={20} /></span>
+        <div><h2 class="text-[15px] font-semibold text-[var(--text-primary)]">Need a hand?</h2><p class="text-[13.5px] text-[var(--text-secondary)]">Ask on Discord or head back to the directory.</p></div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2.5">
+        <a href={settings.discord_url} {...ext} class={btnCls} aria-label="Ask on Nuvio Discord"><Icons name="discord" size={15} /><span>Discord</span><Icons name="arrow-up-right" size={13} class="text-[var(--text-secondary)]" /></a>
+        <a href="/" class={btnCls}>Browse directory</a>
+      </div>
+    </section>
+  </article>
+</Layout>

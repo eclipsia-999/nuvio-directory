@@ -1,0 +1,109 @@
+---
+import Layout from '../layouts/Layout.astro';
+import FilterBar from '../components/FilterBar.astro';
+import EntryCard from '../components/EntryCard.astro';
+import QuickStart from '../components/QuickStart.astro';
+import Icons from '../components/Icons.astro';
+import { loadPublicChrome } from '../lib/announcements';
+import { countTotalScrapers, getLanguageBuckets, loadPublicEntries } from '../lib/catalog';
+import { itemListJsonLd, websiteJsonLd } from '../lib/seo';
+import { EDGE_CACHE_CONTROL, siteBase } from '../lib/site';
+
+export const prerender = false;
+Astro.response.headers.set('CDN-Cache-Control', EDGE_CACHE_CONTROL);
+Astro.response.headers.set('Cache-Control', 'public, max-age=0, s-maxage=60, stale-while-revalidate=600');
+
+const [entries, chrome] = await Promise.all([loadPublicEntries(), loadPublicChrome()]);
+const { banner, settings } = chrome;
+const plugins = entries.filter((e) => e.kind === 'plugin');
+const addons = entries.filter((e) => e.kind === 'addon');
+const languages = getLanguageBuckets(entries);
+const site = siteBase(Astro.site);
+const description = 'Community plugins and HTTP add-ons for Nuvio. Every link is checked for reachability and ready to paste.';
+const sortOpts = [
+  ['default', 'Featured'],
+  ['name', 'Name A–Z'],
+  ['scrapers', 'Most scrapers'],
+  ['recent', 'Recently checked'],
+] as const;
+---
+
+<Layout
+  title="nuvio — Community Plugins & HTTP Add-ons Directory"
+  description={description}
+  banner={banner}
+  settings={settings}
+  jsonLd={[websiteJsonLd(site, description), itemListJsonLd('Nuvio Community Plugins & HTTP Add-ons', entries, site)]}
+>
+  <section class="hero-wash">
+    <div class="mx-auto max-w-4xl px-4 pb-6 pt-10 text-center sm:px-6 sm:pb-8 sm:pt-14">
+      <div class="hero-in hero-in-1 mx-auto inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-1 text-xs text-[var(--text-secondary)]">
+        <span class="inline-block h-1.5 w-1.5 rounded-full bg-[var(--status-ok)]" aria-hidden="true"></span>
+        <span>Live index</span>
+        <span class="text-[var(--text-tertiary)]">·</span>
+        <span class="font-mono text-[11px] tabular-nums text-[var(--text-tertiary)]">
+          {plugins.length} plugins · {addons.length} add-ons · {countTotalScrapers(entries)} scrapers
+        </span>
+      </div>
+
+      <h1 class="hero-in hero-in-2 mt-5 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-[clamp(1.85rem,4.6vw,3.1rem)] font-bold leading-[1.08] tracking-[-0.03em] text-[var(--text-primary)]">
+        <img src="/nuvio-logo.png" alt="" width="488" height="536" decoding="async" fetchpriority="high" class="h-9 w-auto shrink-0 sm:h-11" />
+        <span>Plugins &amp; Add-ons</span>
+      </h1>
+
+      <p class="hero-in hero-in-3 mx-auto mt-3.5 max-w-lg text-[14.5px] leading-relaxed text-[var(--text-secondary)] sm:text-[15.5px]">{description}</p>
+
+      <div class="hero-in hero-in-4 mt-6 flex flex-wrap items-center justify-center gap-3">
+        <a href="/guide/" class="hero-cta-primary inline-flex h-11 min-w-[158px] items-center justify-center gap-2 rounded-full bg-[var(--cta-bg)] px-6 text-[14px] font-semibold tracking-[-0.015em] text-[var(--cta-text)] transition-all hover:-translate-y-px hover:opacity-92">
+          <Icons name="book" size={16} class="shrink-0" /><span>Install Guide</span>
+        </a>
+        <a href={settings.discord_url} target="_blank" rel="noopener noreferrer" aria-label="Join Nuvio Discord" class="inline-flex h-11 min-w-[158px] items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-6 transition-all hover:-translate-y-px hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)]">
+          <img src="/discord-logo.svg" alt="Discord" width="191" height="28" decoding="async" class="discord-wordmark h-[18px] w-auto" />
+        </a>
+      </div>
+
+      <search class="hero-in hero-in-5 mx-auto mt-8 block max-w-xl">
+        <div class="relative flex items-center">
+          <Icons name="search" size={16} class="pointer-events-none absolute left-4 text-[var(--text-tertiary)]" />
+          <label for="dir-search" class="sr-only">Search plugins, authors, or scrapers</label>
+          <input id="dir-search" type="search" placeholder="Search plugins, scrapers, or languages" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" class="h-12 w-full rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] pl-11 pr-4 text-[16px] text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] transition-colors hover:border-[var(--border-strong)] sm:pr-12 sm:text-[14px]" />
+          <kbd aria-hidden="true" class="pointer-events-none absolute right-3.5 hidden h-6 min-w-[24px] items-center justify-center rounded-full bg-[var(--bg-elevated)] px-2 font-mono text-[11px] text-[var(--text-tertiary)] sm:inline-flex">/</kbd>
+        </div>
+      </search>
+    </div>
+  </section>
+
+  <FilterBar languages={languages} />
+
+  <section aria-label="Directory listings" class="mx-auto max-w-6xl px-4 sm:px-6">
+    <div class="mb-4 flex items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-2.5">
+      <p id="result-count" class="micro-label tabular-nums" aria-live="polite">DIRECTORY · {entries.length}</p>
+      <div class="relative inline-flex items-center">
+        <button type="button" id="sort-trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="sort-menu" aria-label="Sort directory" class="sort-menu-btn inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]">
+          <Icons name="sliders" size={12} class="text-[var(--text-tertiary)]" />
+          <span id="sort-label">Featured</span>
+          <Icons name="chevron-right" size={12} class="sort-chevron rotate-90 text-[var(--text-tertiary)]" />
+        </button>
+        <div id="sort-menu" role="radiogroup" aria-label="Sort order" data-open="false" class="sort-dropdown">
+          {sortOpts.map(([val, label]) => (
+            <button type="button" role="radio" data-sort-opt={val} data-sort-text={label} aria-checked={val === 'default' ? 'true' : 'false'} class="sort-opt flex min-h-[38px] w-full cursor-pointer items-center justify-between gap-2 rounded-[10px] px-3 text-left text-[13px] font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]">
+              <span>{label}</span><Icons name="check" size={13} class="sort-check text-[var(--text-primary)]" />
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <div id="directory-grid" class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+      {entries.map((entry) => <EntryCard entry={entry} />)}
+    </div>
+
+    <div id="empty-state" hidden class="surface-card rounded-2xl px-6 py-14 text-center">
+      <p class="text-[15px] font-semibold text-[var(--text-primary)]">Nothing matches those filters.</p>
+      <p class="mt-1 text-[13px] text-[var(--text-secondary)]">Clear a filter or try a shorter search term.</p>
+      <button type="button" id="reset-filters" class="mt-5 inline-flex h-9 cursor-pointer items-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 text-[13px] font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-control)]">Reset filters</button>
+    </div>
+  </section>
+
+  <QuickStart discordUrl={settings.discord_url} />
+</Layout>

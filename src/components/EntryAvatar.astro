@@ -1,0 +1,31 @@
+---
+import { entryInitials } from '../lib/catalog';
+
+interface Props { src?: string; name: string; size: 'sm' | 'md' | 'lg'; }
+
+const { src, name, size } = Astro.props;
+const SIZES = {
+  sm: { px: 26, img: 'h-[26px] w-[26px] rounded-lg', text: 'text-[10px] text-[var(--text-secondary)]' },
+  md: { px: 42, img: 'h-[42px] w-[42px] rounded-[10px]', text: 'text-xs text-[var(--text-primary)]' },
+  lg: { px: 60, img: 'h-14 w-14 rounded-2xl sm:h-[60px] sm:w-[60px]', text: 'text-lg text-[var(--text-primary)]' },
+} as const;
+const s = SIZES[size];
+const fallbackCls = `inline-flex shrink-0 items-center justify-center bg-[var(--bg-elevated)] font-mono font-semibold ${s.img} ${s.text}`;
+---
+
+{src && (
+  <img
+    src={src}
+    alt=""
+    width={s.px}
+    height={s.px}
+    loading={size === 'lg' ? undefined : 'lazy'}
+    decoding="async"
+    referrerpolicy="no-referrer"
+    data-img-fallback
+    class={`shrink-0 bg-[var(--bg-elevated)] object-cover ${s.img}`}
+  />
+)}
+<span hidden={Boolean(src)} data-img-placeholder={src ? '' : undefined} class={fallbackCls} aria-hidden="true">
+  {entryInitials(name)}
+</span>

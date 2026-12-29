@@ -1,0 +1,179 @@
+# Codebase Map
+
+Technical reference for `nuvio-directory` v1.0.0.
+
+## System Overview
+
+- **Framework:** Astro 5 (`output: 'static'` with `@astrojs/vercel` hybrid SSR routes marked `export const prerender = false`)
+- **UI & Styling:** Tailwind CSS v4, self-hosted `@fontsource-variable/inter` and `@fontsource-variable/jetbrains-mono`, zero runtime UI framework
+- **Validation:** Zod (`zod` v3) across catalog data, manifests, submissions, announcements, settings, and analytics beacons
+- **Database:** Neon serverless Postgres (`@neondatabase/serverless`) with single-flight schema init and seed from `data/catalog.json`
+- **Fallback:** When `DATABASE_URL` is unset, public routes read `data/catalog.json`, chrome returns defaults, and admin write actions return `503`
+- **Testing:** Vitest (`tests/core.test.ts` and `tests/security.test.ts`)
+
+## Request & Security Flow
+
+```text
+Incoming Request
+       |
+       v
+src/middleware.ts
+  - Adds CSP, HSTS, X-Frame-Options: DENY, nosniff, Referrer-Policy, Permissions-Policy
+  - If first path segment matches ADMIN_PATH (timing-safe check):
+      - If /<portal>/api/*:
+          - Mutating verbs require Content-Type: application/json + same-origin Origin/Sec-Fetch-Site (else 403)
+          - All actions except POST /api/login require valid DB session cookie (else 401)
+      - Sets Cache-Control: no-store, private and X-Robots-Tag: noindex, nofollow
+      - Forwards to src/pages/[portal]/*
+  - Else if first segment is in PUBLIC_ROOTS:
+      - Public SSR catalog routes emit s-maxage=60, stale-while-revalidate=600
+      - Public POST /api/submissions validates JSON, origin, size (16 KB), honeypot, rate limits, duplicates
+      - Public POST /api/t records privacy-first beacon counts and always replies 204
+  - Else:
+      - Stealth 404 (plain text, no-store, noindex)
+```
+
+## Repository Map
+
+```text
+.env.example                           Environment variable template (DATABASE_URL, ADMIN_PATH, ADMIN_TOKEN, SITE_URL)
+.gitignore                             Ignored build, env, and local artifacts
+CHANGELOG.md                           Release history from 0.1.0 to 1.0.0
+HANDOVER.md                            Non-technical owner guide
+MAP.md                                 This developer reference
+README.md                              Project overview and local quick start
+astro.config.mjs                       Astro 5 + Vercel adapter + Tailwind v4 + strict asset/stylesheet config
+package.json                           Scripts and runtime/test dependencies
+package-lock.json                      Locked dependency tree
+tsconfig.json                          TypeScript compiler config
+vercel.json                            Edge security headers, CSP, and static cache headers
+
+data/
+  catalog.json                         Fallback catalog and initial Neon seed data
+  taxonomy.json                        Canonical language slugs, labels, and aliases
+
+public/
+  discord-logo.svg                     Discord wordmark asset
+  nuvio-logo.png                       Brand icon, favicon, and OG image
+  nuvio-wordmark.webp                  Header wordmark asset
+  theme-init.js                        External blocking theme bootstrap (dark/light/auto without inline CSP bypass)
+
+scripts/
+  sync.ts                              Standalone Node 22 manifest prober CLI (--dry-run, --input, optional Notion source)
+
+src/
+  middleware.ts                        Security headers, stealth portal routing, CSRF, and session gate
+  node-shims.d.ts                      Minimal Node global/module ambient types
+
+  components/
+    CopyButton.astro                   Accessible manifest URL copy button with live feedback
+    EntryAvatar.astro                  Remote icon with initials fallback (no inline onerror)
+    EntryCard.astro                    Directory listing card with status dot, language tags, and actions
+    EntryDetail.astro                  Full detail layout for plugins and HTTP add-ons
+    EntrySidebar.astro                 Desktop metadata and action sidebar for detail pages
+    FilterBar.astro                    Type and language filter chip bar
+    Icons.astro                        Inline SVG icon set (brand + UI stroke icons)
+    NotFound.astro                     Shared 404 content block
+    QuickStart.astro                   Install quick-start card block
+    admin/
+      AdminLogin.astro                 Token login form with show/hide toggle
+      AnalyticsView.astro              7d/30d SVG chart, country table, and top entries
+      AnnouncementsView.astro          Banner editor, live preview, and saved banner list
+      EntriesView.astro                Filterable/searchable entries table and lifecycle controls
+      EntryModal.astro                 Add/edit entry modal, hold modal, and delete confirmation modal
+      OverviewView.astro               KPI cards, 7d chart, top countries, pending queue, and recent logs
+      SubmissionsView.astro            Pending/approved/rejected review queue and reject modal
+      SystemView.astro                 Env health, site controls, active session revocation, backup/sync, audit log
+
+  layouts/
+    AdminLayout.astro                  Admin shell (desktop sidebar, mobile dialog drawer, toast host)
+    Layout.astro                       Public shell (header, mobile popover nav, banner, footer, SEO/JSON-LD tags)
+
+  lib/
+    admin-actions.ts                   Entry save/visibility/delete and submission review orchestration
+    admin-auth.ts                      Portal slug check, timing-safe auth, HMAC token version, cookies, CSRF, DB sessions
+    analytics.ts                       Beacon schema, bot filter, country extraction, parallel upserts, summary queries
+    announcements.ts                   Announcement banners, site settings, and safe public Chrome loader
+    catalog.ts                         Schemas, taxonomy alias resolution, sorting, live filtering, DB/JSON loader
+    db.ts                              Lazy Neon client, single-flight schema init/seed, rate limits, audit log helpers
+    entries-db.ts                      Entries table mapping, CRUD, live catalog query, and concurrent syncAllEntries
+    manifest.ts                        Pure parsers for JS plugin manifests and Stremio-style HTTP add-on manifests
+    probe.ts                           SSRF-safe HTTPS fetcher (DNS IP check, manual redirects, 5s/512 KB) + LKG merger
+    seo.ts                             Canonical URLs, sitemap path builder, thin-page gate (<3), JSON-LD helpers
+    site.ts                            Site metadata constants, default URL, edge cache header, siteBase()
+    submissions.ts                     Submission Zod schema, request ID formatting, duplicate check, DB CRUD
+    url.ts                             Shared public HTTPS URL validator (blocks localhost, IPs, credentials, non-HTTPS)
+
+  pages/
+    404.astro                          Custom 404 page
+    guide.astro                        Build comparison, setup steps, and FAQPage/HowTo JSON-LD
+    index.astro                        Main directory homepage (SSR, edge-cached)
+    robots.txt.ts                      Prerendered robots.txt pointing to sitemap.xml
+    sitemap.xml.ts                     Dynamic SSR sitemap excluding paused/held entries and thin language hubs
+    submit.astro                       Public submission form with live preview and checklist
+    addons/
+      index.astro                      HTTP add-on hub (SSR, edge-cached)
+      [slug].astro                     HTTP add-on detail page
+    api/
+      submissions.ts                   POST /api/submissions handler (CSRF, 16 KB cap, honeypot, cooldown, dedupe)
+      t.ts                             POST /api/t silent analytics beacon (cached slugs, IP cap, bot skip, 204)
+    languages/
+      [lang].astro                     Language hub page with thin-page noindex gate (<3 live entries)
+    plugins/
+      [slug].astro                     JS plugin detail page
+    [portal]/
+      index.astro                      Admin Overview / Login page
+      [section].astro                  Admin section router (entries, submissions, announcements, analytics, system)
+      api/
+        [action].ts                    Admin GET/POST API dispatcher (64 KB body cap, login/logout, CRUD, sync, export)
+
+  scripts/
+    admin.ts                           Admin bootstrap (theme, drawer, login/logout, submission probe/review)
+    admin-entries.ts                   Entries table filtering, search, modal/probe/save, hold/delete handlers
+    admin-ops.ts                       Sync all, announcement editor/preview, site settings, session revocation
+    client.ts                          Shared client helpers (HTTPS check re-export and clipboard copy)
+    directory.ts                       Public theme toggle, image fallback, beacon, banner dismiss, filters/sort/shortcuts
+    submit.ts                          Public /submit live preview, validation checklist, submission POST, receipt copy
+
+  styles/
+    admin.css                          Admin console components, drawer, modals, stacked mobile tables, progress bars
+    global.css                         Design tokens, dark/light theme rules, cards, popovers, dropdowns, transitions
+
+tests/
+  core.test.ts                         Taxonomy, manifest parsing, LKG fallback, SSRF IP checks, SEO gate tests
+  security.test.ts                     Portal stealth, token rotation, CSRF, URL XSS, visibility stripping, beacon tests
+```
+
+## Data Model & Lifecycle
+
+Tables created idempotently in `src/lib/db.ts`:
+
+- `entries` (`slug` PK, index `idx_entries_vis_order` on `(visibility, sort_order)`)
+- `submissions` (`id` BIGSERIAL PK, index `idx_submissions_status_created` on `(status, created_at DESC)`)
+- `analytics_daily` (PK `(day, event, slug)`)
+- `analytics_country_daily` (PK `(day, country, event)`)
+- `auth_rate_limits` (`key_hash` PK, index `idx_auth_rate_limits_reset` on `(reset_at)`)
+- `audit_logs` (`id` BIGSERIAL PK, index `idx_audit_logs_created` on `(created_at DESC)`)
+- `admin_sessions` (`token_hash` PK, index `idx_admin_sessions_expires` on `(expires_at)`)
+- `announcements` (`id` BIGSERIAL PK, `tone` CHECK in `'info' | 'update' | 'warning'`)
+- `site_settings` (`key` PK)
+
+Moderation visibility and probe health are stored separately:
+
+- **Visibility** (`live | paused | held`): controlled only by admins. Public pages, `sitemap.xml`, and `/api/t` slug caching only include `live` entries. `admin_note` is stripped before any public response.
+- **Health** (`verified | stale | offline`): set by manifest probing (`src/lib/probe.ts`). Failed probes preserve the last verified scraper list and metadata (`stale`), and never overwrite descriptions with raw error text.
+
+## Developer Workflows
+
+```bash
+npm run dev                                        # Local dev server (uses data/catalog.json if DATABASE_URL is unset)
+npm test                                           # Vitest unit and security suites
+npm run build                                      # Production build (Vercel adapter)
+node --experimental-strip-types scripts/sync.ts --dry-run
+```
+
+Common edits:
+
+- **Add an entry field:** update `src/lib/catalog.ts`, `src/lib/db.ts`, `src/lib/entries-db.ts`, `src/lib/admin-actions.ts`, `src/components/admin/EntryModal.astro`, `src/scripts/admin-entries.ts`, and `src/components/EntryDetail.astro`.
+- **Add a public route:** create the file under `src/pages/`, add its first segment to `PUBLIC_ROOTS` in `src/middleware.ts`, and include it in `getIndexablePaths()` in `src/lib/seo.ts` if indexable.
+- **Add an admin API action:** add a branch in `src/pages/[portal]/api/[action].ts` and call it via `apiPost()` in `src/scripts/admin.ts`, `admin-entries.ts`, or `admin-ops.ts`.

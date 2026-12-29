@@ -1,0 +1,1431 @@
+{
+  "updatedAt": "2026-12-28T17:20:24.783Z",
+  "entries": [
+    {
+      "slug": "eclipsia",
+      "name": "Eclipsia",
+      "author": "Eclipsia",
+      "manifestUrl": "https://eclipsia.dpdns.org/manifest.json",
+      "languages": [
+        "multi"
+      ],
+      "order": 1,
+      "status": "verified",
+      "lastVerifiedAt": "2026-12-28T07:50:58.281Z",
+      "kind": "plugin",
+      "scrapers": [
+        {
+          "name": "Brellor."
+        },
+        {
+          "name": "Circle FTP."
+        },
+        {
+          "name": "DhakaFlix FTP."
+        },
+        {
+          "name": "CTGMovies FTP."
+        },
+        {
+          "name": "Esvyl."
+        },
+        {
+          "name": "Evyrith."
+        },
+        {
+          "name": "Fastrion."
+        },
+        {
+          "name": "Fendrix."
+        },
+        {
+          "name": "Fjoral."
+        },
+        {
+          "name": "FlixHub FTP."
+        },
+        {
+          "name": "Fyndra."
+        },
+        {
+          "name": "Fyron."
+        },
+        {
+          "name": "Gravix."
+        },
+        {
+          "name": "Hexion."
+        },
+        {
+          "name": "Ilvyrel."
+        },
+        {
+          "name": "Jhaeros."
+        },
+        {
+          "name": "Jyniq."
+        },
+        {
+          "name": "Karnis."
+        },
+        {
+          "name": "Kethrax."
+        },
+        {
+          "name": "Kolvyra."
+        },
+        {
+          "name": "Lenyr."
+        },
+        {
+          "name": "Lyrin."
+        },
+        {
+          "name": "Maelith."
+        },
+        {
+          "name": "Noctyx."
+        },
+        {
+          "name": "Novus."
+        },
+        {
+          "name": "Nyxora."
+        },
+        {
+          "name": "Onyxia."
+        },
+        {
+          "name": "Ozeris."
+        },
+        {
+          "name": "Phraxis."
+        },
+        {
+          "name": "Pynvix."
+        },
+        {
+          "name": "Qorva."
+        },
+        {
+          "name": "Quinox."
+        },
+        {
+          "name": "Qyrvaen."
+        },
+        {
+          "name": "Rylvane."
+        },
+        {
+          "name": "Rynara."
+        },
+        {
+          "name": "Solunix."
+        },
+        {
+          "name": "Soryn."
+        },
+        {
+          "name": "Sylphera."
+        },
+        {
+          "name": "Tyvrel."
+        },
+        {
+          "name": "Vitrix."
+        },
+        {
+          "name": "Vornix."
+        },
+        {
+          "name": "Vyranel."
+        },
+        {
+          "name": "Wrenok."
+        },
+        {
+          "name": "Xandril."
+        },
+        {
+          "name": "Xylos."
+        },
+        {
+          "name": "Zevran."
+        },
+        {
+          "name": "Zyrvael."
+        }
+      ],
+      "description": "Large multi-language plugin pack built for broad movie, series, and FTP mirror coverage.",
+      "iconUrl": "https://eclipsia.dpdns.org/logo_v2.png"
+    },
+    {
+      "slug": "plugx",
+      "name": "PlugX",
+      "author": "kotlinsyd",
+      "manifestUrl": "https://raw.githubusercontent.com/kotlinsyd/PlugX/main/manifest.json",
+      "languages": [
+        "multi"
+      ],
+      "order": 2,
+      "status": "verified",
+      "iconUrl": "https://raw.githubusercontent.com/kotlinsyd/PlugX/main/icon.svg",
+      "lastVerifiedAt": "2026-12-28T07:50:58.281Z",
+      "kind": "plugin",
+      "scrapers": [
+        {
+          "name": "4KHDHub"
+        },
+        {
+          "name": "Dexter"
+        },
+        {
+          "name": "Movix VF"
+        },
+        {
+          "name": "NetMirror"
+        },
+        {
+          "name": "Purstream"
+        },
+        {
+          "name": "Reanime"
+        },
+        {
+          "name": "🏰 Castle"
+        },
+        {
+          "name": "🪨 VidRock"
+        },
+        {
+          "name": "MoviesDrive"
+        },
+        {
+          "name": "Mapple"
+        },
+        {
+          "name": "MalluMV"
+        },
+        {
+          "name": "VidBolt"
+        },
+        {
+          "name": "Vixsrc"
+        },
+        {
+          "name": "MoviesBazar"
+        },
+        {
+          "name": "Pixeldrain"
+        },
+        {
+          "name": "DesiFlix"
+        },
+        {
+          "name": "MoonVidmodyFilmDizi"
+        },
+        {
+          "name": "CineCalidad"
+        },
+        {
+          "name": "SeriesMetro"
+        },
+        {
+          "name": "HackStore"
+        },
+        {
+          "name": "Papadustream"
+        },
+        {
+          "name": "FilmNox"
+        },
+        {
+          "name": "Webflix"
+        },
+        {
+          "name": "111477"
+        },
+        {
+          "name": "Altadefinizione"
+        },
+        {
+          "name": "DonghuaStream"
+        },
+        {
+          "name": "LuciferDonghua"
+        },
+        {
+          "name": "7Movies"
+        },
+        {
+          "name": "Anikoto"
+        },
+        {
+          "name": "AniZone"
+        },
+        {
+          "name": "Flixtrz"
+        },
+        {
+          "name": "GokuHD"
+        },
+        {
+          "name": "Movy"
+        },
+        {
+          "name": "Neko-Sama"
+        },
+        {
+          "name": "RogMovies"
+        },
+        {
+          "name": "Sekai"
+        },
+        {
+          "name": "VegaMovies"
+        },
+        {
+          "name": "67Movies"
+        },
+        {
+          "name": "Aflaam"
+        },
+        {
+          "name": "ArabSeed"
+        },
+        {
+          "name": "Egywatch"
+        },
+        {
+          "name": "Frembed"
+        },
+        {
+          "name": "Huhu"
+        },
+        {
+          "name": "JetFilmizle"
+        },
+        {
+          "name": "KickAssAnime"
+        },
+        {
+          "name": "Kinostrain"
+        },
+        {
+          "name": "KissKH"
+        },
+        {
+          "name": "Moflix"
+        },
+        {
+          "name": "Oppadrama"
+        },
+        {
+          "name": "SeriesFlix"
+        },
+        {
+          "name": "Sokuja"
+        },
+        {
+          "name": "SSRmovies"
+        },
+        {
+          "name": "TopFilmes"
+        },
+        {
+          "name": "UAFlix"
+        },
+        {
+          "name": "VidNest"
+        }
+      ],
+      "repoUrl": "https://github.com/kotlinsyd/PlugX",
+      "description": "All-round multi-language collection spanning mainstream movies, series, anime, donghua, and regional providers."
+    },
+    {
+      "slug": "censored-plugin",
+      "name": "CENSORED's Plugin",
+      "author": "CENSORED",
+      "manifestUrl": "https://codeberg.org/CENSORED/Nuvio-Plugin/raw/branch/main/manifest.json",
+      "languages": [
+        "multi"
+      ],
+      "order": 3,
+      "status": "offline",
+      "lastVerifiedAt": "2026-12-28T07:50:58.281Z",
+      "kind": "plugin",
+      "scrapers": [],
+      "repoUrl": "https://codeberg.org/CENSORED/Nuvio-Plugin",
+      "description": "Multi-language JS plugin repository hosted on Codeberg. Currently offline on reachability checks."
+    },
+    {
+      "slug": "izlelan-anime",
+      "name": "Izlelan Anime",
+      "author": "Izlelan Anime",
+      "manifestUrl": "https://anime-plugin.izlelan.com/manifest.json",
+      "languages": [
+        "multi"
+      ],
+      "order": 4,
+      "status": "verified",
+      "description": "Dedicated anime pack with direct playback sources and subtitle request support across 24 languages.",
+      "lastVerifiedAt": "2026-12-28T07:50:58.281Z",
+      "kind": "plugin",
+      "scrapers": [
+        {
+          "name": "MegaPlay"
+        },
+        {
+          "name": "NovusCloud"
+        },
+        {
+          "name": "Anixo"
+        },
+        {
+          "name": "VidCloud"
+        },
+        {
+          "name": "FlixCloud"
+        },
+        {
+          "name": "AniPM"
+        },
+        {
+          "name": "ZokoAnime"
+        }
+      ],
+      "iconUrl": "https://anime.izlelan.com/icon-192.png"
+    },
+    {
+      "slug": "ako-arabic-sources",
+      "name": "AKO Arabic Sources",
+      "author": "AKO Arabic",
+      "manifestUrl": "https://akotv.sweenyxq.me/manifest.json",
+      "languages": [
+        "ar"
+      ],
+      "order": 5,
+      "status": "verified",
+      "description": "Comprehensive Arabic library covering films, series, Turkish dramas, anime, cartoons, and live TV with Arabic subtitles.",
+      "iconUrl": "https://akotv.sweenyxq.me/assets/logos/ako.png",
+      "lastVerifiedAt": "2026-12-28T07:50:58.281Z",
+      "kind": "plugin",
+      "scrapers": [
+        {
+          "name": "Akwam",
+          "icon": "https://akotv.sweenyxq.me/assets/logos/akwam.png"
+        },
+        {
+          "name": "MovieBox Arabic",
+          "icon": "https://akotv.sweenyxq.me/assets/logos/moviebox.png"
+        },
+        {
+          "name": "ArabSeed",
+          "icon": "https://akotv.sweenyxq.me/assets/logos/arabseed.png"
+        },
+        {
+          "name": "ArabFleex",
+          "icon": "https://akotv.sweenyxq.me/assets/logos/arabfleex.png"
+        },
+        {
+          "name": "TopCinema",
+          "icon": "https://akotv.sweenyxq.me/assets/logos/topcinema.png"
+        },
+        {
+          "name": "DimaToon",
+          "icon": "https://akotv.sweenyxq.me/assets/logos/dimatoon.png"
+        },
+        {
+          "name": "ShoofLive",
+          "icon": "https://akotv.sweenyxq.me/assets/logos/shooflive.png"
+        },
+        {
+          "name": "Esheeeq",
+          "icon": "https://akotv.sweenyxq.me/assets/logos/esheeeq.png"
+        },
+        {
+          "name": "ShoofVod",
+          "icon": "https://akotv.sweenyxq.me/assets/logos/shoofvod.png"
+        },
+        {
+          "name": "VidiPlay",
+          "icon": "https://akotv.sweenyxq.me/assets/logos/vidiplay.png"
+        },
+        {
+          "name": "Krmzy",
+          "icon": "https://akotv.sweenyxq.me/assets/logos/krmzy.png"
+        },
+        {
+          "name": "StarDima",
+          "icon": "https://akotv.sweenyxq.me/assets/logos/stardima.png"
+        },
+        {
+          "name": "TXCima",
+          "icon": "https://akotv.sweenyxq.me/assets/logos/txcima.png"
+        },
+        {
+          "name": "QFilm",
+          "icon": "https://akotv.sweenyxq.me/assets/logos/qfilm.png"
+        },
+        {
+          "name": "AnimeWitcher",
+          "icon": "https://akotv.sweenyxq.me/assets/logos/animewitcher.png"
+        },
+        {
+          "name": "Yacine TV",
+          "icon": "https://akotv.sweenyxq.me/assets/logos/yacinetv.png"
+        },
+        {
+          "name": "Carateen",
+          "icon": "https://akotv.sweenyxq.me/assets/logos/carateen.png"
+        },
+        {
+          "name": "Cinemana",
+          "icon": "https://akotv.sweenyxq.me/assets/logos/cinemana.png"
+        },
+        {
+          "name": "CEE.BUZZ",
+          "icon": "https://akotv.sweenyxq.me/assets/logos/ceebuzz.png"
+        }
+      ]
+    },
+    {
+      "slug": "arabic-all-in-one",
+      "name": "Arabic Nuvio",
+      "author": "SafaaSalam",
+      "manifestUrl": "https://raw.githubusercontent.com/SafaaSalam/Arabic-Nuvio/main/manifest.json",
+      "languages": [
+        "ar"
+      ],
+      "order": 6,
+      "status": "verified",
+      "description": "Unified Arabic provider that consolidates playback links from dozens of regional sources into one clean group.",
+      "iconUrl": "https://raw.githubusercontent.com/SafaaSalam/Arabic-Nuvio/main/assets/icons/Arabic-Nuvio.png",
+      "lastVerifiedAt": "2026-12-28T07:50:58.281Z",
+      "kind": "plugin",
+      "scrapers": [
+        {
+          "name": "Arabic Nuvio",
+          "icon": "https://raw.githubusercontent.com/SafaaSalam/Arabic-Nuvio/main/assets/icons/Arabic-Nuvio.png"
+        }
+      ],
+      "repoUrl": "https://github.com/SafaaSalam/Arabic-Nuvio"
+    },
+    {
+      "slug": "mo7ammed64-plugins",
+      "name": "mo7AmMeD64's Nuvio Plugins",
+      "author": "mo7AmMeD64",
+      "manifestUrl": "https://raw.githubusercontent.com/mo7AmMeD64/nuvio-plugins/main/manifest.json",
+      "languages": [
+        "ar"
+      ],
+      "order": 7,
+      "status": "verified",
+      "lastVerifiedAt": "2026-12-28T07:50:58.281Z",
+      "kind": "plugin",
+      "scrapers": [
+        {
+          "name": "CinemaBox",
+          "icon": "https://www.google.com/s2/favicons?domain=cinema.albox.co&sz=256"
+        },
+        {
+          "name": "Oscar TV",
+          "icon": "https://www.google.com/s2/favicons?domain=ostv-11-11.xyz&sz=256"
+        },
+        {
+          "name": "AnimeWitcher",
+          "icon": "https://www.google.com/s2/favicons?domain=animewitcher.com&sz=256"
+        },
+        {
+          "name": "Cima Cloud",
+          "icon": "https://www.google.com/s2/favicons?domain=cima-cloud.com&sz=256"
+        },
+        {
+          "name": "Anime3rb",
+          "icon": "https://www.google.com/s2/favicons?domain=anime3rb.com&sz=256"
+        },
+        {
+          "name": "Akwam",
+          "icon": "https://www.google.com/s2/favicons?domain=akwam.ss&sz=256"
+        },
+        {
+          "name": "Cinemana",
+          "icon": "https://www.google.com/s2/favicons?domain=cinemana.shabakaty.cc&sz=256"
+        },
+        {
+          "name": "Cee",
+          "icon": "https://www.google.com/s2/favicons?domain=cee.buzz&sz=256"
+        }
+      ],
+      "repoUrl": "https://github.com/mo7AmMeD64/nuvio-plugins",
+      "description": "Curated Arabic pack balancing popular cinema, series, and anime providers for everyday streaming."
+    },
+    {
+      "slug": "kamirama",
+      "name": "Kamirama",
+      "author": "kaminarizz",
+      "manifestUrl": "https://raw.githubusercontent.com/kaminarizz/Kamirama-Plugin/main/manifest.json",
+      "languages": [
+        "pt-br"
+      ],
+      "order": 8,
+      "status": "verified",
+      "description": "Rich Brazilian Portuguese collection for movies, series, anime, and Asian dramas built for Nuvio’s QuickJS runtime.",
+      "iconUrl": "https://i.imgur.com/aYby7MM.png",
+      "lastVerifiedAt": "2026-12-28T07:50:58.281Z",
+      "kind": "plugin",
+      "scrapers": [
+        {
+          "name": "Berry Animes"
+        },
+        {
+          "name": "Doramogo"
+        },
+        {
+          "name": "AniStream"
+        },
+        {
+          "name": "MegaEmbedAPI"
+        },
+        {
+          "name": "EmbedMovies"
+        },
+        {
+          "name": "AniZone"
+        },
+        {
+          "name": "AniZero"
+        },
+        {
+          "name": "AmyFlix",
+          "icon": "https://i.imgur.com/7MjSuHT.png"
+        },
+        {
+          "name": "TopAnimes",
+          "icon": "https://i.imgur.com/sfcToMU.png"
+        },
+        {
+          "name": "Super Animes",
+          "icon": "https://i.imgur.com/XUfXdbk.png"
+        },
+        {
+          "name": "AnimeFire",
+          "icon": "https://i.imgur.com/bIt6zkA.png"
+        },
+        {
+          "name": "Animes Online Cloud",
+          "icon": "https://i.imgur.com/BjAOlx6.png"
+        },
+        {
+          "name": "Animes Online Blue"
+        },
+        {
+          "name": "YumeFree"
+        },
+        {
+          "name": "Otakulogia"
+        },
+        {
+          "name": "AniBunker"
+        },
+        {
+          "name": "RedeFlix API"
+        },
+        {
+          "name": "Animes HD"
+        },
+        {
+          "name": "AnimesFHD"
+        },
+        {
+          "name": "Animes Drive"
+        },
+        {
+          "name": "Animy"
+        },
+        {
+          "name": "AniTube"
+        },
+        {
+          "name": "Dattebayo BR"
+        },
+        {
+          "name": "Donghua no Sekai",
+          "icon": "https://i.imgur.com/B4nm4HJ.png"
+        },
+        {
+          "name": "Homura"
+        },
+        {
+          "name": "Tomato"
+        },
+        {
+          "name": "Pomfy"
+        },
+        {
+          "name": "PiFansubs"
+        },
+        {
+          "name": "UniqueStream"
+        }
+      ],
+      "repoUrl": "https://github.com/kaminarizz/Kamirama-Plugin"
+    },
+    {
+      "slug": "saimuelbr",
+      "name": "Saimuelbr",
+      "author": "saimuelbr",
+      "manifestUrl": "https://raw.githubusercontent.com/saimuelbr/saimuel-nuvio-repo/refs/heads/main/manifest.json",
+      "languages": [
+        "pt-br"
+      ],
+      "order": 9,
+      "status": "verified",
+      "lastVerifiedAt": "2026-12-28T07:50:58.281Z",
+      "kind": "plugin",
+      "scrapers": [
+        {
+          "name": "FSHD"
+        },
+        {
+          "name": "MegaEmbed"
+        },
+        {
+          "name": "Peachify"
+        },
+        {
+          "name": "RedeFlix"
+        }
+      ],
+      "repoUrl": "https://github.com/saimuelbr/saimuel-nuvio-repo",
+      "description": "Lightweight Brazilian Portuguese pack focused on a small set of reliable movie and series providers."
+    },
+    {
+      "slug": "gowaru",
+      "name": "Gowaru",
+      "author": "Gowaru",
+      "manifestUrl": "https://raw.githubusercontent.com/Gowaru/gowaru-nuvio-providers/refs/heads/main/manifest.json",
+      "languages": [
+        "fr"
+      ],
+      "order": 10,
+      "status": "verified",
+      "lastVerifiedAt": "2026-12-28T07:50:58.281Z",
+      "kind": "plugin",
+      "scrapers": [
+        {
+          "name": "1jour1film",
+          "icon": "https://1jour1film1226.cfd/wp-content/uploads/2024/10/1J1F.jpg"
+        },
+        {
+          "name": "Anime-Ultime",
+          "icon": "https://v5.anime-ultime.net/static/favicon/android-icon-192x192.png"
+        },
+        {
+          "name": "Anime-Sama",
+          "icon": "https://raw.githubusercontent.com/Anime-Sama/IMG/img/autres/logo.png"
+        },
+        {
+          "name": "AnimesUltra",
+          "icon": "https://ww.animesultra.space/favicon.ico"
+        },
+        {
+          "name": "AnimeVOSTFR",
+          "icon": "https://animevostfr.org/wp-content/uploads/luffy-icon.jpg"
+        },
+        {
+          "name": "AnimoFlix",
+          "icon": "https://animoflix.to/img/logo.png"
+        },
+        {
+          "name": "Coflix",
+          "icon": "https://coflix.gold/images/favicon-coflix.png"
+        },
+        {
+          "name": "French-Anime",
+          "icon": "https://www.french-anime.fr/fav/favicon-32x32.png"
+        },
+        {
+          "name": "DuLourd",
+          "icon": "https://www.dulourd.hair/templates/dulourd2/icon/favicon.png"
+        },
+        {
+          "name": "Flemmix",
+          "icon": "https://flemmix.me/favicon.ico"
+        },
+        {
+          "name": "Fluneo",
+          "icon": "https://myfluneo.eu/favicon.ico"
+        },
+        {
+          "name": "French-Manga",
+          "icon": "https://w16.french-manga.net/favicon.ico"
+        },
+        {
+          "name": "VoirAnime.homes",
+          "icon": "https://voiranime.homes/img/icon.ico"
+        },
+        {
+          "name": "Frenchstream",
+          "icon": "https://french-stream.one/favicon.ico"
+        },
+        {
+          "name": "Movix",
+          "icon": "https://movix.fun/movix.png"
+        },
+        {
+          "name": "Mugiwara-no-Streaming",
+          "icon": "https://raw.githubusercontent.com/NOUSSS/mugiwara-no-streaming-images/main/Logo.png"
+        },
+        {
+          "name": "Sekai",
+          "icon": "https://sekai.one/favicon.ico"
+        },
+        {
+          "name": "VoirAnime",
+          "icon": "https://lh3.googleusercontent.com/728eE_dzDC7HWN9Cs2eGkQg4Vlk1CqCJj3T8aAQs50srttRUl6pVmmD0O4t1Zxn4fdiVpPzcoPAzNS2EuUre29Dulw=s60"
+        },
+        {
+          "name": "VoirAnime (Anisama)",
+          "icon": "https://anisama.fr/assets/img/favicon/favicon-32x32.png"
+        },
+        {
+          "name": "VoiranimeBE",
+          "icon": "https://voiranime.be/wp-content/uploads/2024/01/favicon.png"
+        },
+        {
+          "name": "Jetanimes",
+          "icon": "https://on.jetanimes.com/wp-content/uploads/2023/11/cropped-favicon-32x32-1.png"
+        },
+        {
+          "name": "SenAnimes",
+          "icon": "https://senanimes.com/icon.svg"
+        },
+        {
+          "name": "AnimeSite",
+          "icon": "https://animesite.fr/anime-site-icon.ico"
+        },
+        {
+          "name": "VoirAnime.rip",
+          "icon": "https://voiranime.rip/img/icon.png"
+        },
+        {
+          "name": "Vostfree",
+          "icon": "https://vostfree.ws/templates/Animix/images/logo.png"
+        },
+        {
+          "name": "Nakios",
+          "icon": "https://nakios.store/favicon.png"
+        },
+        {
+          "name": "Papadustream",
+          "icon": "https://raw.githubusercontent.com/Gowaru/gowaru-nuvio-providers/main/assets/papadustream.png"
+        },
+        {
+          "name": "Wookafr",
+          "icon": "https://wookafr.center/wp-content/uploads/2023/08/icon-192x192-1.webp"
+        },
+        {
+          "name": "StreamZo",
+          "icon": "https://streamzo.fr/static/favicon.ico"
+        },
+        {
+          "name": "WaveAnime",
+          "icon": "https://waveanime.fr/assets/favicon.ico"
+        },
+        {
+          "name": "Neko-Sama",
+          "icon": "https://animes-sama.su/wp-content/uploads/2026/04/Anime-sama-logo-icon.webp"
+        },
+        {
+          "name": "Franime",
+          "icon": "https://franime.fr/favicon.ico"
+        },
+        {
+          "name": "Voirdrama",
+          "icon": "https://voirdrama.to/favicon.ico"
+        },
+        {
+          "name": "FullAnime",
+          "icon": "https://www.fullanime.fr/assets/img/MeteorLogo.png"
+        },
+        {
+          "name": "Aniverse",
+          "icon": "https://aniverse.fr/assets/icons/logo.png"
+        },
+        {
+          "name": "AnimeVOST.fr",
+          "icon": "https://animevost.fr/favicon.ico"
+        },
+        {
+          "name": "Webflix",
+          "icon": "https://webflix.art/favicon.ico"
+        },
+        {
+          "name": "MovieBox",
+          "icon": "https://moviebox01.com/favicon.png"
+        },
+        {
+          "name": "FlixVision",
+          "icon": "https://flixvision.xyz/favicon.ico"
+        },
+        {
+          "name": "DessinAnime",
+          "icon": "https://dessinanime.cc/icon.svg"
+        },
+        {
+          "name": "ToonAnime",
+          "icon": "https://v3.toonanimetv.com/favicon.ico"
+        }
+      ],
+      "repoUrl": "https://github.com/Gowaru/gowaru-nuvio-providers",
+      "description": "Extensive French catalog covering films, series, dramas, and VF/VOSTFR anime in one repository.",
+      "iconUrl": "https://raw.githubusercontent.com/Gowaru/gowaru-nuvio-providers/main/Assets/Logo-2.png"
+    },
+    {
+      "slug": "izlelan",
+      "name": "Izlelan",
+      "author": "Izlelan",
+      "manifestUrl": "https://izlelan.com/manifest.json",
+      "languages": [
+        "tr"
+      ],
+      "order": 11,
+      "status": "verified",
+      "lastVerifiedAt": "2026-12-28T07:50:58.281Z",
+      "kind": "plugin",
+      "scrapers": [
+        {
+          "name": "Imu"
+        },
+        {
+          "name": "JoyBoy"
+        },
+        {
+          "name": "Enel"
+        },
+        {
+          "name": "Crocodile"
+        },
+        {
+          "name": "Xebec"
+        },
+        {
+          "name": "Shiki"
+        },
+        {
+          "name": "Garp"
+        },
+        {
+          "name": "Ryuma"
+        },
+        {
+          "name": "TurkDizi"
+        },
+        {
+          "name": "Kalgara"
+        },
+        {
+          "name": "Shanks"
+        },
+        {
+          "name": "BonClay"
+        },
+        {
+          "name": "Pedro"
+        },
+        {
+          "name": "Buggy"
+        },
+        {
+          "name": "Sengoku"
+        },
+        {
+          "name": "Katakuri"
+        },
+        {
+          "name": "Mihawk"
+        },
+        {
+          "name": "Bogard"
+        },
+        {
+          "name": "Shakky"
+        },
+        {
+          "name": "Zephyr"
+        },
+        {
+          "name": "Vista"
+        },
+        {
+          "name": "Hawkins"
+        },
+        {
+          "name": "Saul"
+        },
+        {
+          "name": "Noland"
+        },
+        {
+          "name": "Clover"
+        },
+        {
+          "name": "Doflamingo"
+        },
+        {
+          "name": "Roger"
+        },
+        {
+          "name": "Teach"
+        },
+        {
+          "name": "Kuzan"
+        },
+        {
+          "name": "Dragon"
+        },
+        {
+          "name": "Kaido"
+        },
+        {
+          "name": "Fujitora"
+        },
+        {
+          "name": "Vivi"
+        },
+        {
+          "name": "Lucci"
+        },
+        {
+          "name": "Lili"
+        },
+        {
+          "name": "Law"
+        },
+        {
+          "name": "Kuma"
+        },
+        {
+          "name": "Beckman"
+        },
+        {
+          "name": "Magellan"
+        },
+        {
+          "name": "Shiryu"
+        },
+        {
+          "name": "Rayleigh"
+        },
+        {
+          "name": "Gorosei"
+        },
+        {
+          "name": "Koby"
+        },
+        {
+          "name": "Hancock"
+        },
+        {
+          "name": "Ace"
+        },
+        {
+          "name": "Marco"
+        },
+        {
+          "name": "Urouge"
+        },
+        {
+          "name": "Loki"
+        },
+        {
+          "name": "Perona"
+        },
+        {
+          "name": "Newgate"
+        }
+      ],
+      "description": "High-coverage Turkish repository focused on domestic series, movies, and rotating playback mirrors.",
+      "iconUrl": "https://izlelan.com/icon-192.png"
+    },
+    {
+      "slug": "turkish-nuvio",
+      "name": "Turkish Nuvio",
+      "author": "fmustafayaman",
+      "manifestUrl": "https://raw.githubusercontent.com/fmustafayaman/turkish-nuvio/main/manifest.json",
+      "languages": [
+        "tr"
+      ],
+      "order": 12,
+      "status": "verified",
+      "lastVerifiedAt": "2026-12-28T07:50:58.281Z",
+      "kind": "plugin",
+      "scrapers": [
+        {
+          "name": "Animecix",
+          "icon": "https://animecix.tv/favicon.ico"
+        },
+        {
+          "name": "FullHDFilmizlesene",
+          "icon": "https://www.fullhdfilmizlesene.now/favicon.ico"
+        },
+        {
+          "name": "Dizifilm",
+          "icon": "https://dizifilmizle.to/favicon.ico"
+        },
+        {
+          "name": "Dizibal",
+          "icon": "https://dizibal.org/favicon.ico"
+        }
+      ],
+      "repoUrl": "https://github.com/fmustafayaman/turkish-nuvio",
+      "description": "Compact Turkish collection covering essential movie, series, and anime providers."
+    },
+    {
+      "slug": "mooncrown",
+      "name": "MoonCrown",
+      "author": "mooncrown04",
+      "manifestUrl": "https://raw.githubusercontent.com/mooncrown04/nuviotr/refs/heads/main/manifest.json",
+      "languages": [
+        "tr"
+      ],
+      "order": 13,
+      "status": "verified",
+      "lastVerifiedAt": "2026-12-28T07:50:58.281Z",
+      "kind": "plugin",
+      "scrapers": [
+        {
+          "name": "MoonVidmodyFilmDizi"
+        },
+        {
+          "name": "MoOnCrOwNDiziM3U"
+        },
+        {
+          "name": "M3u"
+        },
+        {
+          "name": "MoOnCrOwN M3U",
+          "icon": "https://play-lh.googleusercontent.com/brwGNmr7IjA_MKk_TTPs0va10hdKE_bD_a1lnKoiMuCayW98EHpRv55edA6aEoJlmwfX=w240-h480"
+        },
+        {
+          "name": "NetMirror",
+          "icon": "https://net22.cc/favicon.ico"
+        },
+        {
+          "name": "SinemaCx",
+          "icon": "https://www.google.com/s2/favicons?domain=www.sinema.cx&sz=128"
+        },
+        {
+          "name": "DiziYou",
+          "icon": "https://www.google.com/s2/favicons?domain=www.diziyou.co&sz=128"
+        },
+        {
+          "name": "FullHdFilmizlesene",
+          "icon": "https://www.google.com/s2/favicons?domain=www.fullhdfilmizlesene.de&sz=128"
+        },
+        {
+          "name": "SineWix",
+          "icon": "https://play-lh.googleusercontent.com/brwGNmr7IjA_MKk_TTPs0va10hdKE_bD_a1lnKoiMuCayW98EHpRv55edA6aEoJlmwfX=w240-h480"
+        },
+        {
+          "name": "Rec",
+          "icon": "https://rectvapp.com.tr/wp-content/uploads/2024/08/cropped-cropped-Screenshot_2023-08-31_at_11.02.55_PM-removebg-preview-32x32.webp"
+        },
+        {
+          "name": "JetFilmizle",
+          "icon": "https://jetfilmizle.net/public/icons/apple-touch-icon.png"
+        },
+        {
+          "name": "SezonlukDizi"
+        },
+        {
+          "name": "WebteIzle",
+          "icon": "https://webteizle3.xyz/images/logo.png"
+        },
+        {
+          "name": "FilmModu",
+          "icon": "https://filmmodu.rip/wp-content/uploads/2023/07/logo.png"
+        },
+        {
+          "name": "AltiYuzAltmisAltiFilm",
+          "icon": "https://www.google.com/s2/favicons?domain=666filmizle.site&sz=128"
+        },
+        {
+          "name": "CinemaCity",
+          "icon": "https://i.postimg.cc/XYjKhS3b/cinemacity.png"
+        },
+        {
+          "name": "Vidlink",
+          "icon": "https://vidlink.pro/favicon.ico"
+        }
+      ],
+      "repoUrl": "https://github.com/mooncrown04/nuviotr",
+      "description": "Turkish pack combining movie and series providers with M3U playlist support."
+    },
+    {
+      "slug": "wekmed",
+      "name": "Wekmed",
+      "author": "Wekmed",
+      "manifestUrl": "https://raw.githubusercontent.com/Wekmed/nuvio/refs/heads/main/manifest.json",
+      "languages": [
+        "tr"
+      ],
+      "order": 14,
+      "status": "verified",
+      "lastVerifiedAt": "2026-12-28T07:50:58.281Z",
+      "kind": "plugin",
+      "scrapers": [
+        {
+          "name": "FilmModu",
+          "icon": "https://filmmodu.rip/wp-content/uploads/2023/07/logo.png"
+        },
+        {
+          "name": "FilmMakinesi",
+          "icon": "https://www.google.com/s2/favicons?domain=filmmakinesi.film&sz=128"
+        },
+        {
+          "name": "HDFilmCehennemi"
+        },
+        {
+          "name": "Film Ekseni",
+          "icon": "https://filmekseni.cc/favicon.ico"
+        },
+        {
+          "name": "patronSetFilmIzle",
+          "icon": "https://www.google.com/s2/favicons?domain=setfilmizle.uk&sz=64"
+        },
+        {
+          "name": "M3U Birleşik"
+        },
+        {
+          "name": "JetFilmizle",
+          "icon": "https://jetfilmizle.net/public/icons/apple-touch-icon.png"
+        },
+        {
+          "name": "WebteIzle",
+          "icon": "https://webteizle3.xyz/images/logo.png"
+        },
+        {
+          "name": "SezonlukDizi"
+        },
+        {
+          "name": "Diziyo"
+        },
+        {
+          "name": "FullHDFilmizlesene"
+        },
+        {
+          "name": "CizgiMax",
+          "icon": "https://www.google.com/s2/favicons?domain=cizgimax.online&sz=64"
+        },
+        {
+          "name": "ÇizgiVeDizi",
+          "icon": "https://www.google.com/s2/favicons?domain=cizgivedizi.com&sz=64"
+        },
+        {
+          "name": "SineWix"
+        },
+        {
+          "name": "DiziLife",
+          "icon": "https://www.google.com/s2/favicons?domain=dizi62.life&sz=128"
+        },
+        {
+          "name": "DiziYou",
+          "icon": "https://raw.githubusercontent.com/Kraptor123/domainListesi/refs/heads/main/diziyou.png"
+        }
+      ],
+      "repoUrl": "https://github.com/Wekmed/nuvio",
+      "description": "Well-rounded Turkish collection featuring movies, series, and animated content."
+    },
+    {
+      "slug": "kennethjys",
+      "name": "KennethJYS",
+      "author": "KennethJYS",
+      "manifestUrl": "https://raw.githubusercontent.com/KennethJYS/Nuvio-Providers-Latino/refs/heads/main/manifest.json",
+      "languages": [
+        "es"
+      ],
+      "order": 15,
+      "status": "verified",
+      "lastVerifiedAt": "2026-12-28T07:50:58.281Z",
+      "kind": "plugin",
+      "scrapers": [
+        {
+          "name": "CineCalidad"
+        },
+        {
+          "name": "Embed69"
+        },
+        {
+          "name": "Zoowomaniacos"
+        },
+        {
+          "name": "Xupalace"
+        },
+        {
+          "name": "SeriesMetro"
+        },
+        {
+          "name": "PelisSeriesHoy"
+        },
+        {
+          "name": "Seriesflix"
+        },
+        {
+          "name": "Detodopeliculas"
+        },
+        {
+          "name": "LaMovie"
+        },
+        {
+          "name": "HackStore"
+        }
+      ],
+      "repoUrl": "https://github.com/KennethJYS/Nuvio-Providers-Latino",
+      "description": "Focused Spanish (Latino) pack for Latin-American dubbed movies and series."
+    },
+    {
+      "slug": "adrianjael",
+      "name": "Adrianjael",
+      "author": "adrianjael",
+      "manifestUrl": "https://raw.githubusercontent.com/adrianjael/pluggin-latino/refs/heads/main/manifest.json",
+      "languages": [
+        "es"
+      ],
+      "order": 16,
+      "status": "verified",
+      "lastVerifiedAt": "2026-12-28T07:50:58.281Z",
+      "kind": "plugin",
+      "scrapers": [
+        {
+          "name": "Embed69",
+          "icon": "https://play-lh.googleusercontent.com/5oy8Mdjfj1sEzBWe5WxuQ_8MqFRC6Yu-PM2c4QkXEN_isAQvqrWeMwZV7z3__lDm8Q"
+        },
+        {
+          "name": "SoloLatino",
+          "icon": "https://sololatino.net/images/logo.png"
+        },
+        {
+          "name": "PelisGo",
+          "icon": "https://pelisgo.online/icon.webp"
+        },
+        {
+          "name": "PelisPlusHD",
+          "icon": "https://www.pelisplushd.la/images/logo/logo5.png"
+        },
+        {
+          "name": "HackStore",
+          "icon": "https://hackstore.mx/wp-content/uploads/2025/07/cropped-fire-1-180x180.png"
+        },
+        {
+          "name": "PelisPanda",
+          "icon": "https://pelispanda.org/wp-content/themes/wpreact/public/image/logo.png"
+        },
+        {
+          "name": "CineCalidad",
+          "icon": "https://image.firstory-cdn.me/Avatar/cm0dkng7s07o601qjdh958yiy/1724832356858.jpg"
+        },
+        {
+          "name": "SeriesMetro",
+          "icon": "https://www3.seriesmetro.net/wp-content/uploads/2024/04/cropped-Favicon2-180x180.png"
+        },
+        {
+          "name": "XuPalace",
+          "icon": "https://static.vecteezy.com/system/resources/previews/004/532/988/non_2x/cinema-set-in-flat-design-style-popcorn-soda-or-coffee-movie-clapper-and-reel-vector.jpg"
+        },
+        {
+          "name": "FuegoCine",
+          "icon": "https://www.fuegocine.com/favicon.ico"
+        },
+        {
+          "name": "PlayHubMax",
+          "icon": "https://i.ibb.co/qqKWJyk/logo-rayo-morado-fondo-blanco-121452-121.png"
+        },
+        {
+          "name": "TioPlus",
+          "icon": "https://tioplus.app/images/logo2.png"
+        },
+        {
+          "name": "CinemaCity",
+          "icon": "https://cinemacity.cc/templates/cinemacity/images/favicon.png"
+        },
+        {
+          "name": "BrazucaPlay",
+          "icon": "https://i.postimg.cc/9F6zdnyb/brazucaplay.png"
+        },
+        {
+          "name": "LaMovie",
+          "icon": "https://lamovie.cc/img/favicon.png"
+        },
+        {
+          "name": "VidEasy Latino",
+          "icon": "https://player.videasy.net/favicon.ico"
+        },
+        {
+          "name": "Cuevana UBD",
+          "icon": "https://i.postimg.cc/4dJGhTmW/Gemini-Generated-Image-w81fzfw81fzfw81f.png"
+        }
+      ],
+      "repoUrl": "https://github.com/adrianjael/pluggin-latino",
+      "description": "Expanded Spanish (Latino) repository offering broad coverage across movies and TV shows."
+    },
+    {
+      "slug": "anilab",
+      "name": "AniLab",
+      "author": "AniLab Team",
+      "manifestUrl": "https://anilabx.dpdns.org/manifest.json",
+      "languages": [
+        "en",
+        "multi"
+      ],
+      "order": 17,
+      "status": "verified",
+      "description": "Direct HTTPS anime streaming add-on with SUB, DUB, and multi-audio options — no torrents or VPN required.",
+      "iconUrl": "https://anilabx.dpdns.org/assets/manifest-logo.png?v=1.18.3-bb84e4d1",
+      "lastVerifiedAt": "2026-12-28T07:50:58.281Z",
+      "kind": "addon",
+      "addonId": "org.anilab.direct",
+      "version": "1.18.3",
+      "types": [
+        "series",
+        "movie",
+        "anime"
+      ],
+      "resources": [
+        "catalog",
+        "meta",
+        "stream"
+      ],
+      "websiteUrl": "https://anilabx.dpdns.org"
+    },
+    {
+      "slug": "cinemeta",
+      "name": "Cinemeta",
+      "author": "Stremio / Linvo",
+      "manifestUrl": "https://v3-cinemeta.strem.io/manifest.json",
+      "languages": [
+        "en",
+        "multi"
+      ],
+      "order": 18,
+      "status": "verified",
+      "description": "Official metadata and catalog add-on delivering movie and series discovery, artwork, and details.",
+      "lastVerifiedAt": "2026-12-28T07:50:58.281Z",
+      "kind": "addon",
+      "addonId": "com.linvo.cinemeta",
+      "version": "3.0.14",
+      "types": [
+        "movie",
+        "series"
+      ],
+      "resources": [
+        "catalog",
+        "meta",
+        "addon_catalog"
+      ],
+      "websiteUrl": "https://v3-cinemeta.strem.io",
+      "iconUrl": "https://dl.strem.io/addon-logo.png"
+    }
+  ]
+}

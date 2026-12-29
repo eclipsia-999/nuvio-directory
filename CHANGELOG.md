@@ -1,0 +1,102 @@
+# Changelog
+
+All notable changes to the Nuvio Community Directory are documented in this file.
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
+
+## [1.0.0] - 2026-12-29
+
+### Added
+- Stealth Admin Console mounted behind `ADMIN_PATH` with responsive desktop sidebar and mobile drawer.
+- Entry lifecycle controls separating moderation visibility (`live`, `paused`, `held`, `remove`, sort order, private `admin_note`) from manifest probe health (`verified`, `stale`, `offline`).
+- Live `/submit` review queue (`pending`, `approved`, `rejected`) with one-click manifest testing and approve-live or approve-on-hold actions.
+- Site-wide Announcement banner manager with tone selector, optional link, and dismissible state.
+- Privacy-first Country Analytics (`7d` and `30d` views, copies, configure clicks, country breakdown via `x-vercel-ip-country`, top entries) with zero PII or tracking cookies.
+- System tools: live site settings (`/submit` open/closed, official links), one-click Sync All, JSON backup export, active session revocation, and audit log.
+- Plain-English `HANDOVER.md` for non-technical maintainers and `MAP.md` for developers.
+
+### Security
+- Centralized `src/middleware.ts` enforcing strict CSP (`script-src 'self'`, `style-src 'self'`), security headers, stealth `404` on unknown portal paths, and CSRF (`Origin`, `Sec-Fetch-Site`, `Content-Type`) checks.
+- Revocable SHA-256 database sessions bound to an HMAC-derived `ADMIN_TOKEN` version, timing-safe credential checks, and per-IP plus global brute-force rate limits.
+
+## [0.9.0] - 2026-12-26
+
+### Added
+- Vercel Neon Postgres integration (`@neondatabase/serverless`) with idempotent single-flight schema initialization and automatic seed from `data/catalog.json`.
+- Hybrid Astro 5 deployment on `@astrojs/vercel` with edge CDN caching (`s-maxage=60, stale-while-revalidate=600`) on public catalog routes and `no-store` on dynamic admin/API routes.
+
+### Changed
+- Kept `data/catalog.json` as an automatic zero-database fallback for local development, CI, and tests.
+
+## [0.8.0] - 2026-12-22
+
+### Added
+- Public `/submit` portal supporting new submissions and updates for both JS plugins and HTTP add-ons.
+- Live directory card preview and strict client-side HTTPS URL validation.
+- Support for `requiresConfig` entries (showing a `Configure` action instead of static manifest copy) and `openSource` repository and license metadata.
+
+### Fixed
+- Prevented manifest sync from flagging `requiresConfig` add-ons as offline by checking HTTPS reachability instead of JSON manifest parsing.
+
+## [0.7.0] - 2026-12-18
+
+### Added
+- Standalone Node 22 manifest prober and CLI (`scripts/sync.ts`) with `--dry-run` mode and Last-Known-Good (LKG) scraper fallback.
+
+### Security
+- Hardened SSRF guards: HTTPS-only enforcement, DNS resolution blocking loopback/private/CGNAT/link-local IPv4 and IPv6 (including hex and dotted IPv4-mapped ranges), manual redirect hop validation, 5-second timeout, and 512 KB response cap.
+
+### Fixed
+- Stopped failed probes from overwriting public entry descriptions with raw network error messages.
+
+## [0.6.0] - 2026-12-14
+
+### Added
+- Dedicated `/guide` page comparing Google Play Store builds (HTTP add-ons only) and GitHub Releases builds (full JS plugin and HTTP add-on support), with step-by-step setup and troubleshooting.
+- `HowTo` and `FAQPage` JSON-LD structured data on `/guide`.
+
+### Fixed
+- Ranked `verified` entries ahead of `stale` and pushed `offline` entries to the bottom in default Featured sorting.
+
+## [0.5.0] - 2026-12-10
+
+### Added
+- Dark, Light, and Auto (System) theme switcher with live OS `prefers-color-scheme` sync.
+- Blocking external `public/theme-init.js` script to eliminate theme flash on load without relaxing strict CSP.
+- Native cross-document `@view-transition` fade, top route progress bar, and `scrollbar-gutter: stable` to eliminate horizontal layout shift.
+
+## [0.4.0] - 2026-12-06
+
+### Added
+- Dedicated detail pages (`/plugins/[slug]` and `/addons/[slug]`) with scraper lists, capabilities, compatibility callouts, and one-click manifest copy.
+- Dedicated `/addons` hub and `/languages/[lang]` regional hubs.
+- Dynamic `sitemap.xml`, `robots.txt`, canonical URL builder, and JSON-LD builders (`WebSite`, `ItemList`, `SoftwareApplication`, `BreadcrumbList`).
+
+### Changed
+- Added thin-page SEO gate marking language pages with fewer than 3 live entries as `noindex, follow` and excluding them from `sitemap.xml`.
+
+## [0.3.0] - 2026-12-02
+
+### Added
+- Interactive search, type filter, canonical language filter, and sorting with URL query parameter sync (`?type=&lang=&q=&sort=`).
+- Keyboard shortcuts (`/` to focus search, `Escape` to clear/blur) and accessible clipboard copy with live status feedback.
+
+### Fixed
+- Normalized community language aliases via `data/taxonomy.json` to prevent duplicate language filters.
+- Handled broken remote icons cleanly without inline `onerror` attributes.
+
+## [0.2.0] - 2026-11-26
+
+### Added
+- Public directory homepage with responsive card grid, status indicators, and self-hosted variable typography.
+- Strict Content Security Policy and baseline security headers in `vercel.json`.
+
+### Fixed
+- Raised mobile touch targets to at least 44px across navigation, filter chips, and card buttons.
+
+## [0.1.0] - 2026-11-20
+
+### Added
+- Initial Astro 5 + TypeScript + Tailwind CSS v4 repository setup.
+- Zod schemas for JS plugins, HTTP add-ons, and strict HTTPS URL validation.
+- Pure manifest parsers for Nuvio JS scraper manifests and HTTP add-on manifests, backed by Vitest unit tests.

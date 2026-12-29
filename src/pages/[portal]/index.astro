@@ -1,0 +1,52 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import AdminLogin from '../../components/admin/AdminLogin.astro';
+import OverviewView from '../../components/admin/OverviewView.astro';
+import { authorizeAdminPortal, noStoreHeaders, notFoundResponse } from '../../lib/admin-auth';
+import { getAnalyticsSummary } from '../../lib/analytics';
+import { getEntries, type AdminEntry } from '../../lib/catalog';
+import { hasDatabase, listAuditLogs, type AuditLogRow } from '../../lib/db';
+import { listAdminEntries } from '../../lib/entries-db';
+import { listSubmissions, type SubmissionRecord } from '../../lib/submissions';
+
+export const prerender = false;
+
+const auth = await authorizeAdminPortal(Astro.params.portal, Astro.request);
+if (!auth.ok) return notFoundResponse();
+
+const headers = noStoreHeaders();
+for (const [k, v] of headers.entries()) Astro.response.headers.set(k, v);
+
+const dbReady = hasDatabase();
+let entries: AdminEntry[] = [];
+let pending: SubmissionRecord[] = [];
+let analytics = null;
+let logs: AuditLogRow[] = [];
+
+if (auth.authenticated) {
+  if (dbReady) {
+    [entries, pending, analytics, logs] = await Promise.all([
+      listAdminEntries(),
+      listSubmissions('pending'),
+      getAnalyticsSummary(7),
+      listAuditLogs(10),
+    ]);
+  } else {
+    entries = getEntries().map((e) => ({ ...e, visibility: 'live', contentTypes: [], accessModel: [] }));
+  }
+}
+---
+
+<AdminLayout
+  title={auth.authenticated ? 'Overview — nuvio Console' : 'Sign In — nuvio Console'}
+  portal={auth.portal}
+  active="overview"
+  pendingCount={pending.length}
+  authenticated={auth.authenticated}
+>
+  {auth.authenticated ? (
+    <OverviewView portal={auth.portal} entries={entries} pending={pending} analytics={analytics} logs={logs} dbReady={dbReady} />
+  ) : (
+    <AdminLogin portal={auth.portal} dbConfigured={dbReady} />
+  )}
+</AdminLayout>

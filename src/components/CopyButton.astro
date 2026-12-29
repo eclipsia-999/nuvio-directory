@@ -1,0 +1,27 @@
+---
+import Icons from './Icons.astro';
+
+interface Props {
+  value: string;
+  label?: string;
+  copiedLabel?: string;
+  ariaLabel: string;
+  variant?: 'quiet' | 'cta';
+  slug?: string;
+}
+
+const { value, label = 'Copy', copiedLabel = 'Copied', ariaLabel, variant = 'quiet', slug } = Astro.props;
+const style = variant === 'cta'
+  ? 'bg-[var(--cta-bg)] px-5 text-[var(--cta-text)] hover:opacity-90 sm:h-9 sm:min-h-0'
+  : 'border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 text-[var(--text-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-control)] sm:h-8 sm:min-h-0 sm:min-w-[82px]';
+---
+
+<span class="relative inline-flex shrink-0 items-center">
+  <button type="button" data-copy={value} data-slug={slug} aria-label={ariaLabel} class={`copy-btn inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-full text-[13px] font-medium whitespace-nowrap transition-colors ${style}`}>
+    <span class="icon-copy inline-flex"><Icons name="copy" size={13} /></span>
+    <span class="icon-check inline-flex"><Icons name="check" size={13} /></span>
+    <span class="label-default">{label}</span>
+    <span class="label-copied">{copiedLabel}</span>
+  </button>
+  <span role="status" class="copy-tip pointer-events-none absolute -top-8 right-0 rounded-full bg-[var(--bg-control)] px-2.5 py-0.5 text-[11px] font-medium whitespace-nowrap text-[var(--text-primary)]"></span>
+</span>
