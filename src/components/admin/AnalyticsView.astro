@@ -17,11 +17,11 @@ const pluginPct = Math.round((split.plugin / splitTotal) * 100);
 const addonPct = split.addon > 0 ? 100 - pluginPct : 0;
 const daily = summary?.daily ?? [];
 const maxDaily = Math.max(1, ...daily.map((d) => d.views + d.copies));
-const chartW = 640;
-const chartH = 132;
+const chartW = 560;
+const chartH = 148;
 const slotW = daily.length ? chartW / daily.length : 40;
-const barW = range === 30 ? Math.max(6, Math.floor(slotW * 0.56)) : Math.min(34, Math.max(14, Math.floor(slotW * 0.42)));
-const stepLabel = range === 30 ? 5 : 1;
+const barW = range === 30 ? Math.max(6, Math.floor(slotW * 0.56)) : Math.min(34, Math.max(16, Math.floor(slotW * 0.44)));
+const stepLabel = range === 30 ? 6 : 1;
 const topEntries = summary?.topEntries ?? [];
 const topMax = Math.max(1, ...topEntries.map((e) => e.total));
 
@@ -46,12 +46,12 @@ const kpis = [
     <p class="adm-notice">Connect <code>DATABASE_URL</code> to record analytics.</p>
   )}
 
-  <section class="adm-kpi-grid" aria-label="Summary statistics">
+  <section class="adm-kpi-strip" aria-label="Summary statistics">
     {kpis.map((k) => (
-      <div class="adm-kpi-tile">
+      <div class="adm-kpi-cell">
         <span class="text-[12px] font-medium text-[var(--adm-muted)]">{k.label}</span>
-        <p class="adm-kpi-value mt-2 font-mono">{k.value}</p>
-        <p class="mt-1 text-[11.5px] tabular-nums text-[var(--adm-subtle)]">{k.sub}</p>
+        <p class="adm-kpi-value mt-2.5 font-mono">{k.value}</p>
+        <p class="mt-1.5 text-[11.5px] tabular-nums text-[var(--adm-subtle)]">{k.sub}</p>
       </div>
     ))}
   </section>
@@ -83,7 +83,7 @@ const kpis = [
               <rect x={cx - barW / 2} y={chartH - h} width={barW} height={h} rx="4" fill={total > 0 ? 'url(#nuvio-bar-grad)' : 'var(--adm-bar-track)'}>
                 <title>{d.day}: {d.views} views, {d.copies} actions</title>
               </rect>
-              {showLabel && <text x={cx} y={chartH + 16} text-anchor="middle" font-size="10.5" fill="var(--adm-subtle)">{d.day.slice(5)}</text>}
+              {showLabel && <text x={cx} y={chartH + 17} text-anchor="middle" font-size="12" fill="var(--adm-subtle)">{d.day.slice(5)}</text>}
             </g>
           );
         })}
@@ -100,8 +100,9 @@ const kpis = [
         {(summary?.countries ?? []).map((c) => (
           <li class="adm-bar-row">
             <div class="flex items-baseline justify-between gap-3 text-[13px]">
-              <span class="min-w-0 truncate font-medium text-[var(--adm-text)]">
-                <span class="mr-1.5 font-mono text-[11px] text-[var(--adm-subtle)]">{c.code}</span>{c.name}
+              <span class="flex min-w-0 items-center gap-2 font-medium text-[var(--adm-text)]">
+                <span class="adm-code-tag shrink-0">{c.code}</span>
+                <span class="truncate">{c.name}</span>
               </span>
               <span class="shrink-0 whitespace-nowrap font-mono text-[12px] tabular-nums text-[var(--adm-muted)]">{c.views + c.copies} · {c.share}%</span>
             </div>

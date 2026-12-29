@@ -31,18 +31,44 @@ const setBusy = (btn: HTMLButtonElement | null | undefined, busy: boolean) => {
   else btn.removeAttribute('aria-busy');
 };
 
+let displayTransitionSupport: boolean | undefined;
+const canTransitionDisplay = () => {
+  if (displayTransitionSupport !== undefined) return displayTransitionSupport;
+  if (!window.CSS?.supports?.('transition-behavior', 'allow-discrete') || !doc.body) return false;
+  const probe = doc.createElement('div');
+  probe.style.setProperty('transition', 'display 1s allow-discrete');
+  probe.style.display = 'block';
+  doc.body.appendChild(probe);
+  getComputedStyle(probe).display;
+  probe.style.display = 'none';
+  displayTransitionSupport = getComputedStyle(probe).display === 'block';
+  probe.remove();
+  return displayTransitionSupport;
+};
+
+const supportsTopLayerExit = () => Boolean(window.CSS?.supports?.('overlay', 'auto')) && canTransitionDisplay();
+
 const closeDialog = (dlg: HTMLDialogElement | null) => {
   if (!dlg || !dlg.open || dlg.hasAttribute('data-closing')) return;
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches || CSS.supports?.('overlay', 'auto')) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || supportsTopLayerExit()) {
     dlg.close();
     return;
   }
   dlg.setAttribute('data-closing', '');
+  const animations = dlg.getAnimations({ subtree: true });
   const finish = () => {
+    if (!dlg.hasAttribute('data-closing')) return;
     dlg.removeAttribute('data-closing');
     if (dlg.open) dlg.close();
   };
-  setTimeout(finish, 220);
+  if (animations.length === 0) {
+    setTimeout(finish, 220);
+    return;
+  }
+  Promise.race([
+    Promise.allSettled(animations.map((a) => a.finished)),
+    new Promise((resolve) => setTimeout(resolve, 260)),
+  ]).then(finish);
 };
 
 const hideImg = (el: EventTarget | null) => {
@@ -54,15 +80,68 @@ doc.addEventListener('error', (e) => hideImg(e.target), true);
 for (const i of doc.images) if (i.complete && i.naturalWidth < 2) hideImg(i);
 
 const routeBar = doc.getElementById('route-progress');
+const prefetched = new Set<string>();
+const prefetchHref = (link: HTMLAnchorElement) => {
+  if (link.target || link.origin !== location.origin) return;
+  if (link.pathname === location.pathname || link.pathname.includes('/api/')) return;
+  if (!link.pathname.startsWith(`/${portal}/`)) return;
+  const href = link.href;
+  if (prefetched.has(href)) return;
+  prefetched.add(href);
+  const el = doc.createElement('link');
+  el.rel = 'prefetch';
+  el.as = 'document';
+  el.href = href;
+  doc.head.appendChild(el);
+};
+
+doc.querySelectorAll<HTMLAnchorElement>('[data-adm-nav]').forEach((link) => {
+  link.addEventListener('pointerdown', () => prefetchHref(link), { passive: true });
+  link.addEventListener('mouseenter', () => prefetchHref(link), { passive: true });
+});
+
 doc.addEventListener('click', (ev) => {
   const link = (ev.target as Element)?.closest?.<HTMLAnchorElement>('a[href]');
   if (link && !link.target && !ev.metaKey && !ev.ctrlKey && !ev.shiftKey
-    && link.origin === location.origin && link.pathname !== location.pathname && routeBar) {
+    && link.origin === location.origin && link.pathname !== location.pathname
+    && !link.pathname.includes('/api/') && routeBar) {
     routeBar.dataset.loading = 'true';
   }
 });
+
+const drawer = doc.getElementById('admin-drawer') as HTMLDialogElement | null;
+const drawerOpen = doc.getElementById('admin-drawer-open') as HTMLButtonElement | null;
+let restoreDrawerFocus = true;
+
+if (drawer && drawerOpen) {
+  drawerOpen.onclick = () => {
+    restoreDrawerFocus = true;
+    drawer.showModal();
+    drawerOpen.setAttribute('aria-expanded', 'true');
+    doc.documentElement.classList.add('nav-locked');
+  };
+  doc.getElementById('admin-drawer-close')?.addEventListener('click', () => closeDialog(drawer));
+  drawer.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => {
+    restoreDrawerFocus = false;
+    closeDialog(drawer);
+  }));
+  drawer.addEventListener('close', () => {
+    drawerOpen.setAttribute('aria-expanded', 'false');
+    doc.documentElement.classList.remove('nav-locked');
+    if (restoreDrawerFocus && window.innerWidth < 1024) drawerOpen.focus({ preventScroll: true });
+    restoreDrawerFocus = true;
+  });
+  window.addEventListener('resize', () => {
+    if (window.innerWidth >= 1024 && drawer.open) {
+      restoreDrawerFocus = false;
+      drawer.close();
+    }
+  }, { passive: true });
+}
+
 window.addEventListener('pageshow', () => {
   if (routeBar) delete routeBar.dataset.loading;
+  doc.documentElement.classList.remove('nav-locked');
   doc.querySelectorAll<HTMLButtonElement>('[aria-busy="true"]').forEach((b) => setBusy(b, false));
 });
 
@@ -71,11 +150,22 @@ doc.querySelectorAll<HTMLDialogElement>('dialog').forEach((dlg) => {
     ev.preventDefault();
     closeDialog(dlg);
   });
-  if (!('closedBy' in HTMLDialogElement.prototype) && dlg.getAttribute('closedby') === 'any') {
+  if (dlg.getAttribute('closedby') === 'any') {
     dlg.addEventListener('click', (ev) => {
       if (ev.target !== dlg) return;
-      const r = dlg.getBoundingClientRect();
-      if (ev.clientY < r.top || ev.clientY > r.bottom || ev.clientX < r.left || ev.clientX > r.right) closeDialog(dlg);
+      if (dlg === drawer) {
+        const sheet = dlg.querySelector('.adm-drawer-sheet');
+        if (sheet) {
+          const sr = sheet.getBoundingClientRect();
+          if (ev.clientX <= sr.right) return;
+        }
+        closeDialog(dlg);
+        return;
+      }
+      if (!('closedBy' in HTMLDialogElement.prototype)) {
+        const r = dlg.getBoundingClientRect();
+        if (ev.clientY < r.top || ev.clientY > r.bottom || ev.clientX < r.left || ev.clientX > r.right) closeDialog(dlg);
+      }
     });
   }
 });
@@ -88,13 +178,6 @@ const toggleTheme = () => {
 doc.getElementById('theme-toggle')?.addEventListener('click', toggleTheme);
 doc.querySelectorAll('[data-theme-btn]').forEach((el) => el.addEventListener('click', toggleTheme));
 
-const drawer = doc.getElementById('admin-drawer') as HTMLDialogElement | null;
-const drawerOpen = doc.getElementById('admin-drawer-open');
-if (drawer && drawerOpen) {
-  drawerOpen.onclick = () => { drawer.showModal(); drawerOpen.setAttribute('aria-expanded', 'true'); };
-  doc.getElementById('admin-drawer-close')?.addEventListener('click', () => closeDialog(drawer));
-  drawer.addEventListener('close', () => drawerOpen.setAttribute('aria-expanded', 'false'));
-}
 doc.querySelectorAll<HTMLButtonElement>('[data-close-dialog]').forEach((btn) => {
   btn.onclick = () => closeDialog(doc.getElementById(btn.dataset.closeDialog!) as HTMLDialogElement | null);
 });
@@ -142,5 +225,5 @@ if (loginForm) {
 }
 
 initEntriesUi(apiPost, toast, setBusy, closeDialog);
-initOpsUi(portal, apiPost, setBusy, toast);
+initOpsUi(portal, apiPost, setBusy, toast, closeDialog);
 initSubmissionsUi(apiPost, toast, setBusy, closeDialog);

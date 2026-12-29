@@ -140,19 +140,24 @@ if (grid) {
   if (sortButtons.some((b) => b.dataset.sortOpt === params.get('sort'))) state.sort = params.get('sort')!;
   const cmpStr = (a: HTMLElement, b: HTMLElement, key: string) => a.dataset[key]!.localeCompare(b.dataset[key]!);
   const cmpNum = (a: HTMLElement, b: HTMLElement, key: string) => +a.dataset[key]! - +b.dataset[key]!;
+  let lastOrder = '';
   function renderDirectory(): void {
     const query = state.q.trim().toLowerCase();
     const order = state.sort;
-    cards.sort((a, b) =>
-      order === 'name' ? cmpStr(a, b, 'name') : order === 'scrapers' ? cmpNum(b, a, 'scrapers')
-      : order === 'recent' ? cmpStr(b, a, 'verified') : cmpNum(a, b, 'status') || cmpNum(a, b, 'order') || cmpStr(a, b, 'name'));
+    const reorder = order !== lastOrder;
+    if (reorder) {
+      cards.sort((a, b) =>
+        order === 'name' ? cmpStr(a, b, 'name') : order === 'scrapers' ? cmpNum(b, a, 'scrapers')
+        : order === 'recent' ? cmpStr(b, a, 'verified') : cmpNum(a, b, 'status') || cmpNum(a, b, 'order') || cmpStr(a, b, 'name'));
+      lastOrder = order;
+    }
     let visibleCount = 0;
     for (const card of cards) {
       const { kind, langs, search } = card.dataset;
       const show = (state.type === 'all' || kind === state.type) && (state.lang === 'all' || (langs ?? '').split(',').includes(state.lang)) && (!query || (search ?? '').includes(query));
       card.hidden = !show;
       if (show) visibleCount++;
-      grid!.append(card);
+      if (reorder) grid!.append(card);
     }
     getById('result-count')!.textContent = `DIRECTORY · ${visibleCount}`;
     getById('empty-state')!.hidden = visibleCount > 0;

@@ -42,9 +42,10 @@ export function createToastHost(hostId = 'admin-toast-host'): ToastFn {
   return (msg, toneOrErr = 'info', key) => {
     if (!host) return;
     const tone: ToastTone = typeof toneOrErr === 'boolean' ? (toneOrErr ? 'error' : 'success') : toneOrErr;
-    if (key && byKey.has(key)) {
-      byKey.get(key)!.remove();
-      byKey.delete(key);
+    const dedupeKey = key ?? `msg:${tone}:${msg}`;
+    if (byKey.has(dedupeKey)) {
+      byKey.get(dedupeKey)!.remove();
+      byKey.delete(dedupeKey);
     }
     while (host.children.length >= MAX_TOASTS) {
       host.firstElementChild?.remove();
@@ -69,18 +70,19 @@ export function createToastHost(hostId = 'admin-toast-host'): ToastFn {
     closeBtn.className = 'adm-toast-close';
     closeBtn.setAttribute('aria-label', 'Dismiss notification');
     closeBtn.textContent = '×';
-    closeBtn.onclick = () => dismiss(item, key);
+    closeBtn.onclick = (ev) => { ev.stopPropagation(); dismiss(item, dedupeKey); };
+    item.onclick = () => dismiss(item, dedupeKey);
 
     item.append(icon, text, closeBtn);
     host.append(item);
-    if (key) byKey.set(key, item);
+    byKey.set(dedupeKey, item);
 
     const ttl = tone === 'error' || tone === 'warning' ? 5500 : 3200;
-    let timer = setTimeout(() => dismiss(item, key), ttl);
+    let timer = setTimeout(() => dismiss(item, dedupeKey), ttl);
     const pause = () => clearTimeout(timer);
     const resume = () => {
       clearTimeout(timer);
-      timer = setTimeout(() => dismiss(item, key), 1800);
+      timer = setTimeout(() => dismiss(item, dedupeKey), 1800);
     };
     item.addEventListener('pointerenter', pause);
     item.addEventListener('pointerleave', resume);

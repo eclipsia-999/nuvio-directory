@@ -13,6 +13,9 @@ export function initEntriesUi(apiPost: ApiPost, toast: ToastFn, setBusy: SetBusy
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
   const filterBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-entry-filter]')];
   const searchEl = $('admin-entry-search') as HTMLInputElement;
+  const searchClear = document.getElementById('admin-search-clear') as HTMLButtonElement | null;
+  const emptyFilter = document.getElementById('entries-empty-filter');
+  const clearFiltersBtn = document.getElementById('entries-clear-filters');
   const reorder = initAdminReorder(list, apiPost, (m, err) => toast(m, err ? 'error' : 'success', 'reorder'));
   const { openModal } = initEntryForm(apiPost, toast, setBusy, closeDialog);
   const canEdit = list.dataset.dbReady === 'true';
@@ -21,18 +24,26 @@ export function initEntriesUi(apiPost: ApiPost, toast: ToastFn, setBusy: SetBusy
   const applyFilter = () => {
     const q = searchEl.value.trim().toLowerCase();
     const isFiltered = activeFilter !== 'all' || q.length > 0;
-    for (const r of list.querySelectorAll<HTMLElement>('[data-row-entry]')) {
+    const rows = [...list.querySelectorAll<HTMLElement>('[data-row-entry]')];
+    let visible = 0;
+    for (const r of rows) {
       const vis = r.dataset.visibility ?? '';
       const st = r.dataset.status ?? '';
       const matchTab = activeFilter === 'all' || activeFilter === vis || (activeFilter === 'offline' && st === 'offline');
-      r.hidden = !(matchTab && (!q || (r.dataset.search ?? '').includes(q)));
+      const show = matchTab && (!q || (r.dataset.search ?? '').includes(q));
+      r.hidden = !show;
+      if (show) visible++;
     }
+    if (searchClear) searchClear.hidden = searchEl.value.length === 0;
+    if (emptyFilter) emptyFilter.hidden = !(rows.length > 0 && visible === 0);
     filterBtns.forEach((b) => b.setAttribute('aria-selected', String(b.dataset.entryFilter === activeFilter)));
     reorder.setDisabled(isFiltered);
   };
 
   filterBtns.forEach((b) => { b.onclick = () => { activeFilter = b.dataset.entryFilter ?? 'all'; applyFilter(); }; });
   searchEl.oninput = applyFilter;
+  searchClear?.addEventListener('click', () => { searchEl.value = ''; applyFilter(); searchEl.focus(); });
+  clearFiltersBtn?.addEventListener('click', () => { activeFilter = 'all'; searchEl.value = ''; applyFilter(); });
   document.addEventListener('keydown', (e) => {
     if (e.key === '/' && !(e.metaKey || e.ctrlKey || e.altKey) && !/INPUT|TEXTAREA|SELECT/.test((e.target as Element).tagName)) {
       e.preventDefault();
@@ -61,8 +72,9 @@ export function initEntriesUi(apiPost: ApiPost, toast: ToastFn, setBusy: SetBusy
     const r = res.data?.result;
     const ms = typeof r?.latencyMs === 'number' ? ` (${r.latencyMs}ms)` : '';
     const parsed = r?.parsed;
+    const scraperCount = Array.isArray(parsed?.scrapers) ? parsed.scrapers.length : 0;
     const msg = res.ok
-      ? (Array.isArray(parsed?.scrapers) ? `Reachable · ${parsed.scrapers.length} scrapers${ms}` : parsed?.addonId ? `Reachable · ${parsed.addonId} v${parsed.version}${ms}` : `Reachable${ms}`)
+      ? (Array.isArray(parsed?.scrapers) ? `Reachable · ${scraperCount} ${scraperCount === 1 ? 'scraper' : 'scrapers'}${ms}` : parsed?.addonId ? `Reachable · ${parsed.addonId} v${parsed.version}${ms}` : `Reachable${ms}`)
       : `Unreachable — ${r?.error ?? res.data?.error ?? 'failed'}`;
     toast(msg, res.ok ? 'success' : 'error', 'probe');
   };

@@ -21,6 +21,7 @@
   --focus-halo: light-dark(rgba(0, 0, 0, 0.06), rgba(255, 255, 255, 0.07));
   --divider: light-dark(rgba(0, 0, 0, 0.06), rgba(255, 255, 255, 0.06));
   --card-shadow: 0 1px 2px light-dark(rgba(0, 0, 0, 0.04), rgba(0, 0, 0, 0.28));
+  --surface-sheen: light-dark(rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.045));
   --text-primary: light-dark(#18181b, #f4f4f5);
   --text-secondary: light-dark(#52525b, #a1a1aa);
   --text-tertiary: light-dark(#5f5f68, #87878f);
@@ -53,7 +54,8 @@
   :focus-visible { outline: 2px solid var(--text-primary); outline-offset: 2px; }
   :where(input, textarea, select) { transition: border-color 180ms var(--ease-spring), box-shadow 180ms var(--ease-spring), background-color 180ms ease; }
   :where(input, textarea, select):focus-visible { outline: none; border-color: var(--focus-ring); box-shadow: 0 0 0 3px var(--focus-halo); }
-  button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation; transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease, transform 120ms ease-out, opacity 150ms ease; }
+  button, a, label, summary, select, input[type="checkbox"] { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  button, a { transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease, transform 120ms ease-out, opacity 150ms ease; }
   button:active:not(:disabled), [data-type-btn]:active, [data-lang-btn]:active { transform: scale(0.98); }
 }
 
@@ -61,7 +63,7 @@
 .site-header { background-color: var(--nav-bg); -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%); border-bottom: 1px solid var(--divider); }
 .hero-wash { background-image: radial-gradient(50% 60% at 50% 0%, var(--hero-wash), transparent 72%); }
 
-.surface-card { background: var(--bg-surface); border: 1px solid var(--border-subtle); box-shadow: var(--card-shadow); }
+.surface-card { background: var(--bg-surface); border: 1px solid var(--border-subtle); box-shadow: inset 0 1px 0 var(--surface-sheen), var(--card-shadow); }
 .surface-card-hover { transition: background-color 180ms var(--ease-spring), border-color 180ms var(--ease-spring), transform 180ms var(--ease-spring), box-shadow 180ms var(--ease-spring); }
 @media (hover: hover) {
   .surface-card-hover:hover, .surface-card:has(a.card-link:hover) { background: var(--bg-surface-hover); border-color: var(--border-strong); transform: translateY(-1.5px); box-shadow: 0 8px 24px light-dark(rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0.34)); }
@@ -80,13 +82,13 @@ html.nav-locked { overflow: hidden; }
 .filter-chip[aria-pressed="true"] { background: var(--bg-elevated); border-color: var(--border-subtle); color: var(--text-primary); }
 @layer components {
   .mobile-filter-stack { display: flex; flex-direction: column; gap: 8px; width: 100%; }
-  .mobile-type-grid { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; padding: 3px; border-radius: 12px; border: 1px solid var(--border-subtle); background: var(--bg-surface); }
-  .mobile-type-btn { height: 38px; border-radius: 9px; border: 1px solid transparent; background: transparent; color: var(--text-secondary); font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap; }
-  .mobile-type-btn[aria-pressed="true"] { background: var(--bg-elevated); border-color: var(--border-subtle); color: var(--text-primary); }
+  .mobile-type-grid { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; padding: 3px; border-radius: 13px; border: 1px solid var(--border-subtle); background: var(--bg-surface); box-shadow: inset 0 1px 0 var(--surface-sheen); }
+  .mobile-type-btn { height: 38px; border-radius: 10px; border: 1px solid transparent; background: transparent; color: var(--text-secondary); font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap; }
+  .mobile-type-btn[aria-pressed="true"] { background: var(--bg-elevated); border-color: var(--border-subtle); color: var(--text-primary); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14); }
   .mobile-select-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
   .mobile-select-wrap { position: relative; min-width: 0; }
-  .mobile-filter-select { appearance: none; -webkit-appearance: none; width: 100%; height: 38px; padding: 0 30px 0 12px; border-radius: 12px; border: 1px solid var(--border-subtle); background-color: var(--bg-surface); color: var(--text-primary); color-scheme: inherit; font-size: 13px; font-weight: 500; cursor: pointer; text-overflow: ellipsis; }
-  .mobile-select-chevron { position: absolute; right: 10px; top: 50%; margin-top: -6.5px; pointer-events: none; color: var(--text-tertiary); }
+  .mobile-filter-select { appearance: none; -webkit-appearance: none; width: 100%; height: 42px; padding: 0 32px 0 13px; border-radius: 13px; border: 1px solid var(--border-subtle); background-color: var(--bg-surface); box-shadow: inset 0 1px 0 var(--surface-sheen); color: var(--text-primary); color-scheme: inherit; font-size: 16px; font-weight: 500; letter-spacing: -0.01em; cursor: pointer; text-overflow: ellipsis; }
+  .mobile-select-chevron { position: absolute; right: 11px; top: 50%; margin-top: -6.5px; pointer-events: none; color: var(--text-tertiary); }
 }
 .chip-scroll { scrollbar-width: none; scroll-snap-type: x proximity; mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 28px), transparent 100%); }
 .chip-scroll button { scroll-snap-align: start; }
@@ -127,15 +129,16 @@ html[data-theme="dark"] .theme-icon-sun, html:not([data-theme]) .theme-icon-sun,
 @media (prefers-reduced-motion: no-preference) {
   .hero-in { animation: hero-rise 420ms var(--ease-spring) both; }
   .hero-in-1 { animation-delay: 0ms; } .hero-in-2 { animation-delay: 40ms; } .hero-in-3 { animation-delay: 80ms; } .hero-in-4 { animation-delay: 120ms; } .hero-in-5 { animation-delay: 160ms; }
+  html, body { background-color: var(--bg-canvas); }
   @view-transition { navigation: auto; }
-  ::view-transition { background: var(--bg-canvas); }
-  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 140ms; animation-timing-function: var(--ease-snappy); }
+  ::view-transition { background-color: var(--bg-canvas); }
+  ::view-transition-old(root), ::view-transition-new(root) { background-color: var(--bg-canvas); animation-duration: 180ms; animation-timing-function: var(--ease-snappy); }
   ::view-transition-old(root) { animation-name: vt-out; }
   ::view-transition-new(root) { animation-name: vt-in; }
 }
 @keyframes hero-rise { from { opacity: 0; transform: translateY(8px); } }
-@keyframes vt-out { from { opacity: 1; } to { opacity: 0.92; } }
-@keyframes vt-in { from { opacity: 0.92; } to { opacity: 1; } }
+@keyframes vt-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes vt-in { from { opacity: 0; } to { opacity: 1; } }
 
 .route-progress { position: fixed; inset: 0 0 auto 0; height: 2px; z-index: 90; pointer-events: none; background: linear-gradient(90deg, #38bdf8, #6366f1, #c084fc); transform-origin: left; transform: scaleX(0); opacity: 0; transition: transform 360ms var(--ease-spring), opacity 180ms ease; }
 .route-progress[data-loading="true"] { opacity: 1; transform: scaleX(0.84); }

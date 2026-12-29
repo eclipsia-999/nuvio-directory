@@ -28,7 +28,7 @@ const tabs = [
     <p class="adm-notice">Connect <code>DATABASE_URL</code> to receive and review <code>/submit</code> entries.</p>
   )}
 
-  <nav aria-label="Submission status" class="adm-tabs w-fit">
+  <nav aria-label="Submission status" class="adm-tabs">
     {tabs.map(([id, label]) => (
       <a href={`/${portal}/submissions/?status=${id}`} aria-current={tab === id ? 'page' : undefined} class="adm-tab">{label}</a>
     ))}

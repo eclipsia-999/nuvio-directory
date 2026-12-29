@@ -43,7 +43,19 @@ const labelCls = 'mb-1 block text-[12.5px] font-medium text-[var(--adm-muted)]';
       <ToggleRow name="active" label="Show on public site" />
       <ToggleRow name="dismissible" label="Allow dismiss" checked />
     </div>
-    <div id="ann-preview" class="banner-bar rounded-xl border border-[var(--adm-border)] px-3.5 py-2.5 text-center">Banner preview appears here as you type.</div>
+    <div class="space-y-1.5">
+      <p class="micro-label text-[10px]">Live public preview</p>
+      <div class="adm-preview-frame">
+        <div id="ann-preview" class="banner-bar px-3.5 py-2 text-center">Banner preview appears here as you type.</div>
+        <div class="adm-preview-chrome">
+          <img src="/nuvio-wordmark.webp" alt="" width="434" height="138" class="nuvio-wordmark h-[14px] w-auto opacity-80" />
+          <div class="flex items-center gap-1.5">
+            <span class="h-2 w-10 rounded-full bg-[var(--bg-elevated)]"></span>
+            <span class="h-4 w-4 rounded-full bg-[var(--bg-elevated)]"></span>
+          </div>
+        </div>
+      </div>
+    </div>
     <div class="flex items-center justify-end gap-2 pt-1">
       <button type="reset" class="adm-btn">Clear</button>
       <button type="submit" disabled={!dbReady} class="adm-btn adm-btn-primary">Save Banner</button>
@@ -63,19 +75,22 @@ const labelCls = 'mb-1 block text-[12.5px] font-medium text-[var(--adm-muted)]';
       <ul class="adm-surface m-0 list-none overflow-hidden p-0">
         {items.map((a) => (
           <li class="border-b border-[var(--adm-hairline)] p-4 last:border-b-0">
-            <div class="flex flex-wrap items-center gap-1.5">
-              <span class={`adm-pill ${a.active ? 'adm-pill-ok' : ''}`}>
-                <span class={`adm-dot ${a.active ? 'adm-dot-live' : 'adm-dot-muted'}`} aria-hidden="true"></span>
-                <span>{a.active ? 'Active' : 'Inactive'}</span>
-              </span>
-              <span class={`adm-pill capitalize ${a.tone === 'warning' ? 'adm-pill-warn' : a.tone === 'update' ? 'adm-pill-ok' : ''}`}>{a.tone}</span>
+            <div class="flex items-start gap-2.5">
+              <span class={`adm-dot mt-[7px] shrink-0 ${a.tone === 'warning' ? 'adm-dot-warn' : a.tone === 'update' ? 'adm-dot-live' : 'adm-dot-accent'}`} aria-hidden="true"></span>
+              <div class="min-w-0 flex-1">
+                <p class="line-clamp-2 text-[14px] font-medium leading-snug text-[var(--adm-text)]">{a.message}</p>
+                {a.linkUrl && <p class="mt-0.5 truncate font-mono text-[11.5px] text-[var(--adm-subtle)]">{a.linkLabel || 'Link'} · {a.linkUrl}</p>}
+              </div>
             </div>
-            <p class="mt-2 line-clamp-2 text-[14px] font-medium text-[var(--adm-text)]">{a.message}</p>
-            {a.linkUrl && <p class="mt-0.5 truncate font-mono text-[11.5px] text-[var(--adm-subtle)]">{a.linkLabel || 'Link'} · {a.linkUrl}</p>}
-            <div class="mt-3 flex items-center gap-2 whitespace-nowrap">
-              <button type="button" disabled={!dbReady} class="adm-btn adm-btn-sm" data-ann-edit={JSON.stringify(a)}>Edit</button>
-              <button type="button" disabled={!dbReady} class="adm-btn adm-btn-sm" data-ann-toggle={JSON.stringify({ ...a, active: !a.active })}>{a.active ? 'Deactivate' : 'Activate'}</button>
-              <button type="button" disabled={!dbReady} class="adm-btn adm-btn-sm adm-btn-danger ml-auto" data-ann-delete={String(a.id)}>Delete</button>
+            <div class="mt-3 flex items-center justify-between gap-3 border-t border-[var(--adm-hairline)] pt-2.5">
+              <div class="flex items-center gap-3">
+                <button type="button" disabled={!dbReady} class="adm-btn adm-btn-sm" data-ann-edit={JSON.stringify(a)}>Edit</button>
+                <label class="inline-flex cursor-pointer items-center gap-2 text-[12px] font-medium text-[var(--adm-muted)]">
+                  <input type="checkbox" role="switch" disabled={!dbReady} checked={a.active} data-ann-toggle={JSON.stringify(a)} aria-label={`Toggle banner ${a.id} visibility`} class="ui-switch" />
+                  <span>{a.active ? 'Live' : 'Off'}</span>
+                </label>
+              </div>
+              <button type="button" disabled={!dbReady} class="adm-btn adm-btn-sm adm-btn-danger" data-ann-delete={String(a.id)}>Delete</button>
             </div>
           </li>
         ))}

@@ -2,6 +2,7 @@
 import Icons from '../Icons.astro';
 import PageHeader from './PageHeader.astro';
 import ToggleRow from './ToggleRow.astro';
+import { auditMeta, formatRelativeAge } from '../../lib/audit-meta';
 import type { SiteSettings } from '../../lib/announcements';
 import type { AuditLogRow } from '../../lib/db';
 
@@ -29,7 +30,7 @@ const statusRows = [
 <div class="space-y-5">
   <PageHeader title="System" subtitle="Status, maintenance tools, site controls, and audit log." />
 
-  <div id="sync-result" role="status" aria-live="polite" hidden class="adm-notice"></div>
+  <div id="sync-result" role="status" aria-live="polite" hidden class="adm-status-bar"></div>
 
   <section aria-label="Status">
     <h2 class="micro-label mb-2.5 px-0.5">Status</h2>
@@ -120,20 +121,38 @@ const statusRows = [
       <span class="font-mono text-[11.5px] tabular-nums text-[var(--adm-subtle)]">last {logs.length}</span>
     </div>
     <ul class="adm-surface m-0 list-none overflow-hidden p-0">
-      {logs.map((l) => (
-        <li class="adm-row items-start">
-          <div class="min-w-0 flex-1 text-[13px] leading-snug">
-            <span class="font-mono text-[12px] font-medium text-[var(--adm-text)]">{l.action}</span>
-            <span class="mx-1 text-[var(--adm-subtle)]">·</span>
-            <span class="font-mono text-[12px] text-[var(--adm-muted)] [overflow-wrap:anywhere]">{l.target}</span>
-            {l.detail && <p class="mt-0.5 text-[12px] text-[var(--adm-subtle)] [overflow-wrap:anywhere]">{l.detail}</p>}
-          </div>
-          <span class="shrink-0 font-mono text-[11px] tabular-nums text-[var(--adm-subtle)]">{l.createdAt.slice(5, 16).replace('T', ' ')}</span>
-        </li>
-      ))}
+      {logs.map((l) => {
+        const [label, icon] = auditMeta(l.action);
+        return (
+          <li class="adm-row items-start">
+            <div class="flex min-w-0 flex-1 items-start gap-3">
+              <Icons name={icon} size={16} class="mt-0.5 shrink-0 text-[var(--adm-subtle)]" />
+              <div class="min-w-0 flex-1">
+                <p class="text-[13.5px] font-medium leading-snug text-[var(--adm-text)]">{label}</p>
+                <p class="mt-0.5 font-mono text-[11.5px] leading-snug text-[var(--adm-muted)] [overflow-wrap:anywhere]">{l.target}{l.detail ? ` · ${l.detail}` : ''}</p>
+              </div>
+            </div>
+            <span class="mt-0.5 shrink-0 font-mono text-[11px] tabular-nums text-[var(--adm-subtle)]" title={l.createdAt}>{formatRelativeAge(l.createdAt)}</span>
+          </li>
+        );
+      })}
       {logs.length === 0 && (
         <li class="py-10 text-center text-[13px] text-[var(--adm-subtle)]">No audit events recorded yet.</li>
       )}
     </ul>
   </section>
+
+  <dialog id="revoke-dialog" closedby="any" class="adm-sheet adm-sheet-sm" aria-labelledby="revoke-title">
+    <form id="revoke-form" class="space-y-4 p-5 pb-[calc(20px+env(safe-area-inset-bottom))] sm:pb-5">
+      <div class="flex items-center justify-between">
+        <h2 id="revoke-title" class="text-[16px] font-semibold">Revoke All Sessions</h2>
+        <button type="button" data-close-dialog="revoke-dialog" class="adm-btn-icon -mr-1" aria-label="Close"><Icons name="x" size={17} /></button>
+      </div>
+      <p class="text-[13.5px] text-[var(--adm-muted)]">Signs out all {activeSessions} active {activeSessions === 1 ? 'session' : 'sessions'}, including this device.</p>
+      <div class="flex justify-end gap-2">
+        <button type="button" data-close-dialog="revoke-dialog" autofocus class="adm-btn h-10 sm:h-9">Cancel</button>
+        <button type="submit" id="revoke-confirm-btn" class="adm-btn adm-btn-danger h-10 sm:h-9">Revoke All</button>
+      </div>
+    </form>
+  </dialog>
 </div>

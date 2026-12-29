@@ -4,6 +4,31 @@ All notable changes to the Nuvio Community Directory are documented in this file
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.5.0] - 2026-12-29
+
+### Changed
+- Unified the brand lockup across Public Header, Admin Topbar, Sidebar, Drawer, and Login using `nuvio-wordmark.webp` with a subtle `Console` pill and shared `--surface-sheen` elevation token so both sides feel like one app.
+- Added a frosted native mobile bottom tab bar (`Overview`, `Entries`, `Review` with live pending badge, `Analytics`) on `< 1024px` while keeping the left-side `[☰]` hamburger button and slide-over drawer.
+- Replaced disconnected KPI and Quick Action card grids on Overview and Analytics with calm hairline-divided grouped surfaces (`adm-kpi-strip` and `adm-quick-grid`), clickable KPI cells, desktop header quick links (`View Site`, `Manage`), and shared `auditMeta()` labels across Overview and System Audit Log.
+- Upgraded Announcements composer with a live mini public-header preview frame (`adm-preview-frame`) and single-row footer (`Edit` | live switch | `Delete`) with in-place state sync.
+- Upgraded `EntryActionSheet` to grouped inset sections matching native mobile sheets, refined `40px` ringed entry avatars, and calmer desktop row actions on rest.
+- Tightened the public mobile hero `Live` stats pill to stay on one crisp line, harmonized `<h1>` typography across `/addons/` and `/languages/[lang]/`, and elevated public mobile filter controls with shared sheen elevation.
+- Mounted the Admin slide-over drawer directly under `<body>` with smooth left-edge transitions (`220ms cubic-bezier(0.16, 1, 0.3, 1)`), frosted backdrop fade, body scroll-lock, focus restoration, and clean close on backdrop tap, `Escape`, nav link tap, or desktop resize (`>= 1024px`).
+- Added persistent cross-document view-transition names (`adm-topbar`, `adm-sidebar`, `adm-tabbar`, `adm-main`) so only `<main>` cross-fades and settles while the shell remains steady, paired with explicit `background-color: var(--bg-canvas)` on `html`, `body`, `::view-transition`, `::view-transition-old(root)`, and `::view-transition-new(root)`.
+- Added CSP-safe GET-only `<link rel="prefetch">` on `pointerdown`/`mouseenter` for same-origin admin section links.
+- Replaced pill-in-pill filter tabs on Entries and Submissions with a sleek scrollable underline tab bar, added a search clear (`×`) button and empty-filter state with 1-tap `Clear filters`, and bumped mobile row menu buttons to `40px`.
+- Upgraded Admin toasts to frosted glass (positioned cleanly above the mobile bottom tab bar) with tap-to-dismiss and duplicate-message deduplication, added a pulsing indicator for active probe chips, and styled `<select class="adm-input">` controls with custom chevrons.
+
+### Added
+- Added a confirmation bottom sheet (`#revoke-dialog`) before revoking all active sessions in System Danger Zone.
+
+### Fixed
+- Avoided unnecessary DOM node re-appending in `src/scripts/directory.ts` when switching `All | Plugins | Add-ons` without changing sort order, preventing mobile image repaint flicker.
+- Raised `.mobile-filter-select` mobile font size to `16px` to prevent iOS Safari auto-zoom and extended `-webkit-tap-highlight-color: transparent` to `label`, `summary`, `select`, and checkboxes.
+- Fixed scraper count pluralization (`1 scraper` vs `N scrapers`) in probe status messages across Entries, Entry Modal, and Submissions.
+- Scoped remaining `:hover` rules inside `@media (hover: hover)` across admin stylesheets and replaced the warning-tinted `#sync-result` strip with neutral/semantic status styling.
+- Shortened the mobile submission review note placeholder to prevent horizontal clipping on narrow screens.
+
 ## [1.4.1] - 2026-12-29
 
 ### Fixed

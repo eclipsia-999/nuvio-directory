@@ -16,12 +16,30 @@
     color: var(--adm-text);
     box-shadow: 0 -16px 48px rgba(0, 0, 0, 0.42);
     overflow: hidden;
-    transition: transform 240ms var(--adm-ease), opacity 180ms ease, display 220ms allow-discrete, overlay 220ms allow-discrete;
+    opacity: 0;
+    transform: translateY(100%);
+    transition-property: transform, opacity, display, overlay;
+    transition-duration: 220ms;
+    transition-timing-function: var(--adm-ease-snappy);
+    transition-behavior: allow-discrete;
   }
   dialog.adm-sheet:modal {
     overscroll-behavior: contain;
   }
   dialog.adm-sheet::backdrop {
+    background: rgba(0, 0, 0, 0);
+    -webkit-backdrop-filter: blur(0px);
+    backdrop-filter: blur(0px);
+    transition-property: background-color, backdrop-filter, display, overlay;
+    transition-duration: 220ms;
+    transition-timing-function: var(--adm-ease-snappy);
+    transition-behavior: allow-discrete;
+  }
+  dialog.adm-sheet[open]:where(:not([data-closing])) {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  dialog.adm-sheet[open]:where(:not([data-closing]))::backdrop {
     background: var(--adm-backdrop);
     -webkit-backdrop-filter: blur(5px);
     backdrop-filter: blur(5px);
@@ -44,20 +62,28 @@
     font-weight: 500;
     text-align: left;
     cursor: pointer;
-    transition: background-color 140ms var(--adm-ease);
+    transition: background-color 140ms var(--adm-ease), transform 110ms ease-out;
   }
-  .adm-action-item:hover:not(:disabled) {
+  .adm-action-item:active:not(:disabled) {
+    transform: scale(0.985);
     background: var(--adm-row-hover);
+  }
+  @media (hover: hover) {
+    .adm-action-item:hover:not(:disabled) {
+      background: var(--adm-row-hover);
+    }
   }
 }
 
 @starting-style {
-  dialog.adm-sheet[open] {
+  dialog.adm-sheet[open]:where(:not([data-closing])) {
     transform: translateY(100%);
-    opacity: 0.6;
-  }
-  dialog.adm-sheet[open]::backdrop {
     opacity: 0;
+  }
+  dialog.adm-sheet[open]:where(:not([data-closing]))::backdrop {
+    background: rgba(0, 0, 0, 0);
+    -webkit-backdrop-filter: blur(0px);
+    backdrop-filter: blur(0px);
   }
 }
 
@@ -70,6 +96,10 @@
     border: 1px solid var(--adm-border-strong);
     border-radius: 18px;
     box-shadow: 0 24px 64px rgba(0, 0, 0, 0.48);
+    transform: translateY(10px) scale(0.97);
+  }
+  dialog.adm-sheet[open]:where(:not([data-closing])) {
+    transform: translateY(0) scale(1);
   }
   dialog.adm-sheet-sm {
     width: min(calc(100vw - 32px), 400px);

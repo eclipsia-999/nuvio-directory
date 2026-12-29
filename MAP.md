@@ -1,6 +1,6 @@
 # Codebase Map
 
-Technical reference for `nuvio-directory` v1.4.1.
+Technical reference for `nuvio-directory` v1.5.0.
 
 ## System Overview
 
@@ -84,19 +84,20 @@ src/
       EntryActionSheet.astro           Native bottom action sheet for mobile row lifecycle and reorder controls
       EntryModal.astro                 Bottom-sheet/dialog entry editor plus hold and delete confirmation sheets
       EntryRow.astro                   Compact mobile hairline row upgrading to desktop grid row
-      OverviewView.astro               Flat 2x2 KPI grid, conditional attention links, quick links, and activity log
+      OverviewView.astro               Grouped hairline KPI strip, attention surface, quick grid, and activity log
       PageHeader.astro                 Compact shared header with title, tabular count, and optional action slot
       SubmissionItem.astro             Flat hairline submission review block with duplicate notice and actions
       SubmissionsView.astro            Underline status tabs, review queue list, and reject sheet
-      SystemView.astro                 Grouped status/tools/settings rows, danger zone, and audit log
+      SystemView.astro                 Grouped status/tools/settings rows, danger zone with revoke sheet, and audit log
       ToggleRow.astro                  Full-width flush accessible switch row with optional description
 
   layouts/
-    AdminLayout.astro                  Admin shell (desktop sidebar, mobile dialog drawer, toast host)
+    AdminLayout.astro                  Admin shell (unified wordmark, left hamburger, mobile tabbar, drawer, sidebar)
     Layout.astro                       Public shell (header, mobile popover nav, banner, footer, SEO/JSON-LD tags)
 
   lib/
     admin-auth.ts                      Portal slug check, timing-safe auth, HMAC token version, cookies, CSRF, DB sessions
+    audit-meta.ts                      Shared human-readable audit log labels, icons, and relative timestamps
     admin-entry-actions.ts             Entry validation, save, visibility changes, and deletion with audit logs
     admin-review-actions.ts            Submission approval, hold, and rejection workflow with Discord replies
     analytics.ts                       Beacon schema, bot filter, country extraction, parallel upserts, summary queries
@@ -139,7 +140,7 @@ src/
         [action].ts                    Admin GET/POST API dispatcher (64 KB body cap, login/logout, CRUD, sync, export)
 
   scripts/
-    admin.ts                           Admin bootstrap (theme, drawer, dialog fallback, login/logout, submission review)
+    admin.ts                           Admin bootstrap (theme, drawer, dialog exit fallback, GET prefetch, login/logout)
     admin-entries.ts                   Entries filtering, search, row/action-sheet controls, hold/delete dialogs
     admin-entry-form.ts                Entry modal state, manifest/setup probing, language chips, and save handler
     admin-ops.ts                       Sync all, announcement editor/preview, site settings, webhook test, revoke sessions

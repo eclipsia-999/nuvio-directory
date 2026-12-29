@@ -13,16 +13,13 @@
   --adm-border-strong: var(--border-strong);
   --adm-card-shadow: var(--card-shadow);
   --adm-shadow: var(--nav-shadow);
-  --adm-sheen: light-dark(rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.04));
+  --adm-sheen: var(--surface-sheen);
   --adm-cta-sheen: light-dark(rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.55));
   --adm-text: var(--text-primary);
   --adm-muted: var(--text-secondary);
   --adm-subtle: var(--text-tertiary);
   --adm-cta-bg: var(--cta-bg);
   --adm-cta-fg: var(--cta-text);
-  --adm-accent: var(--text-primary);
-  --adm-accent-tint: var(--bg-elevated);
-  --adm-accent-border: var(--border-strong);
   --adm-pending: light-dark(#2563eb, #60a5fa);
   --adm-bar-grad: light-dark(#27272a, #e4e4e7);
   --adm-ok: var(--status-ok);

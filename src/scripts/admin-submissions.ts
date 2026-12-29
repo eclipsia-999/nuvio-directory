@@ -21,9 +21,10 @@ export function initSubmissionsUi(apiPost: ApiPost, toast: ToastFn, setBusy: Set
       const r = res.data?.result;
       const ms = typeof r?.latencyMs === 'number' ? ` (${r.latencyMs}ms)` : '';
       const p = r?.parsed;
+      const n = Array.isArray(p?.scrapers) ? p.scrapers.length : 0;
       const text = res.ok
-        ? (p?.scrapers ? `Reachable · ${p.scrapers.length} scrapers${ms}` : p?.addonId ? `Reachable · ${p.addonId} v${p.version}${ms}` : `Reachable${ms}`)
-        : `Unreachable — ${r?.error ?? res.data.error ?? 'failed'}`;
+        ? (Array.isArray(p?.scrapers) ? `Reachable · ${n} ${n === 1 ? 'scraper' : 'scrapers'}${ms}` : p?.addonId ? `Reachable · ${p.addonId} v${p.version}${ms}` : `Reachable${ms}`)
+        : `Unreachable — ${r?.error ?? res.data?.error ?? 'failed'}`;
       if (msgEl) { msgEl.textContent = text; msgEl.dataset.tone = res.ok ? 'ok' : 'err'; }
       toast(text, res.ok ? 'success' : 'error', 'probe');
     };

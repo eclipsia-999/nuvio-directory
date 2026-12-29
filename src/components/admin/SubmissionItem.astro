@@ -89,7 +89,7 @@ const age = m < 1 ? 'now' : m < 60 ? `${m}m ago` : m < 1440 ? `${Math.floor(m / 
       </div>
       <div>
         <label for={`sub-note-${s.id}`} class="sr-only">Review note</label>
-        <input id={`sub-note-${s.id}`} data-sub-note type="text" maxlength="500" placeholder="Review note (optional, sent to Discord)" class="adm-input" />
+        <input id={`sub-note-${s.id}`} data-sub-note type="text" maxlength="500" placeholder="Review note (optional)" class="adm-input" />
       </div>
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
         <button type="button" data-sub-review="approve_live" data-id={s.id} class="adm-btn adm-btn-primary h-10 w-full sm:h-9 sm:w-auto">

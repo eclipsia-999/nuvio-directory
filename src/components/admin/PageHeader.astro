@@ -11,7 +11,7 @@ const { title, count, subtitle } = Astro.props;
 <header class="mb-5">
   <div class="flex min-h-[38px] items-center justify-between gap-3">
     <div class="flex min-w-0 items-center gap-2.5">
-      <h1 class="truncate text-[23px] font-bold leading-tight tracking-[-0.025em] text-[var(--adm-text)]">{title}</h1>
+      <h1 class="truncate text-[24px] font-bold leading-tight tracking-[-0.03em] text-[var(--adm-text)] sm:text-[26px]">{title}</h1>
       {typeof count === 'number' && (
         <span class="adm-pill adm-pill-surface font-mono text-[11.5px]">{count}</span>
       )}

@@ -98,7 +98,8 @@ export function initEntryForm(
     if (p.description && !val('e-desc')) setVal('e-desc', p.description);
     if (Array.isArray(p.scrapers)) {
       probedScrapers = p.scrapers;
-      const okMsg = `Reachable · ${p.scrapers.length} scrapers${ms}`;
+      const n = p.scrapers.length;
+      const okMsg = `Reachable · ${n} ${n === 1 ? 'scraper' : 'scrapers'}${ms}`;
       setProbeMsg(okMsg, 'ok');
       toast(okMsg, 'success', 'probe');
     } else {
