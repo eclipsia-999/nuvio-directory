@@ -1,0 +1,105 @@
+---
+import EntryAvatar from '../EntryAvatar.astro';
+import Icons from '../Icons.astro';
+import { entryInitials, type AdminEntry } from '../../lib/catalog';
+
+interface Props {
+  entry: AdminEntry;
+  dbReady: boolean;
+  canReorder: boolean;
+}
+
+const { entry: e, dbReady, canReorder } = Astro.props;
+const targetUrl = e.requiresConfig ? (e.configureUrl ?? '') : (e.manifestUrl ?? '');
+const countText = e.kind === 'plugin' ? `${e.scrapers.length} ${e.scrapers.length === 1 ? 'scraper' : 'scrapers'}` : `v${e.version}`;
+const typeShort = e.kind === 'plugin' ? 'Plugin' : 'Add-on';
+const visDot = e.visibility === 'live' ? 'adm-dot-live' : e.visibility === 'held' ? 'adm-dot-warn' : 'adm-dot-muted';
+const statusDot = e.status === 'offline' ? 'adm-dot-off' : e.visibility === 'live' ? 'adm-dot-live' : e.visibility === 'held' ? 'adm-dot-warn' : 'adm-dot-muted';
+const visLabel = e.visibility === 'live' ? 'Live' : e.visibility === 'held' ? 'Held' : 'Paused';
+const sheetMeta = [
+  typeShort,
+  e.status === 'offline' ? 'Offline' : visLabel,
+  e.author,
+  e.kind === 'plugin' ? countText : `v${e.version}`,
+].join(' · ');
+const payload = JSON.stringify(e);
+---
+
+<li
+  class="adm-entry-row"
+  data-row-entry
+  data-slug={e.slug}
+  data-entry-name={e.name}
+  data-initials={entryInitials(e.name)}
+  data-visibility={e.visibility}
+  data-status={e.status}
+  data-kind={e.kind}
+  data-cfg={String(Boolean(e.requiresConfig))}
+  data-probe-url={targetUrl}
+  data-sheet-meta={sheetMeta}
+  data-entry-json={payload}
+  data-search={`${e.name} ${e.author} ${e.slug}`.toLowerCase()}
+>
+  <button
+    type="button"
+    data-drag-handle
+    disabled={!canReorder}
+    aria-label={`Drag to reorder ${e.name}`}
+    title="Drag to reorder"
+    class="adm-drag-handle"
+  >
+    <Icons name="grip" size={16} />
+  </button>
+
+  <div class="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 text-left">
+    <span class="adm-entry-avatar inline-flex shrink-0">
+      <EntryAvatar src={e.iconUrl} name={e.name} size="sm" />
+    </span>
+    <div class="min-w-0 flex-1">
+      <p class="truncate text-[14px] font-medium leading-tight text-[var(--adm-text)]">{e.name}</p>
+      <p class="mt-0.5 flex min-w-0 items-center gap-1.5 truncate text-[12px] leading-snug tabular-nums text-[var(--adm-muted)]">
+        <span class={`adm-dot adm-mobile-only-inline ${statusDot}`} aria-hidden="true"></span>
+        <span class="truncate">{e.author}</span>
+        <span class="adm-mobile-only-inline shrink-0 text-[var(--adm-subtle)]">·</span>
+        <span class="adm-mobile-only-inline shrink-0">{e.kind === 'plugin' ? countText : typeShort}</span>
+        {e.status === 'offline' && (
+          <>
+            <span class="adm-mobile-only-inline shrink-0 text-[var(--adm-subtle)]">·</span>
+            <span class="adm-mobile-only-inline shrink-0 font-medium text-[var(--adm-off)]">Offline</span>
+          </>
+        )}
+        {e.visibility !== 'live' && e.status !== 'offline' && (
+          <>
+            <span class="adm-mobile-only-inline shrink-0 text-[var(--adm-subtle)]">·</span>
+            <span class="adm-mobile-only-inline shrink-0 font-medium text-[var(--adm-warn)]">{visLabel}</span>
+          </>
+        )}
+      </p>
+    </div>
+  </div>
+
+  <div class="adm-col-desktop items-center text-[12.5px] text-[var(--adm-muted)]">{typeShort}</div>
+
+  <div class="adm-col-desktop items-center gap-1.5 text-[12.5px] whitespace-nowrap">
+    <span class={`adm-dot ${e.status === 'offline' ? 'adm-dot-off' : visDot}`} aria-hidden="true"></span>
+    <span class={e.status === 'offline' ? 'text-[var(--adm-off)]' : e.visibility === 'held' ? 'text-[var(--adm-warn)]' : 'text-[var(--adm-muted)]'}>
+      {e.status === 'offline' ? 'Offline' : visLabel}
+    </span>
+  </div>
+
+  <div class="adm-col-desktop justify-end font-mono text-[12px] tabular-nums text-[var(--adm-muted)]">{countText}</div>
+
+  <div class="adm-col-desktop items-center justify-end gap-0.5">
+    <button type="button" data-row-action="edit" disabled={!dbReady} title="Edit" aria-label={`Edit ${e.name}`} class="adm-btn-icon h-8 w-8"><Icons name="edit" size={14} /></button>
+    <button type="button" data-row-action="probe" title="Sync manifest" aria-label={`Sync ${e.name}`} class="adm-btn-icon h-8 w-8"><Icons name="refresh" size={14} /></button>
+    <button type="button" data-row-action="vis" disabled={!dbReady} title={e.visibility === 'live' ? 'Pause' : 'Resume'} aria-label={`${e.visibility === 'live' ? 'Pause' : 'Resume'} ${e.name}`} class="adm-btn-icon h-8 w-8">
+      <Icons name={e.visibility === 'live' ? 'pause' : 'play'} size={14} />
+    </button>
+    <button type="button" data-row-action="hold" disabled={!dbReady} title={e.visibility === 'held' ? 'Release hold' : 'Hold'} aria-label={`${e.visibility === 'held' ? 'Release' : 'Hold'} ${e.name}`} class="adm-btn-icon h-8 w-8"><Icons name="lock" size={14} /></button>
+    <button type="button" data-row-action="delete" disabled={!dbReady} title="Delete" aria-label={`Delete ${e.name}`} class="adm-btn-icon adm-btn-icon-danger h-8 w-8"><Icons name="trash" size={14} /></button>
+  </div>
+
+  <button type="button" data-row-menu aria-label={`Actions for ${e.name}`} class="adm-btn-icon lg:hidden">
+    <Icons name="more" size={18} />
+  </button>
+</li>

@@ -1,9 +1,10 @@
 ---
 import Icons from '../Icons.astro';
+import PageHeader from './PageHeader.astro';
 import type { AdminEntry } from '../../lib/catalog';
 import type { AnalyticsSummary } from '../../lib/analytics';
 import type { AuditLogRow } from '../../lib/db';
-import { formatRequestId, type SubmissionRecord } from '../../lib/submissions';
+import type { SubmissionRecord } from '../../lib/submissions';
 
 interface Props {
   portal: string;
@@ -18,168 +19,117 @@ const { portal, entries, pending, analytics, logs, dbReady } = Astro.props;
 const liveCount = entries.filter((e) => e.visibility === 'live').length;
 const hiddenCount = entries.filter((e) => e.visibility !== 'live').length;
 const offlineCount = entries.filter((e) => e.status === 'offline').length;
-const viewsAndActions = analytics ? analytics.totals.views + analytics.totals.copies + analytics.totals.configures : 0;
+const activity = analytics ? analytics.totals.views + analytics.totals.copies + analytics.totals.configures : 0;
+
 const kpis = [
-  { label: 'Live entries', value: liveCount, sub: `${entries.length} total in catalog`, icon: 'globe', tone: 'text-[var(--status-ok)]' },
-  { label: 'Paused / held', value: hiddenCount, sub: `${offlineCount} offline check${offlineCount === 1 ? '' : 's'}`, icon: 'pause', tone: offlineCount > 0 ? 'text-[var(--status-warn)]' : 'text-[var(--text-secondary)]' },
-  { label: 'Pending review', value: pending.length, sub: pending.length ? 'Waiting in queue' : 'All caught up', icon: 'inbox', tone: pending.length ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]' },
-  { label: '7-day activity', value: viewsAndActions, sub: analytics ? `${analytics.totals.copies + analytics.totals.configures} copies & clicks` : 'Connect DB', icon: 'chart', tone: 'text-[var(--text-secondary)]' },
+  { label: 'Live entries', value: liveCount, sub: `${entries.length} total` },
+  { label: 'Paused / held', value: hiddenCount, sub: `${offlineCount} offline` },
+  { label: 'Pending review', value: pending.length, sub: pending.length ? 'In queue' : 'Clear' },
+  { label: '7-day activity', value: activity, sub: analytics ? `${analytics.totals.copies + analytics.totals.configures} actions` : 'No DB' },
 ] as const;
-const daily = analytics?.daily ?? [];
-const maxDaily = Math.max(1, ...daily.map((d) => d.views + d.copies));
-const chartW = 520;
-const chartH = 132;
-const slotW = daily.length ? chartW / daily.length : 60;
-const barW = Math.min(34, Math.max(14, Math.floor(slotW * 0.44)));
-const ACTION_LABELS: Record<string, [string, string]> = {
-  login: ['Signed in', 'bg-[var(--status-ok)]'], logout: ['Signed out', 'bg-[var(--text-tertiary)]'],
-  entry_create: ['Added entry', 'bg-[var(--status-ok)]'], entry_update: ['Updated entry', 'bg-[var(--status-ok)]'],
-  entry_live: ['Published entry', 'bg-[var(--status-ok)]'], entry_paused: ['Paused entry', 'bg-[var(--status-warn)]'],
-  entry_held: ['Placed on hold', 'bg-[var(--status-warn)]'], entry_remove: ['Removed entry', 'bg-[var(--status-off)]'],
-  sync_all: ['Synced manifests', 'bg-[var(--status-ok)]'],
-  submission_approve_live: ['Approved live', 'bg-[var(--status-ok)]'], submission_approve_hold: ['Approved on hold', 'bg-[var(--status-warn)]'],
-  submission_reject: ['Rejected submission', 'bg-[var(--status-off)]'], 'entries.reorder': ['Reordered entries', 'bg-[var(--text-secondary)]'],
-  announcement_save: ['Saved banner', 'bg-[var(--status-ok)]'], announcement_delete: ['Deleted banner', 'bg-[var(--status-warn)]'],
-  settings_save: ['Updated settings', 'bg-[var(--status-ok)]'], revoke_all_sessions: ['Revoked sessions', 'bg-[var(--status-off)]'],
-  export_backup: ['Exported backup', 'bg-[var(--text-secondary)]'],
+
+const attention = [
+  pending.length > 0 ? { text: `${pending.length} pending submission${pending.length === 1 ? '' : 's'}`, href: `/${portal}/submissions/` } : null,
+  offlineCount > 0 ? { text: `${offlineCount} offline ${offlineCount === 1 ? 'entry' : 'entries'}`, href: `/${portal}/entries/` } : null,
+].filter((x): x is { text: string; href: string } => x !== null);
+
+const LABELS: Record<string, [string, string]> = {
+  login: ['Signed in', 'adm-dot-live'],
+  logout: ['Signed out', 'adm-dot-muted'],
+  entry_create: ['Added entry', 'adm-dot-live'],
+  entry_update: ['Updated entry', 'adm-dot-live'],
+  entry_live: ['Published', 'adm-dot-live'],
+  entry_paused: ['Paused', 'adm-dot-warn'],
+  entry_held: ['Held', 'adm-dot-warn'],
+  entry_remove: ['Removed', 'adm-dot-off'],
+  sync_all: ['Synced manifests', 'adm-dot-live'],
+  submission_approve_live: ['Approved live', 'adm-dot-live'],
+  submission_approve_hold: ['Approved hold', 'adm-dot-warn'],
+  submission_reject: ['Rejected', 'adm-dot-off'],
+  'entries.reorder': ['Reordered entries', 'adm-dot-muted'],
+  announcement_save: ['Saved banner', 'adm-dot-live'],
+  announcement_delete: ['Deleted banner', 'adm-dot-warn'],
+  settings_save: ['Updated settings', 'adm-dot-live'],
+  revoke_all_sessions: ['Revoked sessions', 'adm-dot-off'],
+  export_backup: ['Exported backup', 'adm-dot-muted'],
+  'webhook.test': ['Tested webhook', 'adm-dot-muted'],
 };
-const actionLabel = (a: string): [string, string] => ACTION_LABELS[a] ?? [a.replace(/_/g, ' '), 'bg-[var(--text-tertiary)]'];
+
+const formatRel = (iso: string) => {
+  const diffMin = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 60000));
+  if (diffMin < 1) return 'now';
+  if (diffMin < 60) return `${diffMin}m`;
+  const h = Math.floor(diffMin / 60);
+  if (h < 24) return `${h}h`;
+  return `${Math.floor(h / 24)}d`;
+};
 ---
 
-<div class="space-y-6">
-  <header class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-    <div>
-      <h1 class="text-[22px] font-semibold tracking-[-0.025em] text-[var(--text-primary)]">Overview</h1>
-      <p class="mt-0.5 text-[13px] text-[var(--text-secondary)]">Catalog health, review queue, and recent activity.</p>
-    </div>
-    <div class="flex flex-wrap items-center gap-2">
-      <a href={`/${portal}/entries/`} class="adm-btn"><Icons name="list" size={14} /><span>Manage Entries</span></a>
-      <a href={`/${portal}/submissions/`} class="adm-btn adm-btn-primary">
-        <span>Review Queue</span>
-        {pending.length > 0 && <span class="rounded bg-[var(--cta-text)]/15 px-1.5 py-0.5 font-mono text-[10.5px] font-semibold tabular-nums">{pending.length}</span>}
-      </a>
-    </div>
-  </header>
+<div>
+  <PageHeader title="Overview" />
 
   {!dbReady && (
-    <div class="adm-card border-[var(--status-warn)]/35 px-4 py-3 text-[13px] text-[var(--status-warn)]">
-      <code>DATABASE_URL</code> is not set. Showing read-only data from <code>data/catalog.json</code>.
-    </div>
+    <p class="adm-notice mb-4"><code>DATABASE_URL</code> is not set. Showing read-only data from <code>data/catalog.json</code>.</p>
   )}
 
-  <section class="grid grid-cols-2 gap-3.5 lg:grid-cols-4" aria-label="Key metrics">
+  <section class="adm-kpi-grid" aria-label="Key metrics">
     {kpis.map((k) => (
-      <div class="adm-card adm-kpi flex flex-col justify-between p-4 sm:p-5">
-        <div class="flex items-center justify-between gap-2">
-          <p class="text-[12px] font-medium text-[var(--text-secondary)]">{k.label}</p>
-          <Icons name={k.icon} size={15} class={`shrink-0 ${k.tone}`} />
-        </div>
-        <p class="mt-3 font-mono text-[26px] font-semibold leading-none tracking-[-0.03em] tabular-nums text-[var(--text-primary)]">{k.value}</p>
-        <p class="mt-2 text-[11.5px] text-[var(--text-tertiary)]">{k.sub}</p>
+      <div class="adm-kpi-cell">
+        <span class="text-[12px] font-medium text-[var(--adm-muted)]">{k.label}</span>
+        <span class="adm-kpi-value font-mono">{k.value}</span>
+        <span class="text-[11.5px] tabular-nums text-[var(--adm-subtle)]">{k.sub}</span>
       </div>
     ))}
   </section>
 
-  <section class="grid grid-cols-1 gap-4 lg:grid-cols-3">
-    <div class="adm-card flex flex-col p-5 lg:col-span-2">
-      <div class="flex items-center justify-between gap-2">
-        <div>
-          <h2 class="text-[14px] font-semibold text-[var(--text-primary)]">7-Day Activity</h2>
-          <p class="text-[11.5px] text-[var(--text-tertiary)]">Page views, manifest copies, and configure clicks</p>
-        </div>
-        <a href={`/${portal}/analytics/`} class="adm-btn adm-btn-sm">Analytics <Icons name="chevron-right" size={13} /></a>
-      </div>
-      {daily.length > 0 ? (
-        <div class="mt-5 flex-1">
-          <svg viewBox={`0 0 ${chartW} ${chartH + 26}`} class="h-44 w-full" role="img" aria-label="7-day views and copies bar chart">
-            <defs>
-              <linearGradient id="ov-bar-grad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="var(--adm-bar-fill)" stop-opacity="0.92" />
-                <stop offset="100%" stop-color="var(--adm-bar-fill)" stop-opacity="0.32" />
-              </linearGradient>
-            </defs>
-            {[0, 0.33, 0.66, 1].map((t) => {
-              const y = Math.round(chartH - t * (chartH - 12));
-              return <line x1="0" y1={y} x2={chartW} y2={y} stroke="var(--divider)" stroke-dasharray={t === 0 ? undefined : '3 4'} stroke-width="1" />;
-            })}
-            {daily.map((d, i) => {
-              const total = d.views + d.copies;
-              const h = total > 0 ? Math.max(8, Math.round((total / maxDaily) * (chartH - 14))) : 4;
-              const cx = i * slotW + slotW / 2;
-              return (
-                <g>
-                  <rect x={cx - barW / 2} y={chartH - h} width={barW} height={h} rx="6" fill={total > 0 ? 'url(#ov-bar-grad)' : 'var(--adm-bar-track)'} opacity={total > 0 ? '0.92' : '0.7'} class="adm-chart-bar">
-                    <title>{d.day}: {d.views} views, {d.copies} copies</title>
-                  </rect>
-                  {total > 0 && <text x={cx} y={chartH - h - 6} text-anchor="middle" font-size="10" font-weight="500" fill="var(--text-secondary)">{total}</text>}
-                  <text x={cx} y={chartH + 18} text-anchor="middle" font-size="10.5" fill="var(--text-tertiary)">{d.day.slice(5)}</text>
-                </g>
-              );
-            })}
-          </svg>
-        </div>
-      ) : (
-        <p class="mt-8 text-[13px] text-[var(--text-tertiary)]">No analytics data recorded yet.</p>
+  {attention.length > 0 && (
+    <div class="mt-4">
+      {attention.map((item) => (
+        <a href={item.href} class="adm-attention hover:text-[var(--adm-warn)]">
+          <span>{item.text}</span>
+          <Icons name="chevron-right" size={16} class="shrink-0 text-[var(--adm-subtle)]" />
+        </a>
+      ))}
+    </div>
+  )}
+
+  <div class="mt-4 grid grid-cols-2 gap-2" aria-label="Quick actions">
+    <a href={`/${portal}/entries/`} class="adm-quick-link">
+      <span>Entries</span>
+      <Icons name="chevron-right" size={15} class="text-[var(--adm-subtle)]" />
+    </a>
+    <a href={`/${portal}/submissions/`} class="adm-quick-link">
+      <span>Submissions</span>
+      <Icons name="chevron-right" size={15} class="text-[var(--adm-subtle)]" />
+    </a>
+  </div>
+
+  <section class="mt-7" aria-label="Recent activity">
+    <div class="adm-section-head">
+      <h2 class="adm-section-title">Recent activity</h2>
+      <a href={`/${portal}/system/`} class="text-[12.5px] font-medium text-[var(--adm-muted)] hover:text-[var(--adm-text)]">Audit log →</a>
+    </div>
+    <ul class="m-0 list-none p-0">
+      {logs.slice(0, 8).map((l) => {
+        const [label, dot] = LABELS[l.action] ?? [l.action.replace(/_/g, ' '), 'adm-dot-muted'];
+        return (
+          <li class="adm-row">
+            <div class="flex min-w-0 flex-1 items-start gap-2.5">
+              <span class={`adm-dot mt-[7px] ${dot}`} aria-hidden="true"></span>
+              <p class="min-w-0 flex-1 break-words text-[13.5px] leading-snug text-[var(--adm-text)]">
+                <span class="font-medium">{label}</span>
+                <span class="mx-1 text-[var(--adm-subtle)]">·</span>
+                <span class="font-mono text-[12px] text-[var(--adm-muted)] [overflow-wrap:anywhere]">{l.target}</span>
+                {l.detail && <span class="block text-[12px] text-[var(--adm-subtle)] [overflow-wrap:anywhere]">{l.detail}</span>}
+              </p>
+            </div>
+            <span class="shrink-0 font-mono text-[11.5px] tabular-nums text-[var(--adm-subtle)]">{formatRel(l.createdAt)}</span>
+          </li>
+        );
+      })}
+      {logs.length === 0 && (
+        <li class="border-b border-[var(--adm-hairline)] py-8 text-center text-[13px] text-[var(--adm-subtle)]">No actions logged yet.</li>
       )}
-    </div>
-
-    <div class="adm-card flex flex-col p-5">
-      <div class="flex items-center justify-between gap-2">
-        <h2 class="text-[14px] font-semibold text-[var(--text-primary)]">Top Countries</h2>
-        <span class="font-mono text-[11px] text-[var(--text-tertiary)]">7d</span>
-      </div>
-      <ul class="mt-4 flex-1 space-y-3.5">
-        {(analytics?.countries ?? []).slice(0, 5).map((c) => (
-          <li class="space-y-1.5 text-[12.5px]">
-            <div class="flex items-center justify-between gap-2">
-              <span class="flex min-w-0 items-center gap-2"><span class="rounded bg-[var(--bg-elevated)] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[var(--text-secondary)]">{c.code}</span><span class="truncate font-medium text-[var(--text-primary)]">{c.name}</span></span>
-              <span class="shrink-0 font-mono text-[11.5px] tabular-nums text-[var(--text-secondary)]">{c.share}%</span>
-            </div>
-            <progress class="adm-bar" max="100" value={Math.min(100, c.share)}></progress>
-          </li>
-        ))}
-        {(!analytics || analytics.countries.length === 0) && <li class="py-4 text-[13px] text-[var(--text-tertiary)]">Country totals appear once visitors arrive.</li>}
-      </ul>
-    </div>
-  </section>
-
-  <section class="grid grid-cols-1 gap-4 lg:grid-cols-2">
-    <div class="adm-card overflow-hidden">
-      <div class="flex items-center justify-between border-b border-[var(--divider)] px-5 py-3.5"><h2 class="text-[14px] font-semibold text-[var(--text-primary)]">Pending Submissions</h2><a href={`/${portal}/submissions/`} class="text-[12px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]">View all →</a></div>
-      <ul class="divide-y divide-[var(--divider)]">
-        {pending.slice(0, 5).map((s) => (
-          <li class="flex items-center justify-between gap-3 px-5 py-3 transition-colors hover:bg-[var(--adm-row-hover)]">
-            <div class="min-w-0">
-              <div class="flex items-center gap-2"><span class="truncate text-[13.5px] font-medium text-[var(--text-primary)]">{s.name}</span><span class="adm-pill adm-pill-muted font-mono text-[10px]">{formatRequestId(s.id)}</span></div>
-              <p class="mt-0.5 truncate text-[12px] text-[var(--text-tertiary)]">{s.mode === 'update' ? 'Update' : 'New'} · {s.kind === 'plugin' ? 'JS Plugin' : 'HTTP Add-on'}</p>
-            </div>
-            <span class="shrink-0 font-mono text-[11px] tabular-nums text-[var(--text-tertiary)]">{s.createdAt.slice(5, 10)}</span>
-          </li>
-        ))}
-        {pending.length === 0 && <li class="px-5 py-6 text-center text-[13px] text-[var(--text-tertiary)]">Queue is clear.</li>}
-      </ul>
-    </div>
-
-    <div class="adm-card overflow-hidden">
-      <div class="flex items-center justify-between border-b border-[var(--divider)] px-5 py-3.5"><h2 class="text-[14px] font-semibold text-[var(--text-primary)]">Recent Activity</h2><a href={`/${portal}/system/`} class="text-[12px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]">Audit log →</a></div>
-      <ul class="divide-y divide-[var(--divider)]">
-        {logs.slice(0, 5).map((l) => {
-          const [label, dot] = actionLabel(l.action);
-          return (
-            <li class="flex items-center justify-between gap-3 px-5 py-3 transition-colors hover:bg-[var(--adm-row-hover)]">
-              <div class="flex min-w-0 items-center gap-2.5">
-                <span class={`inline-block h-1.5 w-1.5 shrink-0 rounded-full ${dot}`} aria-hidden="true"></span>
-                <div class="min-w-0">
-                  <p class="truncate text-[13px] text-[var(--text-primary)]"><span class="font-medium">{label}</span> <span class="text-[var(--text-tertiary)]">·</span> <span class="font-mono text-[11.5px] text-[var(--text-secondary)]">{l.target}</span></p>
-                  {l.detail && <p class="truncate text-[11.5px] text-[var(--text-tertiary)]">{l.detail}</p>}
-                </div>
-              </div>
-              <span class="shrink-0 font-mono text-[11px] tabular-nums text-[var(--text-tertiary)]">{l.createdAt.slice(11, 16)}</span>
-            </li>
-          );
-        })}
-        {logs.length === 0 && <li class="px-5 py-6 text-center text-[13px] text-[var(--text-tertiary)]">No actions logged yet.</li>}
-      </ul>
-    </div>
+    </ul>
   </section>
 </div>

@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { z } from 'zod';
-import { changeEntryVisibility, removeEntry, reviewSubmissionAction, saveAdminEntry } from '../../../lib/admin-actions';
+import { changeEntryVisibility, removeEntry, saveAdminEntry } from '../../../lib/admin-entry-actions';
+import { reviewSubmissionAction } from '../../../lib/admin-review-actions';
 import {
   authorizeAdminPortal, buildSessionCookie, createDbSession, deleteDbSession,
   getClientIp, hashRateKey, jsonResponse, noStoreHeaders, notFoundResponse, revokeAllDbSessions, verifyAdminToken,

@@ -10,7 +10,7 @@ const toast = (msg: string, isErr = false) => {
   if (!toastEl) return;
   clearTimeout(toastTimer);
   toastEl.textContent = msg;
-  toastEl.classList.toggle('text-[var(--status-off)]', isErr);
+  toastEl.classList.toggle('text-[var(--adm-off)]', isErr);
   toastEl.hidden = false;
   toastTimer = setTimeout(() => { toastEl.hidden = true; }, 3200);
 };
@@ -46,6 +46,17 @@ const hideImg = (el: EventTarget | null) => {
 doc.addEventListener('error', (e) => hideImg(e.target), true);
 for (const i of doc.images) if (i.complete && i.naturalWidth < 2) hideImg(i);
 
+if (!('closedBy' in HTMLDialogElement.prototype)) {
+  doc.querySelectorAll<HTMLDialogElement>('dialog[closedby="any"]').forEach((dialog) => {
+    dialog.addEventListener('click', (ev) => {
+      if (ev.target !== dialog) return;
+      const r = dialog.getBoundingClientRect();
+      const inside = r.top <= ev.clientY && ev.clientY <= r.bottom && r.left <= ev.clientX && ev.clientX <= r.right;
+      if (!inside) dialog.close();
+    });
+  });
+}
+
 const toggleTheme = () => {
   const next = doc.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
   try { localStorage.setItem('nuvio-theme', next); } catch {}
@@ -60,7 +71,6 @@ if (drawer && drawerOpen) {
   drawerOpen.onclick = () => { drawer.showModal(); drawerOpen.setAttribute('aria-expanded', 'true'); };
   doc.getElementById('admin-drawer-close')?.addEventListener('click', () => drawer.close());
   drawer.addEventListener('close', () => drawerOpen.setAttribute('aria-expanded', 'false'));
-  drawer.addEventListener('click', (e) => { if (e.target === drawer) drawer.close(); });
 }
 doc.querySelectorAll<HTMLButtonElement>('[data-close-dialog]').forEach((btn) => {
   btn.onclick = () => (doc.getElementById(btn.dataset.closeDialog!) as HTMLDialogElement | null)?.close();
@@ -91,17 +101,11 @@ if (loginForm) {
     ev.preventDefault();
     errBox.hidden = true;
     const token = tokenInput.value.trim();
-    if (!token) {
-      errBox.textContent = 'Enter your access token.';
-      errBox.hidden = false;
-      tokenInput.focus();
-      return;
-    }
-    const targetPortal = loginForm.dataset.portal || portal;
+    if (!token) { errBox.textContent = 'Enter your access token.'; errBox.hidden = false; tokenInput.focus(); return; }
     setBusy(submitBtn, true);
     submitBtn.textContent = 'Signing in...';
     const res = await apiPost('login', { token });
-    if (res.ok) { window.location.assign(`/${targetPortal}/`); return; }
+    if (res.ok) { window.location.assign(`/${loginForm.dataset.portal || portal}/`); return; }
     errBox.textContent = res.data?.error || 'Sign in failed. Please try again.';
     errBox.hidden = false;
     setBusy(submitBtn, false);
@@ -133,8 +137,7 @@ doc.querySelectorAll<HTMLButtonElement>('[data-sub-review]').forEach((btn) => {
   btn.onclick = async () => {
     const decision = btn.dataset.subReview!;
     const id = Number(btn.dataset.id);
-    const noteInput = btn.closest('article')?.querySelector<HTMLInputElement>('[data-sub-note]');
-    const reviewNote = noteInput?.value.trim() ?? '';
+    const reviewNote = btn.closest('article')?.querySelector<HTMLInputElement>('[data-sub-note]')?.value.trim() ?? '';
     if (decision === 'reject' && rejectDialog) {
       rejectId = id;
       (doc.getElementById('reject-note') as HTMLTextAreaElement).value = reviewNote;
@@ -147,7 +150,6 @@ doc.querySelectorAll<HTMLButtonElement>('[data-sub-review]').forEach((btn) => {
     else { toast(res.data.error, true); setBusy(btn, false); }
   };
 });
-
 const rejectForm = doc.getElementById('reject-form') as HTMLFormElement | null;
 if (rejectForm && rejectDialog) {
   rejectForm.onsubmit = async (ev) => {

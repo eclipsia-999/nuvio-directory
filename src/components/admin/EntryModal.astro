@@ -1,94 +1,133 @@
 ---
 import Icons from '../Icons.astro';
 import LanguageField from '../LanguageField.astro';
+import ToggleRow from './ToggleRow.astro';
 
-const labelCls = 'mb-1 block text-[12px] font-medium text-[var(--text-secondary)]';
-const helpCls = 'mt-1 text-[11.5px] text-[var(--text-tertiary)]';
+const labelCls = 'mb-1 block text-[12.5px] font-medium text-[var(--adm-muted)]';
+const helpCls = 'mt-1 text-[12px] text-[var(--adm-subtle)]';
+const legendCls = 'mb-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--adm-subtle)]';
 ---
 
-<dialog id="entry-modal" class="adm-modal" aria-labelledby="entry-modal-title">
-  <form id="entry-form" class="max-h-[86dvh] space-y-4 overflow-y-auto p-5 sm:p-6">
-    <div class="flex items-center justify-between gap-2 border-b border-[var(--divider)] pb-3.5">
-      <h2 id="entry-modal-title" class="text-[16px] font-semibold tracking-[-0.015em]">Add Entry</h2>
-      <button type="button" data-close-dialog="entry-modal" class="adm-btn-icon" aria-label="Close"><Icons name="x" size={16} /></button>
+<dialog id="entry-modal" closedby="any" class="adm-sheet" aria-labelledby="entry-modal-title">
+  <form id="entry-form" class="flex max-h-[92dvh] flex-col sm:max-h-[min(calc(100dvh-48px),760px)]">
+    <div class="mx-auto mt-2 h-1 w-9 rounded-full bg-[var(--adm-border-strong)] sm:hidden" aria-hidden="true"></div>
+    <div class="flex shrink-0 items-center justify-between gap-2 border-b border-[var(--adm-hairline)] px-4 py-2.5 sm:px-5">
+      <h2 id="entry-modal-title" class="truncate text-[16px] font-semibold tracking-[-0.015em]">New Entry</h2>
+      <button type="button" data-close-dialog="entry-modal" class="adm-btn-icon -mr-2" aria-label="Close">
+        <Icons name="x" size={18} />
+      </button>
     </div>
 
-    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-      <div><label for="e-slug" class={labelCls}>Slug *</label><input id="e-slug" required pattern="[a-z0-9-]+" class="adm-input font-mono" placeholder="e.g. example-addon" /></div>
-      <div><label for="e-kind" class={labelCls}>Kind *</label><select id="e-kind" class="adm-input"><option value="plugin">JS Plugin</option><option value="addon">HTTP Add-on</option></select></div>
-      <div><label for="e-name" class={labelCls}>Name *</label><input id="e-name" required class="adm-input" /></div>
-      <div><label for="e-author" class={labelCls}>Author *</label><input id="e-author" required class="adm-input" /></div>
-    </div>
-
-    <div><label for="e-desc" class={labelCls}>Description</label><input id="e-desc" maxlength="240" class="adm-input" /></div>
-
-    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-      <div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-sunken)] p-3">
-        <label class="inline-flex cursor-pointer items-center gap-2 text-[13px] font-medium text-[var(--text-primary)]"><input id="e-req-config" type="checkbox" class="ui-switch" /><span>Configuration Required</span></label>
-        <p class={helpCls}>Turn on if users must visit a setup page first to generate their own link.</p>
-      </div>
-      <div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-sunken)] p-3">
-        <label class="inline-flex cursor-pointer items-center gap-2 text-[13px] font-medium text-[var(--text-primary)]"><input id="e-oss" type="checkbox" class="ui-switch" /><span>Open Source</span></label>
-        <p class={helpCls}>Turn on to link the public source repo and license for review.</p>
-      </div>
-    </div>
-
-    <div id="e-manifest-wrap" class="space-y-1">
-      <div class="flex flex-col gap-2 sm:flex-row sm:items-end">
-        <div class="flex-1">
-          <label for="e-manifest" id="e-url-label" class={labelCls}>Manifest URL *</label>
-          <input id="e-manifest" type="url" class="adm-input font-mono" placeholder="https://example.com/manifest.json" />
+    <div class="adm-sheet-body flex-1 px-4 sm:px-5">
+      <div class="border-b border-[var(--adm-hairline)] py-4">
+        <p class={legendCls}>Identity</p>
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div><label for="e-slug" class={labelCls}>Slug *</label><input id="e-slug" required pattern="[a-z0-9-]+" class="adm-input font-mono" placeholder="example-addon" /></div>
+          <div><label for="e-kind" class={labelCls}>Type *</label><select id="e-kind" class="adm-input"><option value="plugin">JS Plugin</option><option value="addon">HTTP Add-on</option></select></div>
+          <div><label for="e-name" class={labelCls}>Name *</label><input id="e-name" required class="adm-input" /></div>
+          <div><label for="e-author" class={labelCls}>Author *</label><input id="e-author" required class="adm-input" /></div>
+          <div class="sm:col-span-2"><label for="e-desc" class={labelCls}>Description</label><input id="e-desc" maxlength="240" class="adm-input" /></div>
         </div>
-        <button type="button" id="e-probe-btn" class="adm-btn shrink-0"><Icons name="refresh" size={13} /><span>Probe</span></button>
       </div>
-      <p id="e-url-help" class={helpCls}>Use an https:// direct manifest JSON link.</p>
-    </div>
 
-    <div id="e-config-wrap" hidden class="space-y-3">
-      <div class="flex flex-col gap-2 sm:flex-row sm:items-end">
-        <div class="flex-1"><label for="e-configure" class={labelCls}>Configuration URL *</label><input id="e-configure" type="url" class="adm-input font-mono" placeholder="https://config.example.com" /></div>
-        <button type="button" id="e-probe-cfg-btn" class="adm-btn shrink-0"><Icons name="refresh" size={13} /><span>Probe</span></button>
+      <div class="border-b border-[var(--adm-hairline)] py-4">
+        <p class={legendCls}>Setup &amp; links</p>
+        <div class="mb-3">
+          <ToggleRow id="e-req-config" label="Configuration required" hint="Users visit a setup page first to create their link." />
+          <ToggleRow id="e-oss" label="Open source" hint="Links the public source repo and license." />
+        </div>
+
+        <div id="e-manifest-wrap" class="space-y-1">
+          <div class="flex items-end gap-2">
+            <div class="min-w-0 flex-1">
+              <label for="e-manifest" class={labelCls}>Manifest URL *</label>
+              <input id="e-manifest" type="url" class="adm-input font-mono" placeholder="https://example.com/manifest.json" />
+            </div>
+            <button type="button" id="e-probe-btn" class="adm-btn h-[42px] shrink-0 md:h-[38px]"><Icons name="refresh" size={14} /><span>Probe</span></button>
+          </div>
+          <p class={helpCls}>Direct https:// manifest JSON link.</p>
+        </div>
+
+        <div id="e-config-wrap" hidden class="space-y-3">
+          <div class="flex items-end gap-2">
+            <div class="min-w-0 flex-1">
+              <label for="e-configure" class={labelCls}>Configuration URL *</label>
+              <input id="e-configure" type="url" class="adm-input font-mono" placeholder="https://config.example.com" />
+            </div>
+            <button type="button" id="e-probe-cfg-btn" class="adm-btn h-[42px] shrink-0 md:h-[38px]"><Icons name="refresh" size={14} /><span>Probe</span></button>
+          </div>
+          <p class={helpCls}>Setup page (https://) where users generate their link.</p>
+          <div><label for="e-config-note" class={labelCls}>Config note</label><input id="e-config-note" class="adm-input" placeholder="Generates personal manifest on site" /></div>
+        </div>
+
+        <p id="e-probe-status" role="status" class="mt-2 font-mono text-[11.5px] text-[var(--adm-muted)] empty:hidden"></p>
+
+        <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div><label for="e-icon" class={labelCls}>Icon URL</label><input id="e-icon" type="url" class="adm-input font-mono" /></div>
+          <div><label for="e-website" class={labelCls}>Website URL</label><input id="e-website" type="url" class="adm-input font-mono" /></div>
+          <div><label for="e-repo" class={labelCls}>Repository URL</label><input id="e-repo" type="url" class="adm-input font-mono" /></div>
+          <div><label for="e-license" class={labelCls}>License</label><input id="e-license" class="adm-input" placeholder="MIT" /></div>
+        </div>
       </div>
-      <p class={helpCls}>Use an https:// setup page where users configure their own link.</p>
-      <div><label for="e-config-note" class={labelCls}>Config Note</label><input id="e-config-note" class="adm-input" placeholder="Generates personal manifest on site" /></div>
+
+      <div class="border-b border-[var(--adm-hairline)] py-4">
+        <p class={legendCls}>Languages</p>
+        <LanguageField name="e-lang" inputId="e-lang-custom" variant="admin" />
+      </div>
+
+      <div class="space-y-3 py-4">
+        <p class={legendCls}>Options &amp; notes</p>
+        <div>
+          <label for="e-visibility" class={labelCls}>Visibility</label>
+          <select id="e-visibility" class="adm-input">
+            <option value="live">Live</option>
+            <option value="paused">Paused</option>
+            <option value="held">Held</option>
+          </select>
+        </div>
+        <div>
+          <label for="e-admin-note" class={labelCls}>Internal note (private)</label>
+          <textarea id="e-admin-note" rows="2" class="adm-input"></textarea>
+        </div>
+        <div id="e-error" role="alert" hidden class="border-l-2 border-[var(--adm-off)] pl-3 text-[12.5px] font-medium text-[var(--adm-off)]"></div>
+      </div>
     </div>
 
-    <p id="e-probe-status" role="status" class="font-mono text-[11.5px] text-[var(--text-secondary)]"></p>
-
-    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-      <div><label for="e-icon" class={labelCls}>Icon URL</label><input id="e-icon" type="url" class="adm-input font-mono" /></div>
-      <div><label for="e-website" class={labelCls}>Website URL (add-on)</label><input id="e-website" type="url" class="adm-input font-mono" /></div>
-      <div><label for="e-repo" class={labelCls}>Repository URL</label><input id="e-repo" type="url" class="adm-input font-mono" /></div>
-      <div><label for="e-license" class={labelCls}>License</label><input id="e-license" class="adm-input" placeholder="MIT" /></div>
-      <div class="sm:col-span-2"><label for="e-visibility" class={labelCls}>Visibility</label><select id="e-visibility" class="adm-input"><option value="live">Live</option><option value="paused">Paused</option><option value="held">Held</option></select></div>
-    </div>
-
-    <LanguageField name="e-lang" inputId="e-lang-custom" variant="admin" />
-
-    <div><label for="e-admin-note" class={labelCls}>Internal Admin Note (never public)</label><textarea id="e-admin-note" rows="2" class="adm-input"></textarea></div>
-
-    <div id="e-error" role="alert" hidden class="rounded-lg border border-[var(--status-off)]/35 bg-[var(--adm-off-tint)] px-3 py-2 text-[12px] font-medium text-[var(--status-off)]"></div>
-
-    <div class="flex justify-end gap-2 border-t border-[var(--divider)] pt-3.5">
-      <button type="button" data-close-dialog="entry-modal" class="adm-btn">Cancel</button>
-      <button type="submit" id="e-save-btn" class="adm-btn adm-btn-primary">Save Entry</button>
+    <div class="flex shrink-0 items-center justify-end gap-2 border-t border-[var(--adm-hairline)] px-4 pb-[calc(12px+env(safe-area-inset-bottom))] pt-3 sm:px-5 sm:pb-3">
+      <button type="button" data-close-dialog="entry-modal" class="adm-btn h-10 sm:h-[34px]">Cancel</button>
+      <button type="submit" id="e-save-btn" class="adm-btn adm-btn-primary h-10 flex-1 sm:h-[34px] sm:flex-none">Save Entry</button>
     </div>
   </form>
 </dialog>
 
-<dialog id="hold-dialog" class="adm-modal adm-modal-sm" aria-labelledby="hold-title">
-  <form id="hold-form" class="space-y-4 p-5">
-    <div class="flex items-center justify-between"><h2 id="hold-title" class="text-[15.5px] font-semibold">Hold Entry</h2><button type="button" data-close-dialog="hold-dialog" class="adm-btn-icon" aria-label="Close"><Icons name="x" size={16} /></button></div>
-    <p class="text-[13px] text-[var(--text-secondary)]">Hides <strong id="hold-target" class="text-[var(--text-primary)]"></strong> from the public directory until released.</p>
-    <div><label for="hold-note" class={labelCls}>Internal note (optional)</label><textarea id="hold-note" rows="2" class="adm-input"></textarea></div>
-    <div class="flex justify-end gap-2"><button type="button" data-close-dialog="hold-dialog" class="adm-btn adm-btn-sm">Cancel</button><button type="submit" class="adm-btn adm-btn-sm adm-btn-primary">Place on Hold</button></div>
+<dialog id="hold-dialog" closedby="any" class="adm-sheet adm-sheet-sm" aria-labelledby="hold-title">
+  <form id="hold-form" class="space-y-4 p-5 pb-[calc(20px+env(safe-area-inset-bottom))] sm:pb-5">
+    <div class="flex items-center justify-between">
+      <h2 id="hold-title" class="text-[15.5px] font-semibold">Hold Entry</h2>
+      <button type="button" data-close-dialog="hold-dialog" class="adm-btn-icon -mr-2" aria-label="Close"><Icons name="x" size={16} /></button>
+    </div>
+    <p class="text-[13px] text-[var(--adm-muted)]">Hides <strong id="hold-target" class="text-[var(--adm-text)]"></strong> from the public directory until released.</p>
+    <div>
+      <label for="hold-note" class={labelCls}>Internal note (optional)</label>
+      <textarea id="hold-note" rows="2" class="adm-input"></textarea>
+    </div>
+    <div class="flex justify-end gap-2">
+      <button type="button" data-close-dialog="hold-dialog" class="adm-btn h-10 sm:h-[34px]">Cancel</button>
+      <button type="submit" class="adm-btn adm-btn-primary h-10 sm:h-[34px]">Place on Hold</button>
+    </div>
   </form>
 </dialog>
 
-<dialog id="delete-dialog" class="adm-modal adm-modal-sm" aria-labelledby="delete-title">
-  <form id="delete-form" class="space-y-4 p-5">
-    <div class="flex items-center justify-between"><h2 id="delete-title" class="text-[15.5px] font-semibold">Remove Entry</h2><button type="button" data-close-dialog="delete-dialog" class="adm-btn-icon" aria-label="Close"><Icons name="x" size={16} /></button></div>
-    <p class="text-[13px] text-[var(--text-secondary)]">Permanently delete <strong id="delete-target" class="text-[var(--text-primary)]"></strong>? This is recorded in the audit log.</p>
-    <div class="flex justify-end gap-2"><button type="button" data-close-dialog="delete-dialog" autofocus class="adm-btn adm-btn-sm">Cancel</button><button type="submit" class="adm-btn adm-btn-sm adm-btn-danger">Delete</button></div>
+<dialog id="delete-dialog" closedby="any" class="adm-sheet adm-sheet-sm" aria-labelledby="delete-title">
+  <form id="delete-form" class="space-y-4 p-5 pb-[calc(20px+env(safe-area-inset-bottom))] sm:pb-5">
+    <div class="flex items-center justify-between">
+      <h2 id="delete-title" class="text-[15.5px] font-semibold">Delete Entry</h2>
+      <button type="button" data-close-dialog="delete-dialog" class="adm-btn-icon -mr-2" aria-label="Close"><Icons name="x" size={16} /></button>
+    </div>
+    <p class="text-[13px] text-[var(--adm-muted)]">Permanently delete <strong id="delete-target" class="text-[var(--adm-text)]"></strong>? Recorded in the audit log.</p>
+    <div class="flex justify-end gap-2">
+      <button type="button" data-close-dialog="delete-dialog" autofocus class="adm-btn h-10 sm:h-[34px]">Cancel</button>
+      <button type="submit" class="adm-btn adm-btn-danger h-10 sm:h-[34px]">Delete</button>
+    </div>
   </form>
 </dialog>

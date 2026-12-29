@@ -1,23 +1,24 @@
+import { initEntryForm } from './admin-entry-form';
 import { initAdminReorder } from './admin-reorder';
-import { initLangInput } from './lang-input';
 
-export function initEntriesUi(
-  apiPost: (action: string, body: Record<string, unknown>) => Promise<{ ok: boolean; status: number; data: any }>,
-  toast: (msg: string, isErr?: boolean) => void,
-): void {
-  const body = document.getElementById('admin-entries-body');
-  if (!body) return;
+type ApiPost = (action: string, body: Record<string, unknown>) => Promise<{ ok: boolean; status: number; data: any }>;
+
+export function initEntriesUi(apiPost: ApiPost, toast: (msg: string, isErr?: boolean) => void): void {
+  const list = document.getElementById('admin-entries-body');
+  if (!list) return;
 
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
   const filterBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-entry-filter]')];
   const searchEl = $('admin-entry-search') as HTMLInputElement;
-  const reorder = initAdminReorder(body, apiPost, toast);
+  const reorder = initAdminReorder(list, apiPost, toast);
+  const { openModal } = initEntryForm(apiPost);
+  const canEdit = list.dataset.dbReady === 'true';
   let activeFilter = 'all';
 
   const applyFilter = () => {
     const q = searchEl.value.trim().toLowerCase();
     const isFiltered = activeFilter !== 'all' || q.length > 0;
-    for (const r of body.querySelectorAll<HTMLTableRowElement>('[data-row-entry]')) {
+    for (const r of list.querySelectorAll<HTMLElement>('[data-row-entry]')) {
       const vis = r.dataset.visibility ?? '';
       const st = r.dataset.status ?? '';
       const matchTab = activeFilter === 'all' || activeFilter === vis || (activeFilter === 'offline' && st === 'offline');
@@ -30,158 +31,132 @@ export function initEntriesUi(
   filterBtns.forEach((b) => { b.onclick = () => { activeFilter = b.dataset.entryFilter ?? 'all'; applyFilter(); }; });
   searchEl.oninput = applyFilter;
   document.addEventListener('keydown', (e) => {
-    if (e.key === '/' && !(e.metaKey || e.ctrlKey || e.altKey) && !/INPUT|TEXTAREA|SELECT/.test((e.target as Element).tagName)) { e.preventDefault(); searchEl.focus(); }
-    else if (e.key === 'Escape' && document.activeElement === searchEl) { searchEl.value ? (searchEl.value = '', applyFilter()) : searchEl.blur(); }
+    if (e.key === '/' && !(e.metaKey || e.ctrlKey || e.altKey) && !/INPUT|TEXTAREA|SELECT/.test((e.target as Element).tagName)) {
+      e.preventDefault();
+      searchEl.focus();
+    } else if (e.key === 'Escape' && document.activeElement === searchEl) {
+      if (searchEl.value) { searchEl.value = ''; applyFilter(); } else searchEl.blur();
+    }
   });
-
-  const modal = $<HTMLDialogElement>('entry-modal');
-  const form = $<HTMLFormElement>('entry-form');
-  const langInput = initLangInput(form.querySelector<HTMLElement>('[data-lang-widget="e-lang"]'));
-  const val = (id: string) => ($<HTMLInputElement>(id)).value.trim();
-  const setVal = (id: string, v: string) => { ($<HTMLInputElement>(id)).value = v; };
-  const probeStatus = $('e-probe-status');
-  const errBox = $('e-error');
-  let probedScrapers: Array<{ name: string; icon?: string }> = [];
-  let probedAddon: { addonId?: string; version?: string; types?: string[]; resources?: string[] } = {};
-  const syncReqCfg = () => {
-    const cfg = $<HTMLInputElement>('e-req-config').checked;
-    $('e-manifest-wrap').hidden = cfg;
-    $('e-config-wrap').hidden = !cfg;
-  };
-  $<HTMLInputElement>('e-req-config').onchange = syncReqCfg;
-
-  const openModal = (entry?: Record<string, any>) => {
-    form.reset(); errBox.hidden = true; probeStatus.textContent = '';
-    probedScrapers = Array.isArray(entry?.scrapers) ? entry.scrapers : [];
-    probedAddon = { addonId: entry?.addonId, version: entry?.version, types: entry?.types, resources: entry?.resources };
-    $('entry-modal-title').textContent = entry ? `Edit ${entry.name}` : 'Add Entry';
-    setVal('e-slug', entry?.slug ?? '');
-    ($<HTMLInputElement>('e-slug')).readOnly = Boolean(entry);
-    setVal('e-kind', entry?.kind ?? 'plugin');
-    setVal('e-name', entry?.name ?? '');
-    setVal('e-author', entry?.author ?? '');
-    setVal('e-desc', entry?.description ?? '');
-    $<HTMLInputElement>('e-req-config').checked = Boolean(entry?.requiresConfig);
-    $<HTMLInputElement>('e-oss').checked = Boolean(entry?.openSource);
-    setVal('e-manifest', entry?.manifestUrl ?? '');
-    setVal('e-configure', entry?.configureUrl ?? '');
-    setVal('e-config-note', entry?.configNote ?? '');
-    setVal('e-icon', entry?.iconUrl ?? '');
-    setVal('e-website', entry?.websiteUrl ?? '');
-    setVal('e-repo', entry?.repoUrl ?? '');
-    setVal('e-license', entry?.license ?? '');
-    setVal('e-visibility', entry?.visibility ?? 'live');
-    setVal('e-admin-note', entry?.adminNote ?? '');
-    langInput.setValues(Array.isArray(entry?.languages) ? entry.languages : ['multi']);
-    syncReqCfg();
-    modal.showModal();
-  };
 
   $('add-entry-btn').onclick = () => openModal();
 
-  const runProbe = async (btnId: string, urlId: string, reqCfg: boolean) => {
-    const url = val(urlId);
-    if (!url) { probeStatus.textContent = `Enter a ${reqCfg ? 'configuration' : 'manifest'} URL first.`; return; }
-    const probeBtn = $<HTMLButtonElement>(btnId);
-    probeBtn.disabled = true; probeBtn.classList.add('is-loading');
-    probeStatus.textContent = reqCfg ? 'Checking setup page...' : 'Probing manifest...';
-    const res = await apiPost('probe', { kind: val('e-kind'), url, requiresConfig: reqCfg });
-    probeBtn.disabled = false; probeBtn.classList.remove('is-loading');
-    if (reqCfg) {
-      probeStatus.textContent = res.ok ? 'Reachable · setup page responded.' : `Probe failed: ${res.data?.result?.error ?? res.data?.error ?? 'Unreachable'}`;
-      return;
-    }
-    if (!res.ok || !res.data?.result?.parsed) {
-      probeStatus.textContent = `Probe failed: ${res.data?.result?.error ?? res.data?.error ?? 'Unreachable'}`;
-      return;
-    }
-    const p = res.data.result.parsed;
-    if (p.name && !val('e-name')) setVal('e-name', p.name);
-    if (p.description && !val('e-desc')) setVal('e-desc', p.description);
-    if (Array.isArray(p.scrapers)) {
-      probedScrapers = p.scrapers;
-      probeStatus.textContent = `Reachable · ${p.scrapers.length} scrapers`;
-    } else {
-      probedAddon = { addonId: p.addonId, version: p.version, types: p.types, resources: p.resources };
-      probeStatus.textContent = `Reachable · ${p.addonId} v${p.version}`;
-    }
-  };
-
-  $('e-probe-btn').onclick = () => void runProbe('e-probe-btn', 'e-manifest', false);
-  $('e-probe-cfg-btn').onclick = () => void runProbe('e-probe-cfg-btn', 'e-configure', true);
-
-  form.onsubmit = async (ev) => {
-    ev.preventDefault(); errBox.hidden = true;
-    const languages = langInput.getValues();
-    if (!languages.length) { errBox.textContent = 'Select or add at least one language.'; errBox.hidden = false; return; }
-    const reqCfg = $<HTMLInputElement>('e-req-config').checked;
-    const payload = {
-      slug: val('e-slug'), kind: val('e-kind'), name: val('e-name'), author: val('e-author'),
-      description: val('e-desc'), languages, requiresConfig: reqCfg,
-      manifestUrl: reqCfg ? '' : val('e-manifest'), configureUrl: reqCfg ? val('e-configure') : '',
-      configNote: reqCfg ? val('e-config-note') : '', openSource: $<HTMLInputElement>('e-oss').checked,
-      repoUrl: val('e-repo'), license: val('e-license'), websiteUrl: val('e-website'), iconUrl: val('e-icon'),
-      visibility: val('e-visibility'), adminNote: val('e-admin-note'),
-      scrapers: probedScrapers, ...probedAddon,
-    };
-    const btn = $<HTMLButtonElement>('e-save-btn');
-    btn.disabled = true; btn.classList.add('is-loading');
-    const res = await apiPost('entry', payload);
-    if (!res.ok) {
-      btn.disabled = false; btn.classList.remove('is-loading');
-      errBox.textContent = res.data?.error ?? 'Save failed.'; errBox.hidden = false;
-      return;
-    }
-    modal.close(); location.reload();
-  };
-
   const holdDialog = $<HTMLDialogElement>('hold-dialog');
   const delDialog = $<HTMLDialogElement>('delete-dialog');
+  const sheet = document.getElementById('entry-action-sheet') as HTMLDialogElement | null;
   let activeSlug = '';
+  let activeRow: HTMLElement | null = null;
+  let activeEntry: Record<string, any> | null = null;
 
-  body.onclick = async (ev) => {
-    const t = (ev.target as Element).closest<HTMLButtonElement>('button');
-    if (!t || t.hasAttribute('data-drag-handle') || t.hasAttribute('data-move-dir')) return;
-    if (t.dataset.editEntry) { openModal(JSON.parse(t.dataset.editEntry)); return; }
-    if (t.dataset.visSlug && t.dataset.visNext) {
-      t.disabled = true; t.classList.add('is-loading');
-      const res = await apiPost('visibility', { slug: t.dataset.visSlug, visibility: t.dataset.visNext });
-      if (res.ok) location.reload(); else { t.disabled = false; t.classList.remove('is-loading'); toast(res.data?.error ?? 'Update failed.', true); }
-      return;
-    }
-    if (t.dataset.holdSlug) {
-      activeSlug = t.dataset.holdSlug;
-      $('hold-target').textContent = t.dataset.holdName ?? activeSlug;
-      setVal('hold-note', '');
-      holdDialog.showModal();
-      return;
-    }
-    if (t.dataset.delSlug) {
-      activeSlug = t.dataset.delSlug;
-      $('delete-target').textContent = t.dataset.delName ?? activeSlug;
-      delDialog.showModal();
-      return;
-    }
-    if (t.hasAttribute('data-row-probe')) {
-      const url = t.dataset.url ?? '';
-      if (!url) { toast('Missing endpoint URL.', true); return; }
-      t.disabled = true; t.classList.add('is-loading');
-      const res = await apiPost('probe', { kind: t.dataset.kind, url, requiresConfig: t.dataset.cfg === 'true' });
-      t.disabled = false; t.classList.remove('is-loading');
-      const parsed = res.data?.result?.parsed;
-      toast(res.ok ? (Array.isArray(parsed?.scrapers) ? `OK · ${parsed.scrapers.length} scrapers` : parsed?.addonId ? `OK · ${parsed.addonId} v${parsed.version}` : 'Endpoint reachable') : `Failed: ${res.data?.result?.error ?? res.data?.error ?? 'Unreachable'}`, !res.ok);
-    }
+  const probeRow = async (row: HTMLElement, btn?: HTMLButtonElement) => {
+    const url = row.dataset.probeUrl ?? '';
+    if (!url) { toast('Missing endpoint URL.', true); return; }
+    if (btn) { btn.disabled = true; btn.classList.add('is-loading'); }
+    const res = await apiPost('probe', { kind: row.dataset.kind, url, requiresConfig: row.dataset.cfg === 'true' });
+    if (btn) { btn.disabled = false; btn.classList.remove('is-loading'); }
+    const parsed = res.data?.result?.parsed;
+    toast(res.ok ? (Array.isArray(parsed?.scrapers) ? `OK · ${parsed.scrapers.length} scrapers` : parsed?.addonId ? `OK · ${parsed.addonId} v${parsed.version}` : 'Endpoint reachable') : `Failed: ${res.data?.result?.error ?? res.data?.error ?? 'Unreachable'}`, !res.ok);
   };
 
-  const handleFormAction = async (formId: string, action: string, bodyFn: () => Record<string, unknown>, dlg: HTMLDialogElement) => {
+  const toggleVis = async (slug: string, next: string, btn?: HTMLButtonElement) => {
+    if (btn) { btn.disabled = true; btn.classList.add('is-loading'); }
+    const res = await apiPost('visibility', { slug, visibility: next });
+    if (res.ok) location.reload();
+    else { if (btn) { btn.disabled = false; btn.classList.remove('is-loading'); } toast(res.data?.error ?? 'Update failed.', true); }
+  };
+
+  const openHold = (slug: string, name: string) => {
+    activeSlug = slug;
+    $('hold-target').textContent = name;
+    ($<HTMLTextAreaElement>('hold-note')).value = '';
+    holdDialog.showModal();
+  };
+
+  const openDelete = (slug: string, name: string) => {
+    activeSlug = slug;
+    $('delete-target').textContent = name;
+    delDialog.showModal();
+  };
+
+  const openActionSheet = (row: HTMLElement) => {
+    if (!sheet) return;
+    activeRow = row;
+    activeEntry = row.dataset.entryJson ? JSON.parse(row.dataset.entryJson) : null;
+    const vis = row.dataset.visibility ?? 'live';
+    const isFiltered = activeFilter !== 'all' || searchEl.value.trim().length > 0;
+    const { index, total } = reorder.getPosition(row);
+    const img = sheet.querySelector<HTMLImageElement>('[data-sheet-icon]');
+    const mono = sheet.querySelector<HTMLElement>('[data-sheet-mono]');
+    const iconSrc = activeEntry?.iconUrl ?? '';
+    if (img && mono) {
+      if (iconSrc) { img.src = iconSrc; img.hidden = false; mono.hidden = true; }
+      else { img.hidden = true; mono.textContent = row.dataset.initials ?? '?'; mono.hidden = false; }
+    }
+    $('sheet-entry-name').textContent = row.dataset.entryName ?? '';
+    $('sheet-entry-meta').textContent = row.dataset.sheetMeta ?? '';
+    const visBtn = sheet.querySelector<HTMLButtonElement>('[data-sheet-action="vis"]');
+    if (visBtn) {
+      visBtn.textContent = vis === 'live' ? 'Pause Listing' : 'Resume Listing';
+      visBtn.disabled = !canEdit;
+    }
+    const holdBtn = sheet.querySelector<HTMLButtonElement>('[data-sheet-action="hold"]');
+    if (holdBtn) {
+      holdBtn.textContent = vis === 'held' ? 'Release Hold' : 'Hold Listing';
+      holdBtn.disabled = !canEdit;
+    }
+    sheet.querySelector<HTMLButtonElement>('[data-sheet-action="edit"]')!.disabled = !canEdit;
+    sheet.querySelector<HTMLButtonElement>('[data-sheet-action="delete"]')!.disabled = !canEdit;
+    sheet.querySelector<HTMLButtonElement>('[data-sheet-action="up"]')!.disabled = !canEdit || isFiltered || index <= 0;
+    sheet.querySelector<HTMLButtonElement>('[data-sheet-action="down"]')!.disabled = !canEdit || isFiltered || index >= total - 1;
+    sheet.showModal();
+  };
+
+  sheet?.addEventListener('click', (ev) => {
+    const btn = (ev.target as Element).closest<HTMLButtonElement>('[data-sheet-action]');
+    if (!btn || !activeRow) return;
+    const action = btn.dataset.sheetAction;
+    const row = activeRow;
+    const entry = activeEntry;
+    const slug = row.dataset.slug ?? '';
+    const name = row.dataset.entryName ?? slug;
+    sheet.close();
+    if (action === 'edit' && entry) openModal(entry);
+    else if (action === 'probe') void probeRow(row);
+    else if (action === 'vis') void toggleVis(slug, row.dataset.visibility === 'live' ? 'paused' : 'live');
+    else if (action === 'hold') { if (row.dataset.visibility === 'held') void toggleVis(slug, 'live'); else openHold(slug, name); }
+    else if (action === 'up') reorder.moveRow(row, true);
+    else if (action === 'down') reorder.moveRow(row, false);
+    else if (action === 'delete') openDelete(slug, name);
+  });
+
+  list.onclick = (ev) => {
+    const target = ev.target as Element;
+    const row = target.closest<HTMLElement>('[data-row-entry]');
+    if (!row) return;
+    const btn = target.closest<HTMLButtonElement>('button');
+    if (btn) {
+      if (btn.hasAttribute('data-drag-handle')) return;
+      if (btn.hasAttribute('data-row-menu')) { openActionSheet(row); return; }
+      if (btn.dataset.rowAction === 'edit' && row.dataset.entryJson) openModal(JSON.parse(row.dataset.entryJson));
+      else if (btn.dataset.rowAction === 'probe') void probeRow(row, btn);
+      else if (btn.dataset.rowAction === 'vis') void toggleVis(row.dataset.slug ?? '', row.dataset.visibility === 'live' ? 'paused' : 'live', btn);
+      else if (btn.dataset.rowAction === 'hold') { if (row.dataset.visibility === 'held') void toggleVis(row.dataset.slug ?? '', 'live', btn); else openHold(row.dataset.slug ?? '', row.dataset.entryName ?? ''); }
+      else if (btn.dataset.rowAction === 'delete') openDelete(row.dataset.slug ?? '', row.dataset.entryName ?? '');
+      return;
+    }
+    if (canEdit && row.dataset.entryJson) openModal(JSON.parse(row.dataset.entryJson));
+  };
+
+  const bindDialogForm = (formId: string, action: string, bodyFn: () => Record<string, unknown>, dlg: HTMLDialogElement) => {
     $<HTMLFormElement>(formId).onsubmit = async (ev) => {
       ev.preventDefault();
       const btn = (ev.currentTarget as HTMLFormElement).querySelector<HTMLButtonElement>('button[type="submit"]');
       if (btn) { btn.disabled = true; btn.classList.add('is-loading'); }
       const res = await apiPost(action, bodyFn());
-      if (res.ok) { dlg.close(); location.reload(); } else { if (btn) { btn.disabled = false; btn.classList.remove('is-loading'); } toast(res.data?.error ?? 'Failed.', true); }
+      if (res.ok) { dlg.close(); location.reload(); }
+      else { if (btn) { btn.disabled = false; btn.classList.remove('is-loading'); } toast(res.data?.error ?? 'Failed.', true); }
     };
   };
-  void handleFormAction('hold-form', 'visibility', () => ({ slug: activeSlug, visibility: 'held', adminNote: val('hold-note') }), holdDialog);
-  void handleFormAction('delete-form', 'delete-entry', () => ({ slug: activeSlug }), delDialog);
+  bindDialogForm('hold-form', 'visibility', () => ({ slug: activeSlug, visibility: 'held', adminNote: ($<HTMLTextAreaElement>('hold-note')).value.trim() }), holdDialog);
+  bindDialogForm('delete-form', 'delete-entry', () => ({ slug: activeSlug }), delDialog);
 }

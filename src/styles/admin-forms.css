@@ -1,0 +1,172 @@
+@layer components {
+  .adm-btn {
+    position: relative;
+    display: inline-flex;
+    height: 34px;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 0 12px;
+    border: 1px solid var(--adm-border);
+    border-radius: 8px;
+    color: var(--adm-text);
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .adm-btn::after {
+    content: "";
+    position: absolute;
+    inset: -3px;
+  }
+  .adm-btn:hover:not(:disabled) {
+    background: var(--adm-row-hover);
+    border-color: var(--adm-border-strong);
+  }
+  .adm-btn:disabled,
+  .adm-btn-icon:disabled,
+  .adm-action-item:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  .adm-btn-primary {
+    background: var(--adm-cta-bg);
+    color: var(--adm-cta-fg);
+    border-color: transparent;
+  }
+  .adm-btn-primary:hover:not(:disabled) {
+    background: var(--adm-cta-bg);
+    border-color: transparent;
+    opacity: 0.9;
+  }
+  .adm-btn-danger {
+    color: var(--adm-off);
+    border-color: light-dark(rgba(220, 38, 38, 0.25), rgba(239, 68, 68, 0.28));
+  }
+  .adm-btn-danger:hover:not(:disabled) {
+    background: var(--adm-off-tint);
+  }
+  .adm-btn-sm {
+    height: 30px;
+    padding: 0 10px;
+    font-size: 12px;
+  }
+  .adm-btn-icon {
+    display: inline-flex;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    color: var(--adm-muted);
+    cursor: pointer;
+  }
+  .adm-btn-icon:hover:not(:disabled) {
+    background: var(--adm-row-hover);
+    color: var(--adm-text);
+  }
+  .adm-btn-icon-danger:hover:not(:disabled) {
+    background: var(--adm-off-tint);
+    color: var(--adm-off);
+  }
+  .adm-input {
+    width: 100%;
+    min-height: 42px;
+    padding: 8px 12px;
+    border: 1px solid var(--adm-border);
+    border-radius: 8px;
+    background: var(--adm-surface);
+    color: var(--adm-text);
+    font-size: 16px;
+  }
+  dialog.adm-sheet {
+    position: fixed;
+    inset: auto 0 0 0;
+    width: 100%;
+    max-width: none;
+    max-height: 92dvh;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-top: 1px solid var(--adm-border-strong);
+    border-radius: 16px 16px 0 0;
+    background: var(--adm-surface);
+    color: var(--adm-text);
+    box-shadow: 0 -16px 48px rgba(0, 0, 0, 0.38);
+    overflow: hidden;
+    transition: transform 240ms var(--adm-ease), opacity 180ms ease, display 220ms allow-discrete, overlay 220ms allow-discrete;
+  }
+  dialog.adm-sheet:modal {
+    overscroll-behavior: contain;
+  }
+  dialog.adm-sheet::backdrop {
+    background: var(--adm-backdrop);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+  }
+  .adm-sheet-body {
+    max-height: calc(92dvh - 130px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .adm-action-item {
+    display: flex;
+    min-height: 48px;
+    width: 100%;
+    align-items: center;
+    gap: 12px;
+    padding: 0 4px;
+    border-bottom: 1px solid var(--adm-hairline);
+    color: var(--adm-text);
+    font-size: 14.5px;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+  }
+  .adm-action-item:hover:not(:disabled) {
+    background: var(--adm-row-hover);
+  }
+}
+
+@starting-style {
+  dialog.adm-sheet[open] {
+    transform: translateY(100%);
+    opacity: 0.6;
+  }
+  dialog.adm-sheet[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+@media (min-width: 640px) {
+  dialog.adm-sheet {
+    inset: 0;
+    margin: auto;
+    width: min(calc(100vw - 32px), 560px);
+    max-height: min(calc(100dvh - 48px), 760px);
+    border: 1px solid var(--adm-border-strong);
+    border-radius: 12px;
+  }
+  dialog.adm-sheet-sm {
+    width: min(calc(100vw - 32px), 400px);
+  }
+  .adm-sheet-body {
+    max-height: calc(min(100dvh - 48px, 760px) - 122px);
+  }
+}
+
+@media (min-width: 768px) {
+  .adm-input {
+    min-height: 38px;
+    font-size: 13.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.adm-sheet,
+  dialog.adm-sheet::backdrop {
+    transition: none;
+  }
+}

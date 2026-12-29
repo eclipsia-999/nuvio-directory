@@ -1,0 +1,29 @@
+:root {
+  --adm-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --adm-bg: var(--bg-canvas);
+  --adm-surface: var(--bg-surface);
+  --adm-sunken: var(--bg-sunken);
+  --adm-elevated: var(--bg-elevated);
+  --adm-hairline: var(--divider);
+  --adm-border: var(--border-subtle);
+  --adm-border-strong: var(--border-strong);
+  --adm-text: var(--text-primary);
+  --adm-muted: var(--text-secondary);
+  --adm-subtle: var(--text-tertiary);
+  --adm-cta-bg: var(--cta-bg);
+  --adm-cta-fg: var(--cta-text);
+  --adm-ok: var(--status-ok);
+  --adm-warn: var(--status-warn);
+  --adm-off: var(--status-off);
+  --adm-off-tint: light-dark(rgba(220, 38, 38, 0.09), rgba(239, 68, 68, 0.14));
+  --adm-warn-tint: light-dark(rgba(202, 138, 4, 0.1), rgba(234, 179, 8, 0.14));
+  --adm-row-hover: light-dark(rgba(0, 0, 0, 0.028), rgba(255, 255, 255, 0.035));
+  --adm-row-active: light-dark(rgba(0, 0, 0, 0.048), rgba(255, 255, 255, 0.06));
+  --adm-bar-fill: light-dark(#27272a, #e4e4e7);
+  --adm-bar-track: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.1));
+  --adm-backdrop: light-dark(rgba(0, 0, 0, 0.42), rgba(0, 0, 0, 0.62));
+  --adm-topbar-bg: light-dark(rgba(244, 244, 245, 0.86), rgba(16, 16, 16, 0.86));
+  --adm-space-page: 16px;
+  --adm-topbar-h: 52px;
+  --adm-sidebar-w: 232px;
+}

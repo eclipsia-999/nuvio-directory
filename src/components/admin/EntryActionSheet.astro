@@ -1,0 +1,29 @@
+---
+import Icons from '../Icons.astro';
+---
+
+<dialog id="entry-action-sheet" closedby="any" class="adm-sheet adm-sheet-sm" aria-labelledby="sheet-entry-name">
+  <div class="mx-auto mt-2 h-1 w-9 rounded-full bg-[var(--adm-border-strong)] sm:hidden" aria-hidden="true"></div>
+  <div class="flex items-center gap-3 border-b border-[var(--adm-hairline)] px-4 py-3">
+    <img data-sheet-icon alt="" width="36" height="36" hidden referrerpolicy="no-referrer" class="h-9 w-9 shrink-0 rounded-[9px] bg-[var(--adm-elevated)] object-cover" />
+    <span data-sheet-mono aria-hidden="true" class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[9px] bg-[var(--adm-elevated)] font-mono text-[11px] font-semibold text-[var(--adm-muted)]">?</span>
+    <div class="min-w-0 flex-1">
+      <h2 id="sheet-entry-name" class="truncate text-[14.5px] font-semibold text-[var(--adm-text)]">Entry</h2>
+      <p id="sheet-entry-meta" class="truncate text-[12px] tabular-nums text-[var(--adm-muted)]"></p>
+    </div>
+    <button type="button" data-close-dialog="entry-action-sheet" aria-label="Close" class="adm-btn-icon -mr-2">
+      <Icons name="x" size={18} />
+    </button>
+  </div>
+
+  <div class="flex flex-col px-4 pb-[calc(12px+env(safe-area-inset-bottom))]">
+    <button type="button" data-sheet-action="edit" class="adm-action-item"><Icons name="edit" size={16} class="text-[var(--adm-muted)]" /><span>Edit Entry</span></button>
+    <button type="button" data-sheet-action="probe" class="adm-action-item"><Icons name="refresh" size={16} class="text-[var(--adm-muted)]" /><span>Sync Manifest</span></button>
+    <button type="button" data-sheet-action="vis" class="adm-action-item">Pause Listing</button>
+    <button type="button" data-sheet-action="hold" class="adm-action-item">Hold Listing</button>
+    <button type="button" data-sheet-action="up" class="adm-action-item"><Icons name="arrow-up" size={16} class="text-[var(--adm-muted)]" /><span>Move Up</span></button>
+    <button type="button" data-sheet-action="down" class="adm-action-item"><Icons name="arrow-down" size={16} class="text-[var(--adm-muted)]" /><span>Move Down</span></button>
+    <button type="button" data-sheet-action="delete" class="adm-action-item border-b-0 text-[var(--adm-off)]"><Icons name="trash" size={16} /><span>Delete Entry</span></button>
+    <button type="button" data-close-dialog="entry-action-sheet" class="adm-action-item mt-1 justify-center border-b-0 border-t border-[var(--adm-hairline)] text-[var(--adm-muted)]">Cancel</button>
+  </div>
+</dialog>

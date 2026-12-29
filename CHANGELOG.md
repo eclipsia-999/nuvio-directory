@@ -4,6 +4,26 @@ All notable changes to the Nuvio Community Directory are documented in this file
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.3.0] - 2026-12-29
+
+### Changed
+- Redesigned the Admin Console mobile-first with a flat monochrome hairline aesthetic, removing nested card clutter, oversized buttons, and floating numeric counters across all views.
+- Replaced the overflowing mobile status pill bar on Entries with a scrollable underline tab bar and compact single-line rows (`~66px` tall) pairing a dedicated drag handle, icon, two-line summary, and a `[⋯]` trigger opening the native bottom action sheet.
+- Upgraded Overview and Analytics KPIs to a flat `2×2` hairline cross-hair grid (`4` columns on desktop) with `tabular-nums`, conditional attention links, and hairline-divided bar rows.
+- Converted the Add/Edit Entry modal and confirmation dialogs to native mobile bottom sheets (`max-height: 92dvh`, sticky header/footer, safe-area padding) upgrading to centered dialogs on desktop, with `16px` mobile inputs and flush `ToggleRow` switch rows.
+- Flattened Submissions, Announcements, System, and Login views onto single hairline-divided surfaces with grouped native-settings status and tool rows, thumb-friendly action spacing, and a slim `52px` frosted top bar.
+
+### Refactored
+- Replaced `src/styles/admin.css` and `src/styles/admin-reorder.css` with five modular mobile-first stylesheets (`admin-tokens.css`, `admin-shell.css`, `admin-list.css`, `admin-views.css`, `admin-forms.css`) with zero `!important` declarations.
+- Extracted shared admin primitives: `PageHeader.astro`, `ToggleRow.astro`, `EntryRow.astro`, `EntryActionSheet.astro`, and `SubmissionItem.astro`.
+- Split `src/lib/admin-actions.ts` into `src/lib/admin-entry-actions.ts` and `src/lib/admin-review-actions.ts`, updating `src/pages/[portal]/api/[action].ts` directly.
+- Split `src/scripts/admin-entries.ts` (extracted `admin-entry-form.ts`) and `src/scripts/admin-reorder.ts` (extracted `admin-reorder-dom.ts`), keeping all admin modules focused and well under the line ceiling.
+
+### Fixed
+- Eliminated mobile status tab clipping, orphan wrapped trash buttons, and unlabeled scraper counts on narrow viewports (`360px`–`430px`).
+- Added native `closedby="any"` light-dismiss with a Safari click-outside fallback across all admin `<dialog>` sheets and drawers.
+- Restored dynamic `aria-label` updates on the login token Show/Hide toggle and corrected the Sync All button reset label.
+
 ## [1.2.0] - 2026-12-29
 
 ### Added

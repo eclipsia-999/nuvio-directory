@@ -1,5 +1,6 @@
 ---
-import Icons from '../Icons.astro';
+import PageHeader from './PageHeader.astro';
+import ToggleRow from './ToggleRow.astro';
 import type { SiteSettings } from '../../lib/announcements';
 import type { AuditLogRow } from '../../lib/db';
 
@@ -15,98 +16,112 @@ interface Props {
 }
 
 const { portal, logs, dbReady, entryCount, siteUrl, settings, activeSessions, webhookConfigured } = Astro.props;
-const envChecks = [
-  ['DATABASE_URL', dbReady, dbReady ? 'Connected' : 'Fallback active'],
-  ['ADMIN_PATH', true, 'Validated secret route'],
-  ['ADMIN_TOKEN', true, 'HMAC session binding'],
-  ['SITE_URL', Boolean(siteUrl), siteUrl],
+const labelCls = 'mb-1 block text-[12.5px] font-medium text-[var(--adm-muted)]';
+const statusRows = [
+  ['Database', dbReady, dbReady ? 'Connected' : 'Fallback'],
+  ['Admin Auth', true, 'Configured'],
   ['Discord Webhook', webhookConfigured, webhookConfigured ? 'Configured' : 'Not set'],
+  ['Site URL', Boolean(siteUrl), siteUrl || 'Not set'],
 ] as const;
 ---
 
-<div class="space-y-6">
-  <header class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-    <div>
-      <h1 class="text-[22px] font-semibold tracking-[-0.025em] text-[var(--text-primary)]">System</h1>
-      <p class="mt-0.5 text-[13px] text-[var(--text-secondary)]">Site controls, manifest sync, backups, sessions, and audit history.</p>
-    </div>
-    <div class="flex flex-wrap gap-2">
-      {webhookConfigured && <button type="button" id="test-webhook-btn" disabled={!dbReady} class="adm-btn"><span>Test Webhook</span></button>}
-      <a href={`/${portal}/api/export/`} class="adm-btn"><Icons name="download" size={14} /><span>Export Backup</span></a>
-      <button type="button" id="sync-all-btn" disabled={!dbReady} class="adm-btn adm-btn-primary"><Icons name="refresh" size={14} /><span>Sync All Manifests</span></button>
-    </div>
-  </header>
+<div>
+  <PageHeader title="System" subtitle="Status, maintenance tools, site controls, and audit log." />
 
-  <div id="sync-result" role="status" aria-live="polite" hidden class="adm-card px-4 py-3 text-[13px] text-[var(--text-primary)]"></div>
+  <div id="sync-result" role="status" aria-live="polite" hidden class="adm-notice mb-4"></div>
 
-  <section class="grid grid-cols-2 gap-3.5 md:grid-cols-3 lg:grid-cols-5" aria-label="Environment health">
-    {envChecks.map(([label, ok, desc]) => (
-      <div class="adm-card p-4">
-        <div class="flex items-center justify-between gap-2">
-          <span class="font-mono text-[11.5px] font-medium text-[var(--text-primary)]">{label}</span>
-          <span class={`inline-block h-2 w-2 rounded-full ${ok ? 'bg-[var(--status-ok)]' : 'bg-[var(--status-warn)]'}`} aria-hidden="true"></span>
+  <section aria-label="Status">
+    <div class="adm-section-head"><h2 class="adm-section-title">Status</h2></div>
+    <ul class="m-0 list-none p-0">
+      {statusRows.map(([label, ok, value]) => (
+        <li class="adm-row">
+          <span class="text-[13.5px] font-medium text-[var(--adm-text)]">{label}</span>
+          <span class="flex min-w-0 items-center gap-2 text-[12.5px] text-[var(--adm-muted)]">
+            <span class={`adm-dot ${ok ? 'adm-dot-live' : 'adm-dot-warn'}`} aria-hidden="true"></span>
+            <span class="truncate">{value}</span>
+          </span>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="mt-7" aria-label="Tools">
+    <div class="adm-section-head"><h2 class="adm-section-title">Tools</h2></div>
+    <ul class="m-0 list-none p-0">
+      {webhookConfigured && (
+        <li class="adm-row">
+          <div class="min-w-0 pr-2">
+            <p class="text-[13.5px] font-medium text-[var(--adm-text)]">Test Webhook</p>
+            <p class="text-[12px] text-[var(--adm-subtle)]">Send a test ping to Discord.</p>
+          </div>
+          <button type="button" id="test-webhook-btn" disabled={!dbReady} class="adm-btn shrink-0">Test</button>
+        </li>
+      )}
+      <li class="adm-row">
+        <div class="min-w-0 pr-2">
+          <p class="text-[13.5px] font-medium text-[var(--adm-text)]">Sync All Manifests</p>
+          <p class="text-[12px] text-[var(--adm-subtle)]">Re-probe all {entryCount} catalog endpoints.</p>
         </div>
-        <p class="mt-1.5 truncate text-[12px] text-[var(--text-secondary)]">{desc}</p>
-      </div>
-    ))}
+        <button type="button" id="sync-all-btn" disabled={!dbReady} class="adm-btn adm-btn-primary shrink-0">Sync All</button>
+      </li>
+      <li class="adm-row">
+        <div class="min-w-0 pr-2">
+          <p class="text-[13.5px] font-medium text-[var(--adm-text)]">Export Backup</p>
+          <p class="text-[12px] text-[var(--adm-subtle)]">Download catalog entries as JSON.</p>
+        </div>
+        <a href={`/${portal}/api/export/`} class="adm-btn shrink-0">Export</a>
+      </li>
+    </ul>
   </section>
 
-  <section class="grid grid-cols-1 gap-4 lg:grid-cols-3" aria-label="Site controls and sessions">
-    <form id="settings-form" class="adm-card space-y-4 p-5 lg:col-span-2">
-      <div class="border-b border-[var(--divider)] pb-3">
-        <h2 class="text-[14px] font-semibold text-[var(--text-primary)]">Site Controls</h2>
+  <section class="mt-7" aria-label="Site controls">
+    <div class="adm-section-head"><h2 class="adm-section-title">Site controls</h2></div>
+    <form id="settings-form" class="mt-1 space-y-3.5 border-b border-[var(--adm-hairline)] pb-6">
+      <ToggleRow name="submissions_open" label="Open public submissions" hint="Allow new requests at /submit." checked={settings.submissions_open} />
+      <div class="grid grid-cols-1 gap-3 pt-1 sm:grid-cols-2">
+        <div><label for="s-discord" class={labelCls}>Discord URL</label><input id="s-discord" name="discord_url" type="url" value={settings.discord_url} required class="adm-input font-mono" /></div>
+        <div><label for="s-website" class={labelCls}>Website URL</label><input id="s-website" name="website_url" type="url" value={settings.website_url} required class="adm-input font-mono" /></div>
+        <div><label for="s-play" class={labelCls}>Play Store URL</label><input id="s-play" name="play_store_url" type="url" value={settings.play_store_url} required class="adm-input font-mono" /></div>
+        <div><label for="s-gh-mob" class={labelCls}>GitHub Mobile Releases</label><input id="s-gh-mob" name="github_releases_url" type="url" value={settings.github_releases_url} required class="adm-input font-mono" /></div>
+        <div class="sm:col-span-2"><label for="s-gh-tv" class={labelCls}>GitHub TV Releases</label><input id="s-gh-tv" name="github_tv_releases_url" type="url" value={settings.github_tv_releases_url} required class="adm-input font-mono" /></div>
       </div>
-      <label class="inline-flex cursor-pointer items-center gap-2.5 text-[13px] text-[var(--text-secondary)]">
-        <input name="submissions_open" type="checkbox" checked={settings.submissions_open} class="ui-switch" />
-        <span>Accept new public <code class="rounded bg-[var(--bg-elevated)] px-1.5 py-0.5 font-mono text-[11.5px]">/submit</code> entries</span>
-      </label>
-      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <label class="block space-y-1 text-[12px] font-medium text-[var(--text-secondary)]"><span>Discord URL</span><input name="discord_url" type="url" value={settings.discord_url} required class="adm-input font-mono" /></label>
-        <label class="block space-y-1 text-[12px] font-medium text-[var(--text-secondary)]"><span>Website URL</span><input name="website_url" type="url" value={settings.website_url} required class="adm-input font-mono" /></label>
-        <label class="block space-y-1 text-[12px] font-medium text-[var(--text-secondary)]"><span>Play Store URL</span><input name="play_store_url" type="url" value={settings.play_store_url} required class="adm-input font-mono" /></label>
-        <label class="block space-y-1 text-[12px] font-medium text-[var(--text-secondary)]"><span>GitHub Mobile Releases</span><input name="github_releases_url" type="url" value={settings.github_releases_url} required class="adm-input font-mono" /></label>
-        <label class="block space-y-1 text-[12px] font-medium text-[var(--text-secondary)] sm:col-span-2"><span>GitHub TV Releases</span><input name="github_tv_releases_url" type="url" value={settings.github_tv_releases_url} required class="adm-input font-mono" /></label>
+      <div class="flex justify-end pt-1">
+        <button type="submit" disabled={!dbReady} class="adm-btn adm-btn-primary">Save Settings</button>
       </div>
-      <div class="flex justify-end pt-1"><button type="submit" disabled={!dbReady} class="adm-btn adm-btn-primary">Save Settings</button></div>
     </form>
+  </section>
 
-    <div class="adm-card flex flex-col justify-between gap-5 p-5">
-      <div>
-        <h2 class="text-[14px] font-semibold text-[var(--text-primary)]">Active Sessions</h2>
-        <p class="mt-1.5 text-[12.5px] leading-relaxed text-[var(--text-secondary)]">Opaque SHA-256 session tokens bound to your current <code>ADMIN_TOKEN</code>. Rotating the token invalidates all sessions automatically.</p>
-        <p class="mt-4 font-mono text-3xl font-semibold tabular-nums text-[var(--text-primary)]">{activeSessions}</p>
+  <section class="mt-7" aria-label="Danger zone">
+    <div class="adm-section-head"><h2 class="adm-section-title text-[var(--adm-off)]">Danger zone</h2></div>
+    <div class="adm-row">
+      <div class="min-w-0 pr-2">
+        <p class="text-[13.5px] font-medium text-[var(--adm-text)]">Revoke All Sessions</p>
+        <p class="text-[12px] tabular-nums text-[var(--adm-subtle)]">{activeSessions} active {activeSessions === 1 ? 'session' : 'sessions'}. Signs out all devices.</p>
       </div>
-      <button type="button" id="revoke-sessions-btn" disabled={!dbReady} class="adm-btn adm-btn-danger w-full"><Icons name="lock" size={14} /><span>Revoke All Sessions</span></button>
+      <button type="button" id="revoke-sessions-btn" disabled={!dbReady} class="adm-btn adm-btn-danger shrink-0">Revoke</button>
     </div>
   </section>
 
-  <section class="adm-card overflow-hidden">
-    <div class="flex items-center justify-between border-b border-[var(--divider)] px-5 py-3.5">
-      <h2 class="text-[14px] font-semibold text-[var(--text-primary)]">Audit Log</h2>
-      <span class="font-mono text-[11.5px] tabular-nums text-[var(--text-tertiary)]">{entryCount} entries · last {logs.length}</span>
+  <section class="mt-7" aria-label="Audit log">
+    <div class="adm-section-head">
+      <h2 class="adm-section-title">Audit log</h2>
+      <span class="font-mono text-[11.5px] tabular-nums text-[var(--adm-subtle)]">last {logs.length}</span>
     </div>
-    <div class="adm-table-wrap" tabindex="0" role="region" aria-label="Admin audit log">
-      <table class="adm-table adm-stack text-left text-[13px]">
-        <thead>
-          <tr class="border-b border-[var(--divider)] text-[11px] font-medium uppercase tracking-[0.06em] text-[var(--text-tertiary)]">
-            <th class="px-5 py-2.5">Time (UTC)</th>
-            <th class="px-4 py-2.5">Action</th>
-            <th class="px-4 py-2.5">Target</th>
-            <th class="px-4 py-2.5">Detail</th>
-          </tr>
-        </thead>
-        <tbody class="divide-y divide-[var(--divider)]">
-          {logs.map((l) => (
-            <tr>
-              <td data-label="Time" class="px-5 py-2.5 font-mono text-[11.5px] whitespace-nowrap text-[var(--text-tertiary)]">{l.createdAt.replace('T', ' ').slice(0, 19)}</td>
-              <td data-label="Action" class="px-4 py-2.5"><span class="adm-pill adm-pill-muted font-mono">{l.action}</span></td>
-              <td data-label="Target" class="px-4 py-2.5 font-mono text-[12px] text-[var(--text-secondary)]">{l.target}</td>
-              <td data-label="Detail" class="px-4 py-2.5 text-[12px] text-[var(--text-secondary)]">{l.detail ?? '—'}</td>
-            </tr>
-          ))}
-          {logs.length === 0 && <tr><td colspan="4" class="px-5 py-8 text-center text-[13px] text-[var(--text-tertiary)]">No audit events recorded yet.</td></tr>}
-        </tbody>
-      </table>
-    </div>
+    <ul class="m-0 list-none p-0">
+      {logs.map((l) => (
+        <li class="adm-row items-start">
+          <div class="min-w-0 flex-1 text-[13px] leading-snug">
+            <span class="font-mono text-[12px] font-medium text-[var(--adm-text)]">{l.action}</span>
+            <span class="mx-1 text-[var(--adm-subtle)]">·</span>
+            <span class="font-mono text-[12px] text-[var(--adm-muted)] [overflow-wrap:anywhere]">{l.target}</span>
+            {l.detail && <p class="mt-0.5 text-[12px] text-[var(--adm-subtle)] [overflow-wrap:anywhere]">{l.detail}</p>}
+          </div>
+          <span class="shrink-0 font-mono text-[11px] tabular-nums text-[var(--adm-subtle)]">{l.createdAt.slice(5, 16).replace('T', ' ')}</span>
+        </li>
+      ))}
+      {logs.length === 0 && (
+        <li class="border-b border-[var(--adm-hairline)] py-8 text-center text-[13px] text-[var(--adm-subtle)]">No audit events recorded yet.</li>
+      )}
+    </ul>
   </section>
 </div>

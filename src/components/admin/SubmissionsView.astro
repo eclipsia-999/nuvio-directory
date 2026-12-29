@@ -1,136 +1,64 @@
 ---
 import Icons from '../Icons.astro';
-import { resolveLanguages, type AdminEntry } from '../../lib/catalog';
-import { findSubmissionDuplicates, formatRequestId, type SubmissionRecord } from '../../lib/submissions';
-import { isSafePublicHttpsUrl } from '../../lib/url';
+import PageHeader from './PageHeader.astro';
+import SubmissionItem from './SubmissionItem.astro';
+import type { AdminEntry } from '../../lib/catalog';
+import type { SubmissionRecord } from '../../lib/submissions';
 
-interface Props { portal: string; items: SubmissionRecord[]; entries: AdminEntry[]; tab: string; dbReady: boolean; }
+interface Props {
+  portal: string;
+  items: SubmissionRecord[];
+  entries: AdminEntry[];
+  tab: string;
+  dbReady: boolean;
+}
+
 const { portal, items, entries, tab, dbReady } = Astro.props;
-const tabs = [['pending', 'Pending'], ['approved', 'Approved'], ['rejected', 'Rejected']] as const;
+const tabs = [
+  ['pending', 'Pending'],
+  ['approved', 'Approved'],
+  ['rejected', 'Rejected'],
+] as const;
 ---
 
-<div class="space-y-6">
-  <header class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-    <div>
-      <h1 class="text-[22px] font-semibold tracking-[-0.025em] text-[var(--text-primary)]">Submissions</h1>
-      <p class="mt-0.5 text-[13px] text-[var(--text-secondary)]">Verify endpoints and approve or reject community requests.</p>
-    </div>
-    <nav aria-label="Submission status" class="adm-seg">
-      {tabs.map(([id, label]) => (
-        <a href={`/${portal}/submissions/?status=${id}`} aria-current={tab === id ? 'page' : undefined} class="adm-seg-item">{label}</a>
-      ))}
-    </nav>
-  </header>
+<div>
+  <PageHeader title="Submissions" count={items.length} subtitle="Verify endpoints and review community requests." />
 
   {!dbReady && (
-    <div class="adm-card border-[var(--status-warn)]/35 px-4 py-3 text-[13px] text-[var(--status-warn)]">
-      Connect Neon Postgres (<code>DATABASE_URL</code>) to receive and review <code>/submit</code> queue entries.
-    </div>
+    <p class="adm-notice mb-4">Connect <code>DATABASE_URL</code> to receive and review <code>/submit</code> entries.</p>
   )}
 
-  <div class="space-y-3.5">
-    {items.map((s) => {
-      const p = s.payload;
-      const endpoint = p.requiresConfig ? p.configureUrl : p.manifestUrl;
-      const safeEndpoint = endpoint && isSafePublicHttpsUrl(endpoint) ? endpoint : '';
-      const safeRepo = p.openSource && p.repoUrl && isSafePublicHttpsUrl(p.repoUrl) ? p.repoUrl : '';
-      const langRefs = resolveLanguages(p.languages ?? []);
-      const dups = s.status === 'pending' ? findSubmissionDuplicates(s, entries) : [];
-      return (
-        <article class="adm-card p-5" data-submission-id={s.id}>
-          <div class="flex flex-wrap items-start justify-between gap-3">
-            <div class="min-w-0">
-              <div class="flex flex-wrap items-center gap-1.5">
-                <span class="adm-pill adm-pill-muted font-mono font-semibold text-[var(--text-primary)]">{formatRequestId(s.id)}</span>
-                <span class="adm-pill adm-pill-muted uppercase">{s.mode}</span>
-                <span class="adm-pill adm-pill-muted">{s.kind === 'plugin' ? 'JS Plugin' : 'HTTP Add-on'}</span>
-                <span class="ml-1 font-mono text-[11px] tabular-nums text-[var(--text-tertiary)]">{s.createdAt.slice(0, 10)}</span>
-              </div>
-              <h2 class="mt-2.5 text-[16.5px] font-semibold tracking-[-0.015em] text-[var(--text-primary)]">{s.name}</h2>
-              <p class="mt-0.5 text-[12.5px] text-[var(--text-secondary)]">by {p.author || 'Unknown'} · Private contact: <code class="rounded bg-[var(--bg-elevated)] px-1.5 py-0.5 font-mono text-[11.5px] text-[var(--text-primary)]">{s.contactHandle}</code></p>
-            </div>
-            {s.mode === 'update' && s.targetSlug && <span class="adm-pill adm-pill-warn font-mono">Target Slug: {s.targetSlug}</span>}
-          </div>
+  <nav aria-label="Submission status" class="adm-tabs">
+    {tabs.map(([id, label]) => (
+      <a href={`/${portal}/submissions/?status=${id}`} aria-current={tab === id ? 'page' : undefined} class="adm-tab">{label}</a>
+    ))}
+  </nav>
 
-          {dups.length > 0 && (
-            <div class="mt-3 flex flex-wrap gap-2">
-              {dups.map((d) => (
-                <span class="adm-dup-badge">Matches existing: {d.name} ({d.visibility === 'live' ? d.status : d.visibility})</span>
-              ))}
-            </div>
-          )}
-
-          <p class="mt-3 text-[13.5px] leading-relaxed text-[var(--text-secondary)]">{p.description}</p>
-          {p.notes && <p class="mt-2 rounded-lg border border-[var(--divider)] bg-[var(--bg-sunken)] px-3.5 py-2 text-[12.5px] text-[var(--text-secondary)]">{p.notes}</p>}
-
-          <dl class="mt-3.5 grid grid-cols-1 gap-3 rounded-xl bg-[var(--bg-sunken)] p-3.5 text-[12px] sm:grid-cols-2">
-            <div>
-              <dt class="micro-label text-[10px]">{p.requiresConfig ? 'Configure URL' : 'Manifest URL'}</dt>
-              <dd class="mt-1 break-all font-mono text-[var(--text-primary)]">
-                {safeEndpoint ? <a href={safeEndpoint} target="_blank" rel="noopener noreferrer" class="adm-sub-link">{safeEndpoint}</a> : (endpoint || '—')}
-              </dd>
-            </div>
-            <div>
-              <dt class="micro-label text-[10px]">Languages</dt>
-              <dd class="mt-1.5 flex flex-wrap gap-1">
-                {langRefs.length > 0 ? langRefs.map((l) => <span class="adm-pill adm-pill-muted">{l.label}</span>) : '—'}
-              </dd>
-            </div>
-            <div>
-              <dt class="micro-label text-[10px]">Source Code</dt>
-              <dd class="mt-1 break-all">
-                {safeRepo ? (
-                  <span class="inline-flex flex-wrap items-center gap-1.5 font-mono text-[var(--text-primary)]">
-                    <a href={safeRepo} target="_blank" rel="noopener noreferrer" class="adm-sub-link">{safeRepo}</a>
-                    {p.license && <span class="adm-pill adm-pill-muted">{p.license}</span>}
-                  </span>
-                ) : (
-                  <span class="adm-pill adm-pill-muted">Closed source</span>
-                )}
-              </dd>
-            </div>
-            {s.reviewNote && <div><dt class="micro-label text-[10px]">Review note</dt><dd class="mt-1 text-[var(--text-primary)]">{s.reviewNote}</dd></div>}
-          </dl>
-
-          {s.status === 'pending' && (
-            <div class="mt-4 space-y-3 border-t border-[var(--divider)] pt-4">
-              <div>
-                <label for={`sub-note-${s.id}`} class="mb-1 block text-[11.5px] font-medium text-[var(--text-secondary)]">Review note (optional, sent to Discord thread)</label>
-                <input id={`sub-note-${s.id}`} data-sub-note type="text" maxlength="500" placeholder="Add context for approval, hold, or rejection..." class="adm-input" />
-              </div>
-              <div class="flex flex-wrap items-center gap-2">
-                <button type="button" data-sub-probe data-kind={s.kind} data-url={endpoint ?? ''} data-cfg={String(Boolean(p.requiresConfig))} class="adm-btn adm-btn-sm"><Icons name="refresh" size={13} /><span>Test Manifest</span></button>
-                <button type="button" data-sub-review="approve_live" data-id={s.id} class="adm-btn adm-btn-sm adm-btn-primary"><Icons name="check" size={13} /><span>Approve &amp; Publish</span></button>
-                <button type="button" data-sub-review="approve_hold" data-id={s.id} class="adm-btn adm-btn-sm"><Icons name="lock" size={13} /><span>Approve on Hold</span></button>
-                <button type="button" data-sub-review="reject" data-id={s.id} class="adm-btn adm-btn-sm adm-btn-danger">Reject</button>
-                <span data-probe-msg class="ml-1 font-mono text-[11.5px] text-[var(--text-secondary)]"></span>
-              </div>
-            </div>
-          )}
-        </article>
-      );
-    })}
+  <section aria-label={`${tab} submissions`}>
+    {items.map((s) => (
+      <SubmissionItem submission={s} entries={entries} />
+    ))}
 
     {items.length === 0 && (
-      <div class="adm-card px-6 py-12 text-center text-[13px] text-[var(--text-tertiary)]">
+      <p class="border-b border-[var(--adm-hairline)] py-12 text-center text-[13px] text-[var(--adm-subtle)]">
         No {tab} submissions right now.
-      </div>
+      </p>
     )}
-  </div>
+  </section>
 
-  <dialog id="reject-dialog" class="adm-modal adm-modal-sm" aria-labelledby="reject-title">
-    <form id="reject-form" class="space-y-4 p-5">
+  <dialog id="reject-dialog" closedby="any" class="adm-sheet adm-sheet-sm" aria-labelledby="reject-title">
+    <form id="reject-form" class="space-y-4 p-5 pb-[calc(20px+env(safe-area-inset-bottom))] sm:pb-5">
       <div class="flex items-center justify-between">
         <h2 id="reject-title" class="text-[15.5px] font-semibold">Reject Submission</h2>
-        <button type="button" data-close-dialog="reject-dialog" class="adm-btn-icon" aria-label="Close"><Icons name="x" size={16} /></button>
+        <button type="button" data-close-dialog="reject-dialog" class="adm-btn-icon -mr-2" aria-label="Close"><Icons name="x" size={16} /></button>
       </div>
       <div>
-        <label for="reject-note" class="mb-1.5 block text-[12px] font-medium text-[var(--text-secondary)]">Review note (optional)</label>
+        <label for="reject-note" class="mb-1.5 block text-[12.5px] font-medium text-[var(--adm-muted)]">Review note (optional)</label>
         <textarea id="reject-note" rows="3" class="adm-input"></textarea>
       </div>
-      <div class="flex justify-end gap-2 pt-1">
-        <button type="button" data-close-dialog="reject-dialog" class="adm-btn adm-btn-sm">Cancel</button>
-        <button type="submit" class="adm-btn adm-btn-sm adm-btn-danger">Reject</button>
+      <div class="flex justify-end gap-2">
+        <button type="button" data-close-dialog="reject-dialog" class="adm-btn h-10 sm:h-[34px]">Cancel</button>
+        <button type="submit" class="adm-btn adm-btn-danger h-10 sm:h-[34px]">Reject</button>
       </div>
     </form>
   </dialog>

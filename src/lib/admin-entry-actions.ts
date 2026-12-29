@@ -1,12 +1,9 @@
 import { z } from 'zod';
-import { stripAdminFields, VisibilitySchema, type AdminEntry, type Visibility } from './catalog.ts';
+import { VisibilitySchema, type AdminEntry, type Visibility } from './catalog.ts';
 import { logAudit } from './db.ts';
-import { notifySubmissionDecision } from './discord.ts';
 import { deleteEntry, getAdminEntry, setEntryVisibility, upsertEntry } from './entries-db.ts';
 import { normalizeLanguageList, toStoredLanguages } from './languages.ts';
-import { mergeWithLkg, probeEndpoint } from './probe.ts';
 import { getNextSortOrder } from './reorder.ts';
-import { getSubmission, slugify, updateSubmissionStatus } from './submissions.ts';
 import { isSafePublicHttpsUrl } from './url.ts';
 
 const safeOptUrl = z.string().trim().optional().default('').refine(
@@ -109,82 +106,4 @@ export async function removeEntry(slug: string): Promise<boolean> {
   const ok = await deleteEntry(slug);
   if (ok) await logAudit('entry_remove', slug);
   return ok;
-}
-
-export async function reviewSubmissionAction(
-  id: number,
-  decision: 'approve_live' | 'approve_hold' | 'reject',
-  reviewNote?: string,
-): Promise<{ ok: boolean; status: number; error?: string; slug?: string }> {
-  const sub = await getSubmission(id);
-  if (!sub) return { ok: false, status: 404, error: 'Submission not found.' };
-  if (sub.status !== 'pending') return { ok: false, status: 409, error: 'Submission already reviewed.' };
-
-  if (decision === 'reject') {
-    const updated = await updateSubmissionStatus(id, 'rejected', reviewNote);
-    if (!updated) return { ok: false, status: 409, error: 'Submission already reviewed.' };
-    await logAudit('submission_reject', `#${id}:${sub.name}`, reviewNote);
-    await notifySubmissionDecision({
-      outcome: 'rejected',
-      kind: sub.kind,
-      name: sub.name,
-      author: sub.payload.author,
-      contactHandle: sub.contactHandle,
-      reviewNote,
-      threadId: sub.discordThreadId,
-    });
-    return { ok: true, status: 200 };
-  }
-
-  const p = sub.payload;
-  const targetSlug = sub.mode === 'update' && sub.targetSlug ? sub.targetSlug : slugify(sub.name);
-  const existing = await getAdminEntry(targetSlug);
-  if (sub.mode === 'update') {
-    if (!sub.targetSlug) return { ok: false, status: 400, error: 'Missing target slug for update request.' };
-    if (!existing) return { ok: false, status: 400, error: `Target entry "${sub.targetSlug}" no longer exists.` };
-  }
-  const probeUrl = p.requiresConfig ? p.configureUrl : p.manifestUrl;
-  const probe = probeUrl
-    ? await probeEndpoint(sub.kind, probeUrl, Boolean(p.requiresConfig))
-    : { ok: false, parsed: null, configReachable: false };
-  const langCheck = normalizeLanguageList(p.languages ?? []);
-  const cleanLanguages = langCheck.ok ? toStoredLanguages(langCheck.value) : ['multi'];
-  const order = existing ? existing.order : await getNextSortOrder();
-  const merged = mergeWithLkg(existing ? stripAdminFields(existing) : undefined, {
-    kind: sub.kind, slug: targetSlug, name: sub.name, author: p.author || 'Community',
-    languages: cleanLanguages,
-    manifestUrl: p.requiresConfig ? undefined : (p.manifestUrl || undefined),
-    requiresConfig: Boolean(p.requiresConfig),
-    configureUrl: p.requiresConfig ? (p.configureUrl || undefined) : undefined,
-    configNote: p.requiresConfig ? (p.configNote || undefined) : undefined,
-    openSource: Boolean(p.openSource), repoUrl: p.repoUrl || undefined, license: p.license || undefined,
-    order,
-    description: p.description || undefined, iconUrl: p.iconUrl || undefined, websiteUrl: p.websiteUrl || undefined,
-  }, probe.parsed, new Date().toISOString(), probe.configReachable);
-  const visibility: Visibility = decision === 'approve_live' ? 'live' : 'held';
-  await upsertEntry({
-    ...merged,
-    order,
-    status: existing && !probe.ok ? existing.status : merged.status,
-    visibility,
-    adminNote: visibility === 'held' ? (reviewNote || 'Approved from submission queue on hold.') : undefined,
-    notes: p.notes || existing?.notes,
-    contentTypes: p.contentTypes ?? existing?.contentTypes ?? [],
-    accessModel: p.accessModel ?? existing?.accessModel ?? [],
-  });
-  const updated = await updateSubmissionStatus(id, 'approved', reviewNote);
-  if (!updated) return { ok: false, status: 409, error: 'Submission already reviewed.' };
-  await logAudit(decision === 'approve_live' ? 'submission_approve_live' : 'submission_approve_hold', targetSlug, `#${id} ${sub.name}`);
-  await notifySubmissionDecision({
-    outcome: decision === 'approve_live' ? 'approved_live' : 'approved_held',
-    kind: sub.kind,
-    name: sub.name,
-    slug: targetSlug,
-    openSource: Boolean(p.openSource),
-    repoUrl: p.repoUrl || null,
-    license: p.license || null,
-    reviewNote,
-    threadId: sub.discordThreadId,
-  });
-  return { ok: true, status: 200, slug: targetSlug };
 }

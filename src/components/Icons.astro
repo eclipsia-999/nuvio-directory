@@ -6,7 +6,7 @@ interface Props {
     | 'shield-check' | 'book' | 'sliders' | 'sun' | 'moon' | 'menu' | 'laptop'
     | 'grid' | 'list' | 'inbox' | 'chart' | 'settings' | 'logout' | 'plus'
     | 'trash' | 'pause' | 'play' | 'refresh' | 'download' | 'x' | 'lock' | 'megaphone' | 'edit'
-    | 'grip' | 'arrow-up' | 'arrow-down';
+    | 'grip' | 'arrow-up' | 'arrow-down' | 'more';
   size?: number;
   class?: string;
   idPrefix?: string;
@@ -49,6 +49,7 @@ const strokePaths: Record<string, string> = {
   grip: '<circle cx="9" cy="6" r="1.25" fill="currentColor" stroke="none"/><circle cx="15" cy="6" r="1.25" fill="currentColor" stroke="none"/><circle cx="9" cy="12" r="1.25" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1.25" fill="currentColor" stroke="none"/><circle cx="9" cy="18" r="1.25" fill="currentColor" stroke="none"/><circle cx="15" cy="18" r="1.25" fill="currentColor" stroke="none"/>',
   'arrow-up': '<path d="m18 15-6-6-6 6"/>',
   'arrow-down': '<path d="m6 9 6 6 6-6"/>',
+  more: '<circle cx="5" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.4" fill="currentColor" stroke="none"/>',
 };
 ---
 

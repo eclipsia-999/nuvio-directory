@@ -1,6 +1,6 @@
 # Codebase Map
 
-Technical reference for `nuvio-directory` v1.2.0.
+Technical reference for `nuvio-directory` v1.3.0.
 
 ## System Overview
 
@@ -72,27 +72,33 @@ src/
     EntryDetail.astro                  Full detail layout for plugins and HTTP add-ons
     EntrySidebar.astro                 Desktop metadata and action sidebar for detail pages
     FilterBar.astro                    Type and language filter chip bar (presets first, custom languages alphabetically)
-    Icons.astro                        Inline SVG icon set (brand + UI stroke icons, grip/move arrows)
+    Icons.astro                        Inline SVG icon set (brand + UI stroke icons, grip/move/more controls)
     LanguageField.astro                Reusable preset + custom language chip input with inline errors
     NotFound.astro                     Shared 404 content block
     QuickStart.astro                   Install quick-start card block
     admin/
-      AdminLogin.astro                 Token login form with show/hide toggle
-      AnalyticsView.astro              7d/30d SVG chart, country table, and top entries
-      AnnouncementsView.astro          Banner editor, live preview, and saved banner list
-      EntriesView.astro                Filterable/searchable entries table and lifecycle controls
-      EntryModal.astro                 Add/edit entry modal, hold modal, and delete confirmation modal
-      OverviewView.astro               KPI cards, 7d chart, top countries, pending queue, and recent logs
-      SubmissionsView.astro            Pending/approved/rejected review queue and reject modal
-      SystemView.astro                 Env health, site controls, active session revocation, backup/sync, audit log
+      AdminLogin.astro                 Calm centered token login form with show/hide toggle
+      AnalyticsView.astro              7d/30d SVG chart, KPI grid, countries, top entries, and type split
+      AnnouncementsView.astro          Flat banner composer, live preview, and hairline banner list
+      EntriesView.astro                Underline tabs, search bar, reorderable entry list, and sheets
+      EntryActionSheet.astro           Native bottom action sheet for mobile row lifecycle and reorder controls
+      EntryModal.astro                 Bottom-sheet/dialog entry editor plus hold and delete confirmation sheets
+      EntryRow.astro                   Compact mobile hairline row upgrading to desktop grid row
+      OverviewView.astro               Flat 2x2 KPI grid, conditional attention links, quick links, and activity log
+      PageHeader.astro                 Compact shared header with title, tabular count, and optional action slot
+      SubmissionItem.astro             Flat hairline submission review block with duplicate notice and actions
+      SubmissionsView.astro            Underline status tabs, review queue list, and reject sheet
+      SystemView.astro                 Grouped status/tools/settings rows, danger zone, and audit log
+      ToggleRow.astro                  Full-width flush accessible switch row with optional description
 
   layouts/
     AdminLayout.astro                  Admin shell (desktop sidebar, mobile dialog drawer, toast host)
     Layout.astro                       Public shell (header, mobile popover nav, banner, footer, SEO/JSON-LD tags)
 
   lib/
-    admin-actions.ts                   Entry save/visibility/delete and submission review orchestration
     admin-auth.ts                      Portal slug check, timing-safe auth, HMAC token version, cookies, CSRF, DB sessions
+    admin-entry-actions.ts             Entry validation, save, visibility changes, and deletion with audit logs
+    admin-review-actions.ts            Submission approval, hold, and rejection workflow with Discord replies
     analytics.ts                       Beacon schema, bot filter, country extraction, parallel upserts, summary queries
     announcements.ts                   Announcement banners, site settings, and safe public Chrome loader
     catalog.ts                         Schemas, taxonomy alias resolution, sorting, live filtering, DB/JSON loader
@@ -133,18 +139,23 @@ src/
         [action].ts                    Admin GET/POST API dispatcher (64 KB body cap, login/logout, CRUD, sync, export)
 
   scripts/
-    admin.ts                           Admin bootstrap (theme, drawer, login/logout, submission probe/review)
-    admin-entries.ts                   Entries table filtering, search, modal/probe/save, hold/delete, and reorder wiring
-    admin-ops.ts                       Sync all, announcement editor/preview, site settings, session revocation
-    admin-reorder.ts                   Pointer Events drag-and-drop, keyboard fallback, auto-scroll, optimistic save
+    admin.ts                           Admin bootstrap (theme, drawer, dialog fallback, login/logout, submission review)
+    admin-entries.ts                   Entries filtering, search, row/action-sheet controls, hold/delete dialogs
+    admin-entry-form.ts                Entry modal state, manifest/setup probing, language chips, and save handler
+    admin-ops.ts                       Sync all, announcement editor/preview, site settings, webhook test, revoke sessions
+    admin-reorder.ts                   Pointer Events drag-and-drop, keyboard reordering, auto-scroll, optimistic save
+    admin-reorder-dom.ts               DOM move helper (moveBefore/before fallback), drop-target finder, FLIP animation
     client.ts                          Shared client helpers (HTTPS check re-export and clipboard copy)
     directory.ts                       Public theme toggle, image fallback, beacon, banner dismiss, filters/sort/shortcuts
     lang-input.ts                      Reusable custom language chip controller for /submit and Admin entry modal
     submit.ts                          Public /submit live preview, validation checklist, submission POST, receipt copy
 
   styles/
-    admin.css                          Admin console components, drawer, modals, stacked mobile tables, progress bars
-    admin-reorder.css                  Drag handles, drop indicators, duplicate badges, and mobile touch targets
+    admin-forms.css                    Buttons, inputs, bottom-sheet dialogs, and action sheet items
+    admin-list.css                     Underline tabs, search field, mobile/desktop entry rows, and drag states
+    admin-shell.css                    Sticky top bar, slide-over drawer, sidebar, nav links, and toast styles
+    admin-tokens.css                   Semantic light/dark admin tokens, status colors, and spacing variables
+    admin-views.css                    KPI grid, attention rows, progress bars, metadata dl, and inline actions
     global.css                         Design tokens, dark/light theme rules, cards, popovers, dropdowns, transitions
 
 tests/
@@ -182,6 +193,6 @@ node --experimental-strip-types scripts/sync.ts --dry-run
 
 Common edits:
 
-- **Add an entry field:** update `src/lib/catalog.ts`, `src/lib/db.ts`, `src/lib/entries-db.ts`, `src/lib/admin-actions.ts`, `src/components/admin/EntryModal.astro`, `src/scripts/admin-entries.ts`, and `src/components/EntryDetail.astro`.
+- **Add an entry field:** update `src/lib/catalog.ts`, `src/lib/db.ts`, `src/lib/entries-db.ts`, `src/lib/admin-entry-actions.ts`, `src/components/admin/EntryModal.astro`, `src/scripts/admin-entry-form.ts`, and `src/components/EntryDetail.astro`.
 - **Add a public route:** create the file under `src/pages/`, add its first segment to `PUBLIC_ROOTS` in `src/middleware.ts`, and include it in `getIndexablePaths()` in `src/lib/seo.ts` if indexable.
 - **Add an admin API action:** add a branch in `src/pages/[portal]/api/[action].ts` and call it via `apiPost()` in `src/scripts/admin.ts`, `admin-entries.ts`, or `admin-ops.ts`.
